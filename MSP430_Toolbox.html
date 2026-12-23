@@ -1,0 +1,1891 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MSP430FR4133 MCT Toolbox</title>
+<style>
+:root{color-scheme:dark;--bg:#071321;--panel:#102238;--panel2:#142c45;--line:#24435f;--text:#e8f2fc;--muted:#a8bfd3;--blue:#48b5ed;--blue2:#167bb7;--green:#57d69a;--red:#ff7777;--yellow:#f5ca68}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#06111e,#0b1c2e 55%,#071321);color:var(--text);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+header{padding:26px max(18px,calc((100% - 1400px)/2));background:#0b1d30;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+h1{margin:0;font-size:clamp(23px,3vw,34px)}header p{margin:4px 0 0;color:var(--muted)}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tab{border:1px solid var(--line);background:#10263b;color:var(--text);padding:9px 13px;border-radius:9px;cursor:pointer}.tab.active,.tab:hover{background:#14517a;border-color:var(--blue)}
+main{max-width:1400px;margin:auto;padding:22px 18px 60px}.page{display:none}.page.active{display:block}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.card{background:linear-gradient(160deg,var(--panel),#0d1d2e);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0}.card h2,.card h3{margin:0 0 12px}.card h2{font-size:21px}.card h3{font-size:17px}
+label{display:block;color:var(--muted);font-size:13px;margin:10px 0 4px}input,select,textarea{width:100%;padding:10px 11px;background:#071726;border:1px solid #31516c;border-radius:8px;color:var(--text);font:inherit}input:focus,select:focus,textarea:focus{outline:2px solid #258dc7;border-color:transparent}
+button{border:1px solid #3179a5;background:#14517a;color:white;padding:9px 12px;border-radius:8px;cursor:pointer;font:inherit}button:hover{background:#1b6a9b}.secondary{background:#1b3045;border-color:#38536c}.copied{border-color:var(--green)!important;color:var(--green)!important}.number-columns{grid-template-columns:repeat(3,minmax(0,1fr))}.pin-table{font-size:13px}.pin-table td,.pin-table th{padding:5px}.pin-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}.pin-side{background:#0b1c2c;border:1px solid var(--line);border-radius:10px;padding:12px}.pin-side h3{margin:0 0 8px}.pin-side table{font-size:12px}.pin-side td,.pin-side th{padding:4px}.result{background:#092a28;border:1px solid #1b725b;border-radius:9px;padding:11px;margin-top:12px;color:#c9ffe8;overflow-wrap:anywhere}.muted{color:var(--muted)}.good{color:var(--green)}.bad{color:var(--red)}.warn{color:var(--yellow)}
+pre,code{font-family:Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#06121e;border:1px solid var(--line);padding:12px;border-radius:8px;color:#c6e8ff;margin:8px 0}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.metric{font-size:20px;font-weight:700;color:var(--green)}.small{font-size:12px}.search{max-width:600px;margin:12px 0 18px}.item{padding:12px 0;border-bottom:1px solid var(--line)}.item:last-child{border:0}.formula{font-size:18px;color:#8bd5ff;font-family:Cambria,serif;line-height:1.9}.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.15;margin:0 4px}.fraction .numerator{padding:0 5px 2px;border-bottom:1px solid currentColor}.fraction .denominator{padding:2px 5px 0}.protocol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.pin-visual{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,.8fr);gap:18px;align-items:start}.pin-image-wrap{background:#071726;border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}.pin-image-wrap img,.timer-image{display:block;width:100%;height:auto;object-fit:contain;border-radius:8px}.pin-image-wrap img{max-height:850px}.pin-finder{display:grid;gap:8px;max-height:760px;overflow:auto;padding-right:4px}.pin-entry{display:block;text-align:left;background:#0b1c2c;border:1px solid var(--line);border-radius:9px;padding:10px;color:var(--text);width:100%}.pin-entry.active{border-color:var(--blue);background:#123b58}.pin-entry strong{color:#8bd5ff}.pin-entry small{display:block;color:var(--muted);margin-top:3px}.pin-detail{margin-top:12px}.image-note{font-size:12px;color:var(--muted);margin-top:8px}@media(max-width:800px){.pin-visual{grid-template-columns:1fr}.pin-finder{max-height:420px}}.protocol{background:#0b1c2c;border:1px solid var(--line);border-radius:10px;padding:14px}.protocol h3{margin:0 0 8px}.code-item{margin-top:12px}.pill{display:inline-block;padding:2px 8px;border-radius:20px;background:#173b57;color:#a9ddff;font-size:12px;margin:2px}
+.config-panel{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:12px;background:#0b1c2c}.config-panel h3{margin:0 0 8px}.config-panel .row{margin-bottom:8px}.config-panel pre{min-height:90px}.config-note{font-size:12px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;margin:8px 0}td,th{border:1px solid var(--line);padding:7px;text-align:left}th{background:#18344e}
+footer{text-align:center;color:var(--muted);padding:25px 18px;border-top:1px solid var(--line)}
+.footer-imprint{max-width:850px;margin:5px auto 0;text-align:center}
+.footer-imprint summary{display:inline;cursor:pointer;list-style:none;color:var(--text);font:inherit;font-size:13px;font-weight:400;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;padding:0;border:0;border-radius:0;background:transparent}
+.footer-imprint summary::-webkit-details-marker{display:none}
+.footer-imprint summary:hover{color:var(--blue)}
+.footer-imprint summary:focus-visible{outline:2px solid var(--blue);outline-offset:4px;border-radius:2px}
+.imprint-content{margin:14px auto 0;padding:14px 18px;max-width:760px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--text)}
+.imprint-content h3{margin:0 0 10px;font-size:17px}
+.imprint-content p{margin:7px 0;color:var(--text)}
+.imprint-content strong{color:var(--text)}
+@media(max-width:650px){.number-columns{grid-template-columns:1fr!important}header{position:static}nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.tab{font-size:13px;padding:8px}main{padding:14px 10px 40px}.card{padding:14px}}
+
+/* Bedienbarkeit und Darstellung: Theme-Variablen, klare Zustände und gut sichtbarer Fokus */
+:root{color-scheme:dark;--bg:#071321;--panel:#102238;--panel2:#142c45;--line:#24435f;--text:#e8f2fc;--muted:#a8bfd3;--blue:#48b5ed;--blue2:#167bb7;--green:#57d69a;--red:#ff7777;--yellow:#f5ca68;--header:#0b1d30;--field:#071726;--code:#06121e;--subpanel:#0b1c2c;--tab:#10263b;--tablehead:#18344e;--resultbg:#092a28;--resultline:#1b725b;--resulttext:#c9ffe8}
+:root[data-theme="light"]{color-scheme:light;--bg:#f3f6fa;--panel:#ffffff;--panel2:#edf3f8;--line:#c8d4e0;--text:#172536;--muted:#526579;--blue:#086da8;--blue2:#075b8d;--green:#087a50;--red:#b42318;--yellow:#8a5a00;--header:#ffffff;--field:#ffffff;--code:#f1f5f9;--subpanel:#f7f9fc;--tab:#edf3f8;--tablehead:#e2ebf3;--resultbg:#e8f6ef;--resultline:#8ac8a7;--resulttext:#145c39}
+body{background:var(--bg);color:var(--text);transition:background-color .2s ease,color .2s ease}
+header{background:var(--header);padding-top:0;padding-bottom:10px;box-shadow:0 2px 12px rgba(0,0,0,.08)}
+.brand-header{padding:20px 0 12px;max-height:none;overflow:visible;opacity:1;transform:none;transition:none}
+/* Header ohne Höhenanimation: verhindert Scroll-Anchoring und Umschalten im Grenzbereich. */
+header.compact .brand-header{display:none}
+nav{margin-top:0;align-items:center}
+.tab{background:var(--tab);color:var(--text);min-height:40px}
+.card{background:var(--panel);border-color:var(--line)}
+input,select,textarea{background:var(--field);color:var(--text);border-color:var(--line)}
+pre{background:var(--code);color:var(--text);border-color:var(--line)}
+.pin-side,.pin-entry,.protocol,.config-panel{background:var(--subpanel);border-color:var(--line);color:var(--text)}
+.pin-entry{min-height:44px}
+th{background:var(--tablehead)}
+td,th{border-color:var(--line)}
+.result{background:var(--resultbg);border-color:var(--resultline);color:var(--resulttext)}
+button{min-height:40px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button:disabled{opacity:.55;cursor:not-allowed}
+#themeToggle{margin-left:auto;background:var(--panel2);color:var(--text);border-color:var(--line);white-space:nowrap}
+@media(max-width:650px){header{position:sticky;top:0;padding-left:10px;padding-right:10px}.brand-header{padding-top:14px}.brand-header h1{font-size:23px}.brand-header p{font-size:13px}nav{grid-template-columns:repeat(2,minmax(0,1fr));max-height:38vh;overflow-y:auto;padding-bottom:3px}.tab{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Zentrale Darstellungseinstellungen: alle Bereiche verwenden dieselben Farbvariablen. */
+:root{
+  --accent:#2586c7;
+  --accent-soft:color-mix(in srgb,var(--accent) 16%,transparent);
+  --accent-border:color-mix(in srgb,var(--accent) 62%,var(--line));
+  --accent-button:color-mix(in srgb,var(--accent) 76%,#000);
+}
+:root[data-theme="light"]{
+  --bg:#f4f6f8;--panel:#ffffff;--panel2:#edf0f3;--line:#c5cbd2;
+  --text:#17212b;--muted:#465360;--header:#ffffff;--field:#ffffff;
+  --code:#f0f2f4;--subpanel:#f7f8fa;--tab:#eef1f4;--tablehead:#e4e8ec;
+  --resultbg:#e8f4ec;--resultline:#79ad8c;--resulttext:#174b2b;
+  color-scheme:light;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+body{background:var(--bg);color:var(--text);overflow-anchor:none}
+header{overflow-anchor:none}
+body,header,.card,.protocol,.config-panel,.pin-side,.pin-entry,input,select,textarea,pre,th,td,.tab,button,.result{
+  transition:background-color .18s ease,border-color .18s ease,color .18s ease;
+}
+header{background:var(--header);color:var(--text)}
+.card,.protocol,.config-panel,.pin-side,.pin-entry{background:var(--panel);color:var(--text);border-color:var(--line)}
+input,select,textarea{background:var(--field);color:var(--text);border-color:var(--line)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+pre{background:var(--code);color:var(--text);border-color:var(--line)}
+th{background:var(--tablehead);color:var(--text)}
+td,th{border-color:var(--line)}
+.tab{background:var(--tab);color:var(--text);border-color:var(--line)}
+.tab.active,.tab:hover,.pin-entry.active{background:var(--accent-soft);border-color:var(--accent);color:var(--text)}
+button{background:var(--accent-button);border-color:var(--accent);color:#fff}
+button:hover{background:var(--accent);border-color:var(--accent)}
+.secondary{background:var(--panel2);border-color:var(--line);color:var(--text)}
+#settingsToggle{background:var(--panel);border:1px solid var(--line);color:var(--text);width:44px;height:44px;padding:0;font-size:23px;line-height:1}
+#settingsToggle:hover{border-color:var(--accent);background:var(--accent-soft)}
+.header-tools{position:absolute;top:18px;right:0;z-index:20}
+.settings-wrap{position:relative}
+.settings-menu{position:absolute;right:0;top:52px;width:min(320px,calc(100vw - 24px));padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:13px;box-shadow:0 12px 35px rgba(0,0,0,.22);z-index:30}
+.settings-menu[hidden],.custom-color-row[hidden]{display:none}
+.settings-title{font-size:17px;font-weight:700;margin-bottom:12px;color:var(--text)}
+.settings-menu label{color:var(--text);font-size:13px;font-weight:600;margin:12px 0 5px}
+.settings-menu select{min-height:42px}
+.custom-color-row input[type="color"]{height:44px;padding:4px;cursor:pointer}
+.settings-divider{height:1px;background:var(--line);margin:15px 0}
+.settings-future{display:grid;gap:4px;color:var(--muted);font-size:12px}
+.settings-future strong{color:var(--text);font-size:13px}
+.brand-header{position:relative;padding-right:60px;overflow:visible}
+.formula{color:var(--accent)}
+.pin-entry strong,.pill{color:var(--accent)}
+.pill{background:var(--accent-soft)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+@media(max-width:650px){.header-tools{right:0;top:12px}#settingsToggle{width:42px;height:42px}.settings-menu{top:48px}.brand-header{padding-right:52px}}
+@media(prefers-reduced-motion:reduce){body,header,.card,.protocol,.config-panel,.pin-side,.pin-entry,input,select,textarea,pre,th,td,.tab,button,.result{transition:none!important}}
+
+
+/* Robuste Formularlayouts: lange Labels und Select-Texte dürfen nicht aus Karten herausragen. */
+.row,.grid,.config-panel,.card,.protocol,.settings-menu{min-width:0}
+.row{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.row>div{min-width:0;max-width:100%}
+label{overflow-wrap:anywhere;hyphens:auto;line-height:1.35}
+select,input,textarea{min-width:0;max-width:100%}
+select{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr)}.config-panel{padding:12px}}
+
+
+/* Zusammengehörige Werkzeuge im Logikbereich: getrennte Karten mit sichtbarer Verbindung. */
+/* Einheitliche Seitenstruktur: jede Registerkarte bleibt standardmäßig verborgen. */
+.page{display:none;min-width:0;}
+.page.active{display:block;}
+.page.logic-tools{display:none;flex-direction:column;gap:0;max-width:100%;}
+.page.logic-tools.active{display:flex;}
+
+/* Einheitliche Gruppierung zusammengehöriger Inhalte in allen Bereichen. */
+.page > .card{min-width:0;width:100%;}
+.page .card > h3:not(:first-child){margin-top:22px;padding-top:14px;border-top:1px solid var(--line);}
+.page .config-panel{margin-top:20px;}
+.page .config-panel + .config-panel{margin-top:14px;}
+.page .protocol-grid{align-items:stretch;}
+.page .protocol,.page .pin-side{height:100%;}
+.page .result + h3{margin-top:20px;}
+
+.logic-tools .logic-card,.logic-tools .shift-card{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:18px;min-width:0;box-shadow:0 2px 8px rgba(0,0,0,.045);}
+.logic-tools .tool-heading{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px;}
+.logic-tools .tool-heading h2{margin:0 0 2px;}
+.logic-tools .tool-heading p{margin:0;}
+.logic-tools .tool-index{display:grid;place-items:center;flex:0 0 32px;height:32px;border-radius:9px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent);font-size:13px;font-weight:700;}
+.logic-connector{height:22px;display:flex;align-items:center;gap:8px;padding-left:34px;}
+.logic-connector span:not(.connector-dot){height:1px;width:18px;background:var(--accent-border);}
+.logic-connector .connector-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px var(--accent-soft);}
+@media(max-width:650px){.logic-tools .logic-card,.logic-tools .shift-card{padding:14px;}}
+
+
+/* Finales, konsistentes Farbsystem: neutrale Oberflächen, definierte Kontraste,
+   Akzentfarbe nur für Interaktion und Status. */
+:root{
+ --bg:#0b1420;--header:#101c2a;--panel:#172638;--panel2:#1d3044;--subpanel:#142337;
+ --field:#101d2b;--code:#0b1521;--tab:#14263a;--tablehead:#1b2b3d;
+ --line:#34485d;--text:#edf2f7;--muted:#b3c0cd;
+ --green:#58c99a;--red:#ef8585;--yellow:#e8c477;
+ --resultbg:#142d28;--resultline:#326d58;--resulttext:#d9f5e8;
+ --formula-color:#9bdcff;
+}
+:root[data-theme="light"]{
+ color-scheme:light;
+ --bg:#f3f6f9;--header:#ffffff;--panel:#ffffff;--panel2:#edf2f6;--subpanel:#f7f9fb;
+ --field:#ffffff;--code:#f1f4f7;--tab:#edf2f7;--tablehead:#e8edf2;
+ --line:#cbd5df;--text:#182635;--muted:#526273;
+ --green:#08764e;--red:#b42318;--yellow:#805600;
+ --resultbg:#eaf5ef;--resultline:#9bc9ad;--resulttext:#174b31;
+}
+:root[data-theme="dark"]{color-scheme:dark}
+html,body{background:var(--bg)!important;color:var(--text)!important}
+header{background:var(--header)!important;color:var(--text)!important;border-color:var(--line)!important}
+.card,.protocol,.config-panel,.pin-side,.pin-entry,.settings-menu,.logic-tools .logic-card,.logic-tools .shift-card{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+.pin-image-wrap{background:var(--subpanel)!important;border-color:var(--line)!important}
+input,select,textarea{background:var(--field)!important;color:var(--text)!important;border-color:var(--line)!important}
+input::placeholder,textarea::placeholder,.muted,.config-note,.image-note{color:var(--muted)!important}
+pre{background:var(--code)!important;color:var(--text)!important;border-color:var(--line)!important}
+th{background:var(--tablehead)!important;color:var(--text)!important}td,th{border-color:var(--line)!important}
+.tab{background:var(--tab)!important;color:var(--text)!important;border-color:var(--line)!important}
+.tab.active,.tab:hover,.pin-entry.active{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--text)!important}
+button:not(.secondary){background:var(--accent-button)!important;color:var(--accent-button-text,#fff)!important;border-color:var(--accent)!important}
+button:not(.secondary):hover{background:var(--accent)!important}
+.secondary,#settingsToggle{background:var(--panel2)!important;color:var(--text)!important;border-color:var(--line)!important}
+.result{background:var(--resultbg)!important;color:var(--resulttext)!important;border-color:var(--resultline)!important}
+.formula{color:var(--formula-color)!important;font-weight:600;text-shadow:0 0 0.01px currentColor}
+.pin-entry strong,.pill{color:var(--accent)!important}
+.pill{background:var(--accent-soft)!important}
+.metric,.good{color:var(--green)!important}.bad{color:var(--red)!important}.warn{color:var(--yellow)!important}
+.settings-menu{box-shadow:0 12px 32px rgba(0,0,0,.18)!important}
+
+
+/* Letzter Feinschliff: Titelbereich ausschließlich am Seitenanfang anzeigen. */
+.brand-header{transition:none!important;animation:none!important;}
+header.compact .brand-header{display:none!important;}
+header:not(.compact) .brand-header{display:block;}
+/* Formeln erhalten eine feste, kontrastreiche Farbe statt der frei wählbaren Akzentfarbe. */
+.formula{color:var(--formula-color)!important;}
+/* Schnittstellenfelder: einheitliche Labelhöhe verhindert springende Feldpositionen. */
+.interface-config-row{align-items:start;}
+.interface-config-row>div{display:flex;flex-direction:column;min-width:0;}
+.interface-config-row label{min-height:2.7em;display:flex;align-items:flex-end;margin:6px 0 5px;overflow-wrap:normal;hyphens:none;}
+.interface-config-row select,.interface-config-row input{width:100%;}
+.field-hint{display:block;min-height:1.4em;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.25;}
+@media(max-width:650px){.interface-config-row label{min-height:0;}}
+
+/* Kontraststabile Benutzereinstellungen: frei gewählte Schriftfarben werden als dezenter Farbton
+   auf eine je Theme kontrastgesicherte Textbasis angewendet. */
+:root{--text-base:#edf2f7;--muted-base:#b3c0cd;--formula-color:#a9dcff;--formula-bg:rgba(90,170,220,.10);--accent-ink:#ffffff;--accent-text:color-mix(in srgb,var(--accent) 35%,#ffffff 65%);}
+:root[data-theme="light"]{--text-base:#182635;--muted-base:#526273;--formula-color:#075b91;--formula-bg:rgba(8,109,168,.075);--accent-ink:#ffffff;--accent-text:color-mix(in srgb,var(--accent) 42%,#182635 58%);}
+:root[data-theme="dark"]{--text-base:#edf2f7;--muted-base:#b3c0cd;--formula-color:#a9dcff;--formula-bg:rgba(90,170,220,.10);}
+html,body,header,.card,.protocol,.config-panel,.pin-side,.pin-entry,.settings-menu,.logic-tools .logic-card,.logic-tools .shift-card{color:var(--text)!important;}
+.card h1,.card h2,.card h3,.protocol h3,.config-panel h3,.settings-title,.settings-menu label,th,td,.item,.page p,.page li{color:inherit;}
+.muted,.small.muted,.config-note,.image-note,.settings-future{color:var(--muted)!important;}
+.formula{color:var(--formula-color)!important;background:var(--formula-bg);border-radius:4px;padding:0 3px;text-shadow:none!important;}
+.pin-entry strong,.pill,.brand-header h1 span{color:var(--accent-text)!important;}
+pre{color:var(--text)!important;}
+input,select,textarea{color:var(--text)!important;}
+input[type="color"]{min-height:42px;padding:4px;background:var(--field)!important;}
+.tab.active,.tab:hover,.pin-entry.active{color:var(--text)!important;}
+button:not(.secondary){color:var(--accent-ink)!important;}
+.result{color:var(--resulttext)!important;}
+
+
+/* Startseite: klare Hero-Fläche mit LaunchPad-Abbildung und kompakten Werkzeugkarten. */
+.home-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(260px,.85fr);gap:clamp(18px,4vw,48px);align-items:center;padding:clamp(22px,4vw,48px);border:1px solid var(--line);border-radius:20px;background:linear-gradient(125deg,var(--panel),var(--subpanel));box-shadow:0 12px 32px rgba(0,0,0,.08);overflow:hidden;}
+.home-hero-copy{max-width:680px}.home-kicker{display:inline-block;color:var(--accent);font-size:11px;font-weight:800;letter-spacing:.13em;margin-bottom:12px}.home-hero h2{font-size:clamp(30px,5vw,54px);line-height:1.08;letter-spacing:-.035em;margin:0 0 16px}.home-hero h2 span{color:var(--accent-text)}.home-hero-copy>p{font-size:clamp(15px,1.5vw,18px);color:var(--muted);max-width:590px;margin:0 0 22px}.home-hero-actions{display:flex;flex-wrap:wrap;gap:10px}.home-hero-image-wrap{min-height:250px;display:grid;place-items:center;padding:12px;border-radius:16px;background:var(--panel2);border:1px solid var(--line)}.home-hero-image{display:block;width:100%;height:clamp(240px,32vw,390px);object-fit:contain;filter:drop-shadow(0 14px 18px rgba(0,0,0,.18))}.home-image-fallback{color:var(--muted);font-size:13px;text-align:center;padding:32px}.home-section-title{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 2px 12px}.home-section-title h2{font-size:20px;margin:0}.home-section-title p{font-size:12px;color:var(--muted);margin:0}.home-tools-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}.home-tool-card{display:flex;flex-direction:column;align-items:flex-start;min-height:210px}.home-tool-card h3{margin:8px 0 2px}.home-tool-card p{color:var(--muted);font-size:13px;margin:0 0 8px}.home-tool-card .actions{margin-top:auto}.home-tool-icon{width:38px;height:38px;display:grid;place-items:center;border-radius:11px;background:var(--accent-soft);border:1px solid var(--accent-border);color:var(--accent-text);font-weight:800;font-size:18px}
+@media(max-width:760px){.home-hero{grid-template-columns:1fr;padding:20px}.home-hero-image-wrap{min-height:180px}.home-hero-image{height:240px}.home-section-title{align-items:flex-start;flex-direction:column;gap:2px}}
+
+.correction-card textarea{font-family:Consolas,'Courier New',monospace;line-height:1.5;min-height:260px;resize:vertical;tab-size:4}
+.correction-output{font-family:Consolas,'Courier New',monospace;line-height:1.55;white-space:pre;overflow:auto;tab-size:4;counter-reset:code-line}
+.correction-line{display:block;min-height:1.55em;padding:0 6px;border-left:3px solid transparent}
+.correction-line.issue-error{background:color-mix(in srgb,#d92d20 15%,transparent);border-left-color:#d92d20}
+.correction-line.issue-warning{background:color-mix(in srgb,#d99a18 13%,transparent);border-left-color:#d99a18}
+.correction-issues{padding-left:22px}.correction-issues li{margin:7px 0}.correction-issues .issue-error-text{color:var(--red)}.correction-issues .issue-warning-text{color:var(--yellow)}
+@media(max-width:650px){.correction-card textarea{min-height:220px}.correction-output{font-size:12px}}
+
+
+.tool-extra{margin-top:16px}.tool-extra h2{margin-top:0}.timer-track{height:14px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:12px 0}.timer-progress{height:100%;width:0;background:var(--blue);transition:width .12s linear}.sim-step{padding:12px;border:1px solid var(--line);border-radius:9px;background:var(--subpanel);min-width:0}.sim-step.active{border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}.sim-step.done{opacity:.75}.diff-output{white-space:pre-wrap;overflow-wrap:anywhere;min-height:120px;padding:12px;border-radius:8px;background:var(--code);border:1px solid var(--line);font-size:12px}.diff-same{display:block;color:var(--muted)}.diff-add{display:block;background:rgba(35,160,95,.16);color:var(--text)}.diff-del{display:block;background:rgba(220,70,70,.16);color:var(--text)}.diff-change{display:block;background:rgba(220,160,40,.18);color:var(--text)}.register-bits{font-family:ui-monospace,monospace;overflow-wrap:anywhere;letter-spacing:1px}
+
+/* Nummerierung nur für Hauptüberschriften (h2). Unterüberschriften bleiben frei von Nummern. */
+.page:not(#home){counter-reset:page-section}
+.page:not(.logic-tools) > .card h2{counter-increment:page-section;display:flex;align-items:center;gap:12px;margin-top:0;margin-bottom:16px}
+.page:not(.logic-tools) > .card h2::before{content:counter(page-section,decimal-leading-zero);display:inline-grid;place-items:center;flex:0 0 32px;width:32px;height:32px;border-radius:8px;background:var(--number-bg);border:1px solid var(--number-border);color:var(--number-text);font-size:13px;font-weight:800;letter-spacing:.02em}
+.page .card,.page .config-panel,.page .protocol{border-radius:14px}
+.page .card{padding:18px;}
+.page .card > h3:not(:first-child){margin-top:22px;padding-top:14px;border-top:1px solid var(--line)}
+.page .tool-extra{margin-top:18px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.page .tool-extra .actions{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 16px}
+.page .tool-extra .protocol-grid{margin-top:12px;gap:10px}
+.page .tool-extra .result{margin-top:14px}
+.tech-details{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.tech-details summary{cursor:pointer;color:var(--accent-text);font-size:13px;font-weight:650;list-style:none;display:flex;align-items:center;gap:8px;padding:7px 0}
+.tech-details summary::-webkit-details-marker{display:none}
+.tech-details summary::before{content:"+";display:inline-grid;place-items:center;width:19px;height:19px;border:1px solid var(--accent-border);border-radius:5px;font-weight:700}
+.tech-details[open] summary::before{content:"−"}
+.tech-details p,.tech-details ul{margin:8px 0;font-size:13px;line-height:1.55}
+.protocol-visualizer{margin-top:16px}
+.viz-timeline{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:7px;margin:12px 0}
+.viz-cell{min-width:0;padding:9px 5px;text-align:center;border:1px solid var(--line);border-radius:8px;background:var(--panel2);font:12px/1.35 Consolas,monospace;overflow-wrap:anywhere}
+.viz-cell.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:0 0 0 1px var(--accent-border) inset}
+.viz-cell small{display:block;color:var(--muted);font:11px/1.3 inherit;margin-top:4px}
+.protocol-visualizer .row{margin-top:10px}
+.protocol-visualizer .actions{margin:12px 0 8px}
+@media(max-width:600px){.page:not(.logic-tools) > .card h2::before{flex-basis:28px;width:28px;height:28px}.page .card{padding:14px}.page .tool-extra{padding:14px}}
+
+/* Accessibility: Nummern und Fokusfarben sind unabhängig von der frei wählbaren Akzentfarbe. */
+:root[data-theme="light"]{
+  --number-bg:#17324a;--number-text:#ffffff;--number-border:#17324a;
+  --focus-ring:#075b91;--link-color:#075b91;--link-visited:#60418c;
+}
+:root[data-theme="dark"]{
+  --number-bg:#315c7d;--number-text:#ffffff;--number-border:#8bb9d8;
+  --focus-ring:#9bdcff;--link-color:#9bdcff;--link-visited:#c4a6ff;
+}
+.page:not(.logic-tools) > .card h2::before{background:var(--number-bg);color:var(--number-text);border-color:var(--number-border)}
+.pin-entry strong,.pill{color:var(--text)!important}
+a{color:var(--link-color);text-decoration:underline;text-underline-offset:2px}
+a:visited{color:var(--link-visited)}
+a:hover{ text-decoration-thickness:2px }
+button.tab.active:not(.secondary),button.tab:hover:not(.secondary){background:var(--accent-button)!important;color:var(--accent-button-text,#ffffff)!important;border-color:var(--accent)!important}
+:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{
+  outline:3px solid var(--focus-ring)!important;outline-offset:2px!important;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--focus-ring)!important}
+
+</style>
+</head>
+<body>
+<header id="appHeader">
+<div class="brand-header" id="brandHeader">
+<div class="header-tools">
+  <div class="settings-wrap">
+    <button id="settingsToggle" class="settings-toggle" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="settingsMenu" title="Einstellungen" aria-label="Einstellungen öffnen">⚙</button>
+    <section id="settingsMenu" class="settings-menu" aria-label="Einstellungen" hidden>
+      <div class="settings-title">Einstellungen</div>
+      <label for="languageSelect">Sprache / Language</label>
+      <select id="languageSelect" aria-label="Sprache auswählen"><option value="de">Deutsch</option><option value="en">English</option></select>
+      <label for="themeSelect">Darstellung</label>
+      <select id="themeSelect"><option value="dark">Dunkel</option><option value="light">Hell</option></select>
+      <label for="accentSelect">Farbschema</label>
+      <select id="accentSelect">
+        <option value="#2586c7">Technikblau</option><option value="#008b83">Türkis</option><option value="#7656c8">Violett</option><option value="#b45b18">Orange</option><option value="#b43d58">Rot</option><option value="#438447">Grün</option><option value="custom">Eigene Farbe</option>
+      </select>
+      <div id="customColorRow" class="custom-color-row" hidden><label for="customAccent">Eigene Akzentfarbe</label><input id="customAccent" type="color" value="#2586c7"></div>
+      <label for="backgroundColor">Hintergrundfarbe</label><input id="backgroundColor" type="color" value="#071321">
+      <label for="surfaceColor">Karten- und Flächenfarbe</label><input id="surfaceColor" type="color" value="#102238">
+      <label for="textColor">Schriftfarbe</label><input id="textColor" type="color" value="#edf2f7">
+      <div class="actions"><button type="button" class="secondary" id="resetColors">Farben zurücksetzen</button></div>
+    </section>
+  </div>
+</div>
+<h1>MSP430FR4133 <span style="color:var(--blue)">MCT Toolbox</span></h1>
+<p>Rechner · Pinbelegung · Pin-Konfiguration · C-Code</p>
+</div>
+<nav id="nav" aria-label="Hauptnavigation"></nav>
+</header>
+<main>
+<section id="home" class="page active">
+<div class="home-hero">
+  <div class="home-hero-copy">
+    <span class="home-kicker">MSP-EXP430FR4133 · DEVELOPMENT TOOLBOX</span>
+    <h2>MSP430FR4133<br><span>MCT Toolbox</span></h2>
+    <p>Technische Werkzeuge, Registerübersichten und Code-Konfiguratoren für die Entwicklung mit dem MSP430FR4133.</p>
+    <div class="home-hero-actions">
+      <button onclick="go('pinconfig')">Pin-Konfiguration öffnen</button>
+      <button class="secondary" onclick="go('uart')">Schnittstellen konfigurieren</button>
+    </div>
+  </div>
+  <div class="home-hero-image-wrap">
+    <img src="back/msp.jpg" alt="MSP430FR4133 LaunchPad Development Kit" class="home-hero-image" onerror="this.hidden=true;this.nextElementSibling.hidden=false">
+    <div class="home-image-fallback" hidden>Bilddatei <code>back/msp.jpg</code> nicht gefunden.</div>
+  </div>
+</div>
+<div class="home-section-title"><h2>Werkzeugbereiche</h2><p>Direkter Zugriff auf die wichtigsten Funktionen</p></div>
+<div class="grid home-tools-grid">
+<div class="card home-tool-card"><div class="home-tool-icon">∑</div><h3>Rechner</h3><p>Zahlensysteme, Timer, PWM, ADC und Bitoperationen.</p><div class="actions"><button onclick="go('numbers')">Rechner öffnen</button><button class="secondary" onclick="go('timer')">Timer_A</button></div></div>
+<div class="card home-tool-card"><div class="home-tool-icon">⌁</div><h3>Hardware</h3><p>Pinbelegung, GPIO-Konfiguration und LCD-Ansteuerung.</p><div class="actions"><button onclick="go('pins')">Pinbelegung</button><button class="secondary" onclick="go('pinconfig')">Pins konfigurieren</button></div></div>
+<div class="card home-tool-card"><div class="home-tool-icon">&lt;/&gt;</div><h3>Programmierung</h3><p>C-Beispiele, Interrupts, Watchdog und Assembler.</p><div class="actions"><button onclick="go('code')">Code-Beispiele</button><button class="secondary" onclick="go('assembler')">Assembler</button><button class="secondary" onclick="go('codecompare')">Code-Vergleich</button></div></div>
+<div class="card home-tool-card"><div class="home-tool-icon">⇄</div><h3>Schnittstellen</h3><p>UART, SPI und I²C verstehen und konfigurieren.</p><div class="actions"><button onclick="go('uart')">Schnittstellen öffnen</button><button class="secondary" onclick="go('lowpower')">Low-Power-Modi</button></div></div>
+<div class="card home-tool-card"><div class="home-tool-icon">✓</div><h3>Korrektur</h3><p>C-Code formatieren und auf typische Syntaxprobleme prüfen.</p><div class="actions"><button onclick="go('correction')">Korrektur öffnen</button></div></div>
+</div>
+</section>
+
+<section id="numbers" class="page"><div class="card"><h2>Zahlensystem-Konverter</h2>
+<div class="grid number-columns">
+<div><label>Dezimal</label><input id="numDec" inputmode="numeric" value="255"></div>
+<div><label>Hexadezimal</label><input id="numHex" spellcheck="false" value="FF"></div>
+<div><label>Binär</label><input id="numBin" inputmode="numeric" spellcheck="false" value="11111111"></div>
+</div>
+<div style="margin-top:16px"><label>Bitbreite</label><select id="numWidth"><option>8</option><option selected>16</option><option>32</option></select><div id="numOut" class="result"></div></div>
+<p class="small muted">Du kannst in jedes der drei Felder schreiben. Die jeweils anderen beiden Werte werden sofort aktualisiert. Negative Dezimalwerte werden im Zweierkomplement der gewählten Bitbreite dargestellt.</p>
+<div class="actions"><button onclick="copyText('numOut',this)">Ergebnis kopieren</button></div></div></section>
+
+<section id="pwm" class="page"><div class="card"><h2>Timer_A PWM-Rechner</h2><p class="muted">Up-Mode, Edge-aligned PWM, OUTMOD_7 (Reset/Set). CCR0 legt die Periode fest; CCR1 bestimmt den Tastgrad.</p><div class="row">
+<div><label>Quelltakt (Hz)</label><input id="pclk" type="number" value="1000000" min="1"></div><div><label>Taktquelle</label><select id="psource"><option>SMCLK</option><option>ACLK</option></select></div><div><label>Timer-Prescaler ID</label><select id="pdiv"><option value="1"> /1 (ID_0)</option><option value="2"> /2 (ID_1)</option><option value="4"> /4 (ID_2)</option><option value="8"> /8 (ID_3)</option></select></div><div><label>TAIDEX (1–8)</label><select id="pext"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><div><label>Gewünschte PWM-Frequenz (Hz)</label><input id="pfreq" type="number" value="1000" min="0.001"></div><div><label>Duty Cycle (%)</label><input id="pduty" type="number" value="50" min="0" max="100" step="0.1"></div><div><label>PWM-Ausgang</label><select id="poutpin"><option value="1">TA0.1 – P1.7</option><option value="2">TA0.2 – P1.6</option></select></div></div><div id="pout" class="result"></div><h3>Generierter C-Code</h3><p class="muted small">Der Generator erstellt eine vollständige Initialisierungsfunktion für Timer0_A3 einschließlich Pin-Multiplex, Periodenwert und Tastgrad.</p><pre id="pcode"></pre><div class="actions"><button onclick="copyText('pcode',this)">PWM-Code kopieren</button></div></div></section>
+
+<section id="timer" class="page"><div class="card"><h2>Timer_A Rechner</h2><h3>Zählmodi des Timer_A</h3><p class="muted">Die folgende Grafik zeigt die Zählverläufe der vier Timer-Modi. Sie wird lokal aus dem Ordner <code>back</code> geladen.</p><img class="timer-image" src="back/Timer.png" alt="Grafik der Timer_A-Zählmodi" loading="lazy"><p class="image-note">Bilddatei: back/Timer.png</p><div class="row"><div><label>Eingangstakt (Hz)</label><input id="tclk" type="number" value="1000000"></div><div><label>Taktquelle</label><select id="tsource"><option>SMCLK</option><option>ACLK</option></select></div><div><label>Prescaler ID</label><select id="tdiv"><option value="1">/1</option><option value="2">/2</option><option value="4">/4</option><option value="8">/8</option></select></div><div><label>TAIDEX</label><select id="textdiv"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option></select></div><div><label>CCR0</label><input id="tccr" type="number" value="999" min="0" max="65535"></div><div><label>Timer-Modus</label><select id="tmode"><option value="up">Up</option><option value="continuous">Continuous</option><option value="updown">Up/Down</option><option value="stop">Stop</option></select></div></div><div id="tout" class="result"></div><h3>Timer_A Register</h3><ul><li><b>TAxCTL:</b> Taktquelle (TASSEL), Teiler (ID), Modus (MC), Clear (TACLR), Interruptflag/-freigabe.</li><li><b>TAxR:</b> aktueller 16-Bit-Zählerstand.</li><li><b>TAxCCRn:</b> Capture/Compare-Register.</li><li><b>TAxCCTLn:</b> Capture/Compare-Steuerung, z. B. OUTMOD und CCIE.</li><li><b>TAxEX0:</b> zusätzlicher Eingangsteiler, falls beim gewählten Timer vorhanden.</li></ul>
+<div class="config-panel"><h3>Timer_A-Konfigurator</h3><p class="config-note">Konfiguriert Timer0_A3 des MSP430FR4133. Für PWM sind die hier dokumentierten Ausgänge TA0.1/P1.7 und TA0.2/P1.6 auswählbar. Andere Pinmux-Kombinationen werden nicht geraten.</p>
+<div class="row"><div><label for="tcClock">Timer-Taktquelle</label><select id="tcClock"><option value="TASSEL__SMCLK">SMCLK</option><option value="TASSEL__ACLK">ACLK</option></select></div><div><label for="tcDivider">Hauptteiler ID</label><select id="tcDivider"><option value="ID__1">/1</option><option value="ID__2">/2</option><option value="ID__4">/4</option><option value="ID__8">/8</option></select></div><div><label for="tcMode">Zählmodus</label><select id="tcMode"><option value="MC__UP">Up</option><option value="MC__CONTINUOUS">Continuous</option><option value="MC__UPDOWN">Up/Down</option><option value="MC__STOP">Stop</option></select></div><div><label for="tcCcr">CCR0 / Periodenwert</label><input id="tcCcr" type="number" min="1" max="65535" value="999"></div><div><label for="tcOutput">Ausgang / Pin</label><select id="tcOutput"><option value="none">Kein PWM-Ausgang (nur Timer/Interrupt)</option><option value="1">TA0.1 – P1.7</option><option value="2">TA0.2 – P1.6</option></select></div><div><label for="tcDuty">PWM-Tastgrad (%)</label><input id="tcDuty" type="number" min="0.1" max="99.9" step="0.1" value="50"></div><div><label for="tcIrq">CCR0-Interrupt</label><select id="tcIrq"><option value="no">Aus</option><option value="yes">Ein</option></select></div></div>
+<div id="tcInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="tcCode"></pre><div class="actions"><button onclick="copyText('tcCode',this)">Timer-Code kopieren</button></div></div><div class="card tool-extra"><h2>Interaktiver Timer- und Interrupt-Simulator</h2><p class="muted">Vereinfachtes Modell eines Timer_A im Up-Mode. Jeder Schritt erhöht TA0R um einen Takt und prüft CCR0/CCR1 sowie die zugehörigen Flags.</p>
+<div class="row"><div><label for="simCcr0">TA0CCR0 (Periodenende)</label><input id="simCcr0" type="number" min="1" max="65535" value="9"></div><div><label for="simCcr1">TA0CCR1 (Compare)</label><input id="simCcr1" type="number" min="0" max="65535" value="5"></div><div><label for="simCount">Startwert TA0R</label><input id="simCount" type="number" min="0" max="65535" value="0"></div><div><label for="simCcr0ie">CCIE / CCR0-Interrupt</label><select id="simCcr0ie"><option value="yes">Aktiv</option><option value="no">Inaktiv</option></select></div><div><label for="simCcr1ie">CCIE / CCR1-Interrupt</label><select id="simCcr1ie"><option value="yes">Aktiv</option><option value="no">Inaktiv</option></select></div></div>
+<div class="actions"><button type="button" id="timerStep">Ein Timer-Takt</button><button type="button" id="timerRun">Start</button><button type="button" class="secondary" id="timerReset">Reset</button></div><div id="timerSimState" class="result">TA0R = 0 · keine Flags gesetzt</div><div class="timer-track"><div id="timerProgress" class="timer-progress"></div></div><div id="timerSimLog" class="protocol-grid"></div><p class="small muted">Modellgrenze: kein vollständiger MSP430-Takt-/Interrupt-Emulator. Es werden nur Up-Mode-Zähler, Compare-Ereignisse und vereinfachte Flag-/ISR-Reaktionen dargestellt. CCR0-IFG wird bei Interruptannahme automatisch gelöscht; CCR1 wird im Modell beim ISR-Schritt bedient.</p></div></div></section>
+
+<section id="adc" class="page"><div class="card"><h2>ADC10_B – 10-Bit-Analog-Digital-Wandler</h2>
+<p>Der MSP430FR4133 besitzt einen 10-Bit-SAR-ADC mit bis zu zehn externen Analogeingängen (A0 bis A9), interner 1,5-V-Referenz und Sample-and-Hold. Der Codebereich reicht von 0 bis 1023. Die maximale Wandlungsrate ist laut Datenblatt bis zu 200 ksps unter den spezifizierten Bedingungen.</p>
+<h3>ADC10_B – Registerstruktur</h3>
+<p>Die folgende Übersicht übernimmt den Inhalt deiner Grafik als Text. Die Kurzbeschreibungen sind direkt den jeweiligen Registergruppen zugeordnet:</p>
+<div class="protocol-grid">
+ <div class="protocol"><b>ADCCTL0 – Grundsteuerung</b><p class="muted">Ein / Aus, Abtastzeit, Start, Freigabe</p></div>
+ <div class="protocol"><b>ADCCTL1 – Takt und Abtaststeuerung</b><p class="muted">Taktquelle, Taktteiler, Wandlungsmodus</p></div>
+ <div class="protocol"><b>ADCCTL2 – Auflösung und Datenformat</b><p class="muted">10 Bit, Datenformat, Taktvorteiler</p></div>
+ <div class="protocol"><b>ADCMCTL0 – Eingangskonfiguration</b><p class="muted">ADC-Kanal und Referenzspannung</p></div>
+ <div class="protocol"><b>ADCMEM0 – Messergebnis</b><p class="muted">Digitaler ADC-Wert</p></div>
+ <div class="protocol"><b>ADCIE / ADCIFG / ADCIV</b><p class="muted">Interrupts und Ereignisverwaltung</p></div>
+ <div class="protocol"><b>ADCLO / ADCHI</b><p class="muted">Fensterkomparator</p></div>
+</div>
+<h3>Registerfunktionen im Detail</h3>
+<div class="protocol-grid">
+ <div class="protocol"><b>ADCCTL0 – Grundsteuerung</b><p><code>ADCON</code> schaltet den ADC ein, <code>ADCENC</code> gibt die Konfiguration frei, <code>ADCSC</code> startet eine Wandlung. <code>ADCSHT_x</code> bestimmt die Sample-and-Hold-Zeit.</p></div>
+ <div class="protocol"><b>ADCCTL1 – Takt und Abtaststeuerung</b><p><code>ADCSHP</code> wählt den internen Sampling-Timer. Weitere Felder bestimmen ADC-Taktquelle und Taktteiler; die Sample-Zeit muss zur Quellimpedanz passen.</p></div>
+ <div class="protocol"><b>ADCCTL2 – Auflösung und Datenformat</b><p>Beim FR4133 ist die ADC-Auflösung 10 Bit. Registerfelder steuern unter anderem Datenformat und Taktteiler. Keine 12-Bit-Auflösung annehmen.</p></div>
+ <div class="protocol"><b>ADCMCTL0 – Eingangskonfiguration</b><p><code>ADCINCH_x</code> wählt den Eingangskanal. <code>ADCSREF_x</code> wählt die Referenz. Für externe Pins muss zusätzlich der zugehörige Analog-Pin über <code>SYSCFG2</code>/<code>ADCPCTLx</code> freigegeben werden.</p></div>
+ <div class="protocol"><b>ADCMEM0 – Messergebnis</b><p>Enthält den digitalisierten Messwert. Bei 10 Bit sind gültige Messcodes 0 bis 1023.</p></div>
+ <div class="protocol"><b>ADCIE / ADCIFG / ADCIV</b><p>Interruptfreigaben, Interruptflags und Interruptvektor. <code>ADCIE</code> mit <code>ADCIE0</code> aktiviert den Interrupt für ADCMEM0; <code>ADCIFG</code> mit <code>ADCIFG0</code> signalisiert das fertige Ergebnis; <code>ADCIV</code> liefert die Interruptursache.</p></div>
+ <div class="protocol"><b>ADCLO / ADCHI</b><p>Untere und obere Schwelle für die Fensterkomparator-Funktion. <code>ADCLO</code> und <code>ADCHI</code> dienen nicht als normale Messwertregister.</p></div>
+</div>
+<h3>Umrechnung und Rechner</h3>
+<div class="row"><div><label>Referenzspannung (V)</label><input id="aref" type="number" value="3.3" step="0.01" min="0.001"></div><div><label>ADC-Rohwert (0–1023)</label><input id="araw" type="number" value="512" min="0" max="1023"></div><div><label>Eingangsspannung (V)</label><input id="avolt" type="number" value="1.65" step="0.001" min="0"></div></div><div id="aout" class="result"></div>
+<p>Für eine überschlägige Umrechnung gilt <b>U<sub>in</sub> ≈ ADC-Code / 1023 · U<sub>ref</sub></b>. Die exakte Übertragungskennlinie und Messabweichungen (Offset, Gain, INL/DNL) sind im Datenblatt zu berücksichtigen. Die Referenzspannung muss der tatsächlich gewählten Referenz entsprechen.</p>
+<h3>Codebeispiel 1: Einzelmessung an A8 (P8.0), Polling</h3>
+<pre id="adcPollCode">#include &lt;msp430.h&gt;
+
+volatile unsigned int adc_result;
+
+// -----------------------------------------
+// ADC initialisieren
+// -----------------------------------------
+void ADC_init(void)
+{
+    // P8.0 als Analogeingang A8 freigeben
+    SYSCFG2 |= ADCPCTL8;
+
+    // ADC einschalten, Sample-and-Hold auf 16 Takte
+    ADCCTL0 = ADCSHT_2 | ADCON;
+
+    // Internen Sample-and-Hold-Timer verwenden
+    ADCCTL1 = ADCSHP;
+
+    // 10-Bit-Auflösung einstellen
+    ADCCTL2 = ADCRES_1;
+
+    // Kanal A8, Referenz AVCC / AVSS
+    ADCMCTL0 = ADCINCH_8 | ADCSREF_0;
+}
+
+// -----------------------------------------
+// ADC-Wert einlesen
+// -----------------------------------------
+unsigned int ADC_read(void)
+{
+    ADCCTL0 |= ADCENC | ADCSC;
+    while (ADCCTL1 &amp; ADCBUSY) { }
+    return ADCMEM0;
+}
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    ADC_init();
+
+    while (1)
+    {
+        adc_result = ADC_read();
+        __delay_cycles(10000);
+    }
+}</pre><div class="actions"><button onclick="copyText('adcPollCode',this)">Polling-Beispiel kopieren</button></div>
+<h3>Codebeispiel 2: Einzelmessung mit ADC-Interrupt</h3>
+<pre id="adcIrqCode">#include &lt;msp430.h&gt;
+
+volatile unsigned int adc_result;
+volatile unsigned char adc_ready;
+
+void ADC_init(void)
+{
+    SYSCFG2 |= ADCPCTL8;                 // P8.0 als A8 freigeben
+    ADCCTL0 = ADCSHT_2 | ADCON;           // 16 ADC-Takte, ADC ein
+    ADCCTL1 = ADCSHP;                     // interner Sample-Timer
+    ADCCTL2 = ADCRES_1;                   // 10 Bit
+    ADCMCTL0 = ADCINCH_8 | ADCSREF_0;     // A8, AVCC/AVSS
+    ADCIE |= ADCIE0;                      // Interrupt für ADCMEM0
+    ADCCTL0 |= ADCENC;
+}
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &amp;= ~LOCKLPM5;
+    ADC_init();
+    __enable_interrupt();
+
+    while (1)
+    {
+        if (!(ADCCTL0 &amp; ADCSC))
+        {
+            ADCCTL0 |= ADCSC;             // nächste Wandlung starten
+        }
+        __bis_SR_register(LPM0_bits | GIE);
+        __no_operation();
+        // adc_result steht nach dem Aufwachen bereit
+    }
+}
+
+#pragma vector=ADC_VECTOR
+__interrupt void ADC_ISR(void)
+{
+    adc_result = ADCMEM0;                  // Ergebnis lesen; ADCIFG0 wird dadurch gelöscht
+    adc_ready = 1;                         // Hauptprogramm über fertige Messung informieren
+    __bic_SR_register_on_exit(LPM0_bits);  // nach RETI Active Mode statt LPM0
+}</pre><div class="actions"><button onclick="copyText('adcIrqCode',this)">Interrupt-Beispiel kopieren</button></div>
+<p class="config-note">Die ADC-Beispiele und der Codegenerator verwenden dieselbe Registerfolge wie dein funktionierender Poti-Code: ADCPCTLx, ADCCTL0/1/2, ADCMCTL0, ADCENC/ADCSC und ADCMEM0. Die Referenz ist explizit AVCC/AVSS; die Auflösung ist explizit auf 10 Bit gesetzt.</p>
+<h3>Wichtige Hinweise zur Hardware</h3><ul><li>Der MSP430FR4133 stellt A0…A7 an P1.0…P1.7 sowie A8 an P8.0 und A9 an P8.1 bereit. Prüfe den konkreten Pin-Multiplex und die LaunchPad-Belegung, bevor du externe Signale anschließt.</li><li>Die externe Eingangsspannung muss innerhalb der elektrischen Grenzwerte liegen und darf die Versorgungsschienen nicht überschreiten. Bei einer Referenz von 1,5 V ist der Messbereich nicht automatisch 0…3,3 V.</li><li>Die interne Referenz muss vor der Wandlung ausreichend Einschwingzeit erhalten. Die obigen Beispiele verwenden bewusst AVCC/AVSS als Referenz.</li><li>Eine höhere Quellimpedanz erfordert gegebenenfalls eine längere Sample-Zeit. Die Sample-and-Hold-Zeit ist keine Wandlungszeit.</li><li>ADC-Pinfreigabe, Kanalnummer und Header-Makros müssen zur installierten MSP430-Toolchain passen.</li></ul>
+<div class="config-panel"><h3>ADC10_B-Konfigurator</h3><p class="config-note">Wähle einen der zehn ADC-Eingänge. Die Zuordnung A0…A7 zu P1.0…P1.7 sowie A8/A9 zu P8.0/P8.1 ist für den FR4133 hinterlegt. Die Codeausgabe nutzt AVCC/AVSS als Referenz.</p>
+<div class="row"><div><label for="acChannel">ADC-Kanal / physischer Pin</label><select id="acChannel"><option value="0">A0 – P1.0</option><option value="1">A1 – P1.1</option><option value="2">A2 – P1.2</option><option value="3">A3 – P1.3</option><option value="4">A4 – P1.4</option><option value="5">A5 – P1.5</option><option value="6">A6 – P1.6</option><option value="7">A7 – P1.7</option><option value="8" selected>A8 – P8.0</option><option value="9">A9 – P8.1</option></select></div><div><label for="acSample">Sample-and-Hold-Zeit</label><select id="acSample"><option value="ADCSHT_0">4 ADC-Taktzyklen</option><option value="ADCSHT_1">8 ADC-Taktzyklen</option><option value="ADCSHT_2" selected>16 ADC-Taktzyklen</option><option value="ADCSHT_3">32 ADC-Taktzyklen</option><option value="ADCSHT_4">64 ADC-Taktzyklen</option><option value="ADCSHT_5">96 ADC-Taktzyklen</option><option value="ADCSHT_6">128 ADC-Taktzyklen</option><option value="ADCSHT_7">192 ADC-Taktzyklen</option></select></div><div><label for="acMode">Messbetrieb</label><select id="acMode"><option value="poll">Einzelmessung – Polling</option><option value="irq">Einzelmessung – Interrupt</option></select></div><div><label for="acRepeat">Messstart</label><select id="acRepeat"><option value="once">Einmalig starten</option><option value="manual">Start bei Bedarf im Programm</option></select></div></div>
+<div id="acInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="acCode"></pre><div class="actions"><button onclick="copyText('acCode',this)">ADC-Code kopieren</button></div></div></div></section>
+
+<section id="lcd" class="page"><div class="card"><h2>Integriertes LC-Display (LCD_C)</h2>
+<p>Das MSP-EXP430FR4133 besitzt ein integriertes segmentiertes LCD (Typ FH-1138P). Es wird vom LCD-Controller des MSP430FR4133 angesteuert; es ist kein externes Grafikdisplay und benötigt keine SPI-/I²C-Verbindung.</p>
+<div class="protocol-grid"><div class="protocol"><b>Display-Aufbau</b><p>Sechs alphanumerische Zeichenpositionen A1 bis A6 sowie zusätzliche Symbole und Statusanzeigen (z. B. Batterie, Timer, TX/RX, Antenne, Herzsymbol und Dezimalpunkte).</p></div><div class="protocol"><b>Multiplex</b><p>Das Board nutzt ein 4-MUX-LCD. Dafür werden vier COM-Leitungen verwendet. Die Segment- und COM-Funktionen der Pins werden über die LCD-Konfiguration festgelegt.</p></div><div class="protocol"><b>Segmentbus</b><p>Die LCD-Signale L0 bis L39 sind auf Portpins verteilt. Die Pinbelegung ist teilweise mit anderen GPIO- und Peripheriefunktionen geteilt. Während LCD-Betrieb stehen diese Pins nicht beliebig als normale GPIO zur Verfügung.</p></div><div class="protocol"><b>LCD-Speicher</b><p>LCDMEM-Register enthalten die Segmentdaten. Ein LCDMEM-Register ist 8 Bit breit. Die Zeichen A1 bis A6 werden jeweils über benachbarte LCDMEM-Register abgebildet.</p></div></div>
+<h3>LCD-Segmentzuordnung auf dem LaunchPad</h3>
+<p>Das TI-Display FH-1138P stellt sechs Zeichen mit Segmenten A…Q sowie Sonderzeichen bereit. Die Zuordnung zu COM0…COM3 und LCDMEM ist fest durch das Displayglas und die Leiterplattenverdrahtung vorgegeben.</p>
+<ul><li>COM0…COM3: Multiplex-/Backplane-Leitungen des 4-MUX-Displays.</li><li>LCDMEM0…LCDMEM19: verwendete Speicherbereiche für Segmentdaten. Nicht alle LCDMEM-Register werden auf diesem Board genutzt.</li><li>LCD-Pins sind als SEG- oder COM-Funktion konfigurierbar; die Zuordnung ist im LaunchPad User's Guide, Tabelle 4, dokumentiert.</li></ul>
+<h3>Grundablauf bei der Programmierung</h3><ol><li>Watchdog anhalten und GPIO-Lock nach Reset aufheben.</li><li>LCD-Pins über die LCD-Port-Control-Register als LCD-Funktion freigeben.</li><li>LCD-Takt, Multiplex-Modus, Bias/Spannungsversorgung und Kontrast passend zum Display einstellen.</li><li>LCD-Controller einschalten.</li><li>Die passenden Bits in LCDMEM0…LCDMEM19 setzen oder löschen, um Segmente und Symbole anzusteuern.</li></ol>
+<p class="warn">Die LCD-Pin- und Segmentzuordnung ist hardwareabhängig. Verwende für konkrete Zeichenmasken die Tabellen 3 und 4 des TI-LaunchPad-Handbuchs (SLAU595B). Eine beliebige LCDMEM-Adresse entspricht nicht automatisch einer kompletten Ziffer.</p>
+<h3>Dokumentation</h3><p><a href="https://www.ti.com/lit/ug/slau595b/slau595b.pdf" target="_blank" rel="noopener">TI MSP-EXP430FR4133 User's Guide – LCD Segment Layout und Tabellen 3/4</a></p>
+</div>
+<div class="config-panel"><h3>LCD_C-Konfigurator</h3><p class="config-note">Konfiguriert den LCD_C-Controller. Die LCDCPCTL-Register wählen die LCD-Leitungen L0…L39 des Mikrocontrollers aus. Die konkrete Zuordnung zu COM/SEG auf dem Displayglas ist board- und glasspezifisch; die Masken deshalb anhand des LaunchPad-Schaltplans setzen.</p>
+<div class="row"><div><label for="lcMux">Multiplex-Modus</label><select id="lcMux"><option value="LCD4MUX">4-MUX</option><option value="LCD8MUX">8-MUX</option></select></div><div><label for="lcClock">LCD-Taktquelle</label><select id="lcClock"><option value="LCDSSEL__ACLK">ACLK</option><option value="LCDSSEL__VLOCLK">VLOCLK</option><option value="LCDSSEL__REFOCLK">REFOCLK</option></select></div><div><label for="lcDivider">LCD-Vorteiler</label><select id="lcDivider"><option value="LCDDIV__1">/1</option><option value="LCDDIV__2">/2</option><option value="LCDDIV__4">/4</option><option value="LCDDIV__8">/8</option><option value="LCDDIV__16">/16</option><option value="LCDDIV__32">/32</option></select></div></div>
+<div class="row"><div><label for="lcMask0">LCDCPCTL0-Maske (Hex, L0…L15)</label><input id="lcMask0" value="0xFFFF"></div><div><label for="lcMask1">LCDCPCTL1-Maske (Hex, L16…L31)</label><input id="lcMask1" value="0xFFFF"></div><div><label for="lcMask2">LCDCPCTL2-Maske (Hex, L32…L39)</label><input id="lcMask2" value="0x00FF"></div></div>
+<div id="lcInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="lcCode"></pre><div class="actions"><button onclick="copyText('lcCode',this)">LCD-Code kopieren</button></div></div></div></section>
+
+<section id="bits" class="page"><div class="card"><h2>Bit-Rechner</h2><div class="row"><div><label>Zahlenwert (dezimal oder 0x…)</label><input id="bval" value="5"></div><div><label>Bitnummer (0 = LSB)</label><input id="bpos" type="number" value="1" min="0"></div><div><label>Bitbreite</label><select id="bwidth"><option>8</option><option selected>16</option><option>32</option></select></div><div><label>Operation</label><select id="bop"><option value="set">SET</option><option value="clear">CLEAR</option><option value="toggle">TOGGLE</option><option value="test">TEST</option></select></div></div><div id="bout" class="result"></div><div class="actions"><button onclick="copyText('bout',this)">Ergebnis kopieren</button></div><div class="card tool-extra"><h2>Register- und Bitoperations-Explorer</h2><p class="muted">Simuliere einen 8-, 16- oder 32-Bit-Registerwert. Die Anzeige zeigt den Wert vor und nach jedem einzelnen Schritt.</p>
+<div class="row"><div><label for="regName">Registername</label><input id="regName" value="P1OUT"></div><div><label for="regValue">Startwert (Dezimal oder 0x…)</label><input id="regValue" value="0x0005"></div><div><label for="regWidth">Registerbreite</label><select id="regWidth"><option>8</option><option selected>16</option><option>32</option></select></div></div>
+<div class="row"><div><label for="regOp">Operation</label><select id="regOp"><option value="set">Bit setzen (OR)</option><option value="clear">Bit löschen (AND NOT)</option><option value="toggle">Bit umschalten (XOR)</option><option value="and">AND-Maske</option><option value="or">OR-Maske</option><option value="xor">XOR-Maske</option><option value="shiftl">Linksverschiebung</option><option value="shiftr">Rechtsverschiebung</option></select></div><div><label for="regMask">Bitnummer / Maske / Schiebeweite</label><input id="regMask" value="1"></div></div>
+<div class="actions"><button type="button" id="regApply">Operation ausführen</button><button type="button" class="secondary" id="regReset">Zurücksetzen</button></div><div id="regResult" class="result" aria-live="polite">Noch keine Operation ausgeführt.</div><div id="regHistory" class="protocol-grid"></div></div>
+</div></section>
+
+<section id="logic" class="page logic-tools">
+<div class="card logic-card"><div class="tool-heading"><span class="tool-index">01</span><div><h2>Logik-Rechner</h2><p class="small muted">Bitweise Verknüpfungen zwischen zwei Werten berechnen.</p></div></div><div class="row"><div><label>Eingabeformat</label><select id="lbase"><option value="10">Dezimal</option><option value="16">Hexadezimal</option><option value="2">Binär</option></select></div><div><label>Wert A</label><input id="la" value="12" spellcheck="false"></div><div><label>Wert B</label><input id="lb" value="10" spellcheck="false"></div><div><label>Bitbreite</label><select id="lw"><option>8</option><option selected>16</option><option>32</option></select></div><div><label>Operation</label><select id="lop"><option>AND</option><option>OR</option><option>XOR</option><option>NOT</option><option>NAND</option><option>NOR</option><option>XNOR</option></select></div></div><p class="small muted">Das Eingabeformat gilt für A und B. Hex kann mit oder ohne 0x, Binär mit oder ohne 0b eingegeben werden.</p><div id="lout" class="result"></div><div id="truth"></div></div>
+<div class="logic-connector" aria-hidden="true"><span></span><span class="connector-dot"></span><span></span></div>
+<div class="card shift-card"><div class="tool-heading"><span class="tool-index">02</span><div><h2>Bit-Verschiebung</h2><p class="small muted">Eine Binärzahl gezielt nach links oder rechts verschieben.</p></div></div><p class="small muted">Die gewählte Bitbreite begrenzt das Ergebnis. Herausgeschobene Bits gehen verloren; neu eingefügte Bits sind 0.</p><div class="row"><div><label for="shiftValue">Binärzahl</label><input id="shiftValue" value="0000000000001100" spellcheck="false" inputmode="numeric"></div><div><label for="shiftCount">Anzahl Stellen</label><input id="shiftCount" type="number" min="0" max="31" value="2"></div><div><label for="shiftDirection">Richtung</label><select id="shiftDirection"><option value="right">Rechts (&gt;&gt;)</option><option value="left">Links (&lt;&lt;)</option></select></div><div><label for="shiftWidth">Bitbreite</label><select id="shiftWidth"><option>8</option><option selected>16</option><option>32</option></select></div></div><div id="shiftOut" class="result" aria-live="polite"></div></div>
+</section>
+
+<section id="uart" class="page"><div class="card"><h2>Serielle Schnittstellen</h2>
+<p class="muted">Der MSP430FR4133 besitzt eUSCI_A0 für UART oder SPI sowie eUSCI_B0 für SPI oder I²C. A0 und B0 sind unterschiedliche Hardwaremodule; die Betriebsart wird jeweils über die Register konfiguriert.</p>
+<div class="protocol-grid">
+<div class="protocol"><h3>UART – asynchron</h3><p><b>Leitungen:</b> TXD, RXD, GND · <b>typisch:</b> 8N1 · <b>Timing:</b> Baudrate und Datenformat müssen übereinstimmen.</p><p><b>FR4133:</b> eUSCI_A0 · TXD P1.0 · RXD P1.1. TX und RX werden gekreuzt verbunden.</p><details class="tech-details"><summary>Details: Telegramm und Einstellungen</summary><p>Ruhezustand ist logisch HIGH. Ein LOW-Startbit beginnt den Frame. Danach folgen Datenbits (LSB zuerst), optional Parität und ein oder mehrere HIGH-Stoppbits. Beide Seiten takten unabhängig anhand ihrer Baudrateneinstellung; Abweichungen summieren sich über die Zeichenlänge.</p><ul><li>UCA0CTLW0: UCSWRST, UCSSEL, Betriebsart</li><li>UCA0BRW und UCA0MCTLW: Baudratenteiler und Modulation</li><li>UCA0TXBUF / UCA0RXBUF: Sende- und Empfangsdaten</li><li>UCA0IFG / UCA0IE: Statusflags und Interruptfreigaben</li></ul></details></div>
+<div class="protocol"><h3>SPI – synchron</h3><p><b>Leitungen:</b> SCLK, MOSI/SIMO, MISO/SOMI, CS/STE · <b>Timing:</b> CPOL und CPHA legen Taktphase und -polarität fest.</p><p><b>FR4133:</b> eUSCI_A0 oder eUSCI_B0. A0: P1.0 SIMO, P1.1 SOMI, P1.2 SCLK, P1.3 STE. B0: P5.0 STE, P5.1 SCLK, P5.2 SIMO, P5.3 SOMI.</p><details class="tech-details"><summary>Details: Übertragungsablauf und Einstellungen</summary><p>Der Master aktiviert den Slave über CS/STE und erzeugt SCLK. Bei jedem Takt wird ein Bit übertragen und gleichzeitig ein Bit empfangen (Vollduplex). Die Abtastflanke hängt von CPOL/CPHA ab. Wortlänge, Bitreihenfolge und maximale Taktfrequenz müssen zum Slave passen.</p><ul><li>UCAxCTLW0 / UCBxCTLW0: synchroner Modus, Master/Slave, CPOL/CPHA</li><li>UCAxBRW / UCBxBRW: SCLK-Teiler im Masterbetrieb</li><li>TXBUF / RXBUF: Sende- und Empfangspuffer</li><li>STE kann je nach Konfiguration automatisch oder per GPIO gesteuert werden</li></ul></details></div>
+<div class="protocol"><h3>I²C – synchron, adressiert</h3><p><b>Leitungen:</b> SDA und SCL · <b>Adressierung:</b> meist 7 Bit · <b>Elektrik:</b> Open-Drain mit Pull-ups.</p><p><b>FR4133:</b> eUSCI_B0 · SDA P5.2 · SCL P5.3. I²C wird nicht von eUSCI_A0 unterstützt.</p><details class="tech-details"><summary>Details: Busablauf und Einstellungen</summary><p>START entsteht durch SDA HIGH→LOW bei SCL HIGH; STOP durch SDA LOW→HIGH bei SCL HIGH. Nach Adresse und R/W-Bit bestätigt der Empfänger jedes Byte mit ACK (SDA LOW) oder NACK (SDA HIGH). Daten ändern sich normalerweise bei SCL LOW und werden bei SCL HIGH gelesen. Bei mehreren Mastern sind Arbitration und Clock-Stretching zu beachten.</p><ul><li>UCBxCTLW0: I²C-Modus, Master/Slave, START/STOP, ACK/NACK</li><li>UCBxI2CSA: Zieladresse im Masterbetrieb</li><li>UCBxBRW: SCL-Teiler</li><li>UCBxTXBUF / UCBxRXBUF: Datenpuffer</li><li>UCBxIFG / UCBxIE: Statusflags und Interruptfreigaben</li></ul></details></div>
+</div>
+<div class="config-panel protocol-visualizer" id="protocolVisualizer">
+<h3>Protokoll-Visualizer</h3><p class="muted">Einzelschritt durch einen typischen Übertragungsrahmen. Die Darstellung zeigt die logische Reihenfolge, nicht die elektrische Signalqualität.</p>
+<div class="row"><div><label for="vizProtocol">Protokoll</label><select id="vizProtocol"><option value="uart">UART</option><option value="spi">SPI</option><option value="i2c">I²C</option></select></div><div><label for="vizData">Datenbyte (Hex)</label><input id="vizData" value="0xA5" maxlength="4"></div><div><label for="vizAddress">I²C-Adresse (7 Bit, Hex)</label><input id="vizAddress" value="0x48" maxlength="4"></div><div><label for="vizSpiMode">SPI-Modus</label><select id="vizSpiMode"><option value="0">Mode 0 · CPOL 0 / CPHA 0</option><option value="1">Mode 1 · CPOL 0 / CPHA 1</option><option value="2">Mode 2 · CPOL 1 / CPHA 0</option><option value="3">Mode 3 · CPOL 1 / CPHA 1</option></select></div></div>
+<div class="actions"><button type="button" id="vizPrev" class="secondary">Zurück</button><button type="button" id="vizNext">Nächster Schritt</button><button type="button" id="vizReset" class="secondary">Reset</button></div>
+<div id="vizState" class="result" aria-live="polite">UART: Ruhezustand (HIGH)</div><div id="vizTimeline" class="viz-timeline"></div><div id="vizExplanation" class="small muted" aria-live="polite"></div>
+</div>
+<h3>UART-Baudraten-Rechner</h3><p class="muted">Berechnet UCBRx, UCBRFx, UCBRSx und UCOS16 nach der TI-Modulationstabelle für eUSCI_A des MSP430FR4133.</p>
+<div class="row"><div><label for="uclk">BRCLK (Hz)</label><input id="uclk" type="number" value="1000000" min="1"></div><div><label for="ubaud">Gewünschte Baudrate (Bd)</label><input id="ubaud" type="number" value="9600" min="1"></div><div><label for="ubits">Bits pro Zeichen (z. B. 8N1 = 10)</label><input id="ubits" type="number" value="10" min="1" max="20"></div></div><div id="uout" class="result" aria-live="polite"></div>
+<p class="small muted">Hinweis: Die UCBRSx-Tabelle ist eine empfohlene TX-Modulation. Für besonders kritische Verbindungen müssen zusätzlich die TX-/RX-Bitfehler und die Genauigkeit beider Taktquellen bewertet werden. BRCLK muss innerhalb der Gerätespezifikation liegen.</p>
+</div>
+<div class="config-panel"><h3>Schnittstellen-Konfigurator</h3><p class="config-note">Pinbelegung passend zu den FR4133-Porttabellen: eUSCI_A0 UART/SPI an P1.x; eUSCI_B0 SPI/I²C an P5.x. Das Board kann diese Pins bereits anderweitig verwenden (z. B. LCD); Pin-Konflikte vor dem Aufbau prüfen.</p>
+<div class="row interface-config-row"><div><label for="ifType">Schnittstelle</label><select id="ifType"><option value="uart">UART – eUSCI_A0</option><option value="spiA">SPI – eUSCI_A0</option><option value="spiB">SPI – eUSCI_B0</option><option value="i2c">I²C – eUSCI_B0</option></select></div><div><label for="ifClock">Modultakt</label><select id="ifClock"><option value="SMCLK">SMCLK</option><option value="ACLK">ACLK</option></select></div><div><label for="ifBaud">Baudrate</label><select id="ifBaud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option></select><span class="field-hint">UART: gewünschte Übertragungsrate</span></div><div><label for="ifSpiMode">SPI-Modus</label><select id="ifSpiMode"><option value="0">Mode 0</option><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option></select></div><div><label for="ifRole">SPI-Rolle</label><select id="ifRole"><option value="master">Master</option><option value="slave">Slave</option></select></div><div><label for="ifI2cAddr">I²C-eigene Adresse (Slave, 7 Bit, Hex)</label><input id="ifI2cAddr" value="0x48"></div></div>
+<div id="ifInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="ifCode"></pre><div class="actions"><button onclick="copyText('ifCode',this)">Schnittstellen-Code kopieren</button></div></div></div></section>
+
+<section id="lowpower" class="page"><div class="card"><h2>Low-Power-Modi des MSP430FR4133</h2>
+<p>Der FR4133 unterstützt Active Mode sowie LPM0, LPM3, LPM4, LPM3.5 und LPM4.5. Welche Peripherie weiterläuft, hängt vom Modus und den angeforderten Taktquellen ab.</p>
+<table><tr><th>Modus</th><th>CPU und Takte</th><th>Peripherie laut Datenblatt</th><th>Wake-up</th></tr>
+<tr><td>AM</td><td>CPU aktiv, MCLK bis 16 MHz</td><td>Alle Module je nach Konfiguration</td><td>—</td></tr>
+<tr><td>LPM0</td><td>CPU/MCLK aus; SMCLK kann weiterlaufen</td><td>Timer_A, ADC, eUSCI und LCD optional</td><td>Interrupts</td></tr>
+<tr><td>LPM3</td><td>CPU, MCLK, SMCLK und DCO aus; ACLK kann laufen</td><td>Timer_A und ADC optional; LCD optional; eUSCI aus</td><td>Interrupts bei aktiver Quelle</td></tr>
+<tr><td>LPM4</td><td>CPU und alle Systemtakte aus</td><td>Peripherie aus; digitale I/O-Zustände bleiben gehalten</td><td>GPIO-Ereignisse</td></tr>
+<tr><td>LPM3.5</td><td>Core-Versorgung aus; RTC/LCD-Domäne kann laufen</td><td>RTC und LCD optional; Timer_A, ADC und eUSCI aus</td><td>RTC oder geeignete I/O; Neustartpfad</td></tr>
+<tr><td>LPM4.5</td><td>Shutdown, Core-Versorgung aus</td><td>Peripherie und Takte aus</td><td>Geeignete I/O; Neustartpfad</td></tr></table>
+<p class="warn">LPM3.5 und LPM4.5 sind LPMx.5-Zustände: Die Core-Versorgung wird abgeschaltet. RAM-Inhalte bleiben nicht wie in LPM0/LPM3 erhalten. Das Aufwachen führt in einen Reset-/Neustartpfad. Für LPM3.5 müssen RTC/LCD-Domäne und Wake-up-Quelle korrekt vorbereitet sein.</p>
+<h3>Low-Power-Konfigurator</h3><div class="row"><div><label for="lpMode">Gewünschter Modus</label><select id="lpMode"><option value="LPM0">LPM0</option><option value="LPM3">LPM3</option><option value="LPM4">LPM4</option><option value="LPM3_5">LPM3.5</option><option value="LPM4_5">LPM4.5</option></select></div><div><label for="lpGie">Interrupts global freigeben</label><select id="lpGie"><option value="yes">Ja (GIE)</option><option value="no">Nein</option></select></div><div><label for="lpWake">Beispiel-Aufweckquelle</label><select id="lpWake"><option value="port">GPIO-Portinterrupt</option><option value="timer">Timer_A</option><option value="rtc">RTC</option></select></div></div><div id="lpInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="lpCode"></pre><div class="actions"><button onclick="copyText('lpCode',this)">Low-Power-Code kopieren</button></div>
+</div></section>
+
+<section id="jtag" class="page"><div class="card"><h2>JTAG und Spy-Bi-Wire (SBW)</h2>
+<p>Der MSP430FR4133 kann über die Debug-Schnittstelle programmiert und debuggt werden. TI unterstützt klassisches 4-Draht-JTAG sowie 2-Draht-Spy-Bi-Wire. Auf dem LaunchPad übernimmt normalerweise der integrierte eZ-FET diese Aufgabe.</p>
+<div class="protocol-grid">
+ <div class="protocol"><h3>4-Draht-JTAG</h3><ul><li><b>TCK:</b> JTAG-Takt · P1.4 · Gehäusepin 20</li><li><b>TMS:</b> Zustandssteuerung · P1.5 · Gehäusepin 19</li><li><b>TDI:</b> Dateneingang · P1.6 · Gehäusepin 18</li><li><b>TDO:</b> Datenausgang · P1.7 · Gehäusepin 17</li></ul></div>
+ <div class="protocol"><h3>2-Draht-SBW</h3><ul><li><b>SBWTCK:</b> Taktleitung · TEST · Gehäusepin 11</li><li><b>SBWTDIO:</b> bidirektionale Datenleitung · RST/NMI · Gehäusepin 10</li></ul><p>SBW benötigt weniger Leitungen und verwendet spezielle Signalfolgen auf TEST und RST.</p></div>
+ <div class="protocol"><h3>Versorgung und Masse</h3><p>Bei einem externen Debugger müssen Zielspannung und Massebezug korrekt angeschlossen sein. Die zulässigen Spannungspegel richten sich nach dem MSP430FR4133 und dem verwendeten Debugger.</p><p class="warn">Keine 5-V-Logik direkt an die Debug-Pins anschließen.</p></div>
+</div>
+<h3>Wichtige Hinweise</h3><ul><li>RST/NMI/SBWTDIO und TEST/SBWTCK sind keine gewöhnlichen GPIO-Pins.</li><li>Die JTAG-Portfunktionen P1.4 bis P1.7 stehen nicht gleichzeitig als normale GPIO zur Verfügung, solange die JTAG-Funktion aktiv ist.</li><li>Bei Problemen zuerst Verbindung, Zielversorgung, Masse, Debugger-Firmware und Auswahl des richtigen Zielcontrollers prüfen.</li><li>Für das LaunchPad ist die integrierte eZ-FET-Verbindung der normale Programmierweg; externe Adapter nur gemäß TI-Dokumentation anschließen.</li></ul>
+<h3>Signalübersicht</h3><div class="row"><div class="pin-side"><b>JTAG</b><p>TCK · TMS · TDI · TDO</p><span class="pill">4 Signalleitungen</span></div><div class="pin-side"><b>Spy-Bi-Wire</b><p>TEST/SBWTCK · RST/SBWTDIO</p><span class="pill">2 Signalleitungen</span></div></div>
+</div></section>
+
+<section id="interrupts" class="page"><div class="card"><h2>Interrupts und Watchdog Timer</h2>
+<h3>Interrupt-Grundprinzip</h3>
+<p>Ein Interrupt unterbricht den normalen Programmablauf, wenn eine freigegebene Interruptquelle ein Ereignis meldet. Die CPU sichert PC und Statusregister (SR), springt zum Interruptvektor (ISR) und kehrt mit RETI zurück. Maskierbare Interrupts benötigen die lokale Freigabe der Quelle und das globale GIE-Bit.</p>
+<div class="protocol-grid">
+<div class="protocol"><b>Interruptquelle</b><p>z. B. Port-Pin, Timer_A, ADC oder eUSCI.</p></div>
+<div class="protocol"><b>Freigabe</b><p>Lokales Enable-Bit setzen (z. B. P1IE, CCIE oder ADCIE).</p></div>
+<div class="protocol"><b>Global Enable</b><p>GIE mit __enable_interrupt() oder __bis_SR_register(GIE) setzen.</p></div>
+<div class="protocol"><b>ISR</b><p>Kurze Routine am richtigen Vektor. Ereignis erkennen, Daten sichern und Hauptprogramm möglichst wenig blockieren.</p></div>
+</div>
+<h3>Interrupt-Flags richtig behandeln</h3>
+<p class="warn"><b>Wichtig für die folgenden GPIO-Beispiele:</b> Das bearbeitete Interrupt-Flag wird hier bewusst erst nach den Aktionen in der ISR gelöscht. So ist die Reihenfolge im Code eindeutig sichtbar. Das Flag wird dabei nicht „gesetzt“, sondern durch die Hardware bei einem Ereignis gesetzt und durch die Software wieder gelöscht.</p>
+<ul>
+<li><b>GPIO-Portinterrupt (PxIFG):</b> Die Hardware setzt PxIFG bei einer passenden Flanke. In den Beispielen wird das zugehörige Bit nach der Ereignisbehandlung am Ende der ISR gelöscht: <code>PxIFG &amp;= ~BITn;</code>. Beachte: Eine weitere Flanke während der ISR kann dadurch mit gelöscht werden. Wenn kein Ereignis verloren gehen darf, muss die Ereigniserfassung/Entprellung entsprechend ausgelegt werden.</li>
+<li><b>Timer_A CCR0:</b> Das CCIFG0-Flag wird beim Annehmen des CCR0-Interrupts automatisch gelöscht. Kein zusätzliches Löschen am Ende der ISR erforderlich.</li>
+<li><b>Timer_A gemeinsame Quellen (CCR1/CCR2/Overflow):</b> Das Lesen von TAxIV ermittelt die höchstpriorisierte Quelle und löscht deren zugehöriges Flag automatisch. Weitere gesetzte Flags bleiben für weitere Interrupts erhalten.</li>
+<li><b>WDT-Intervallmodus:</b> WDTIFG wird beim Bedienen des Interrupts automatisch gelöscht; ein zusätzliches Löschen ist normalerweise nicht nötig.</li>
+<li><b>ADC:</b> Das Auslesen des Ergebnisregisters ADCMEM0 löscht das zugehörige ADCIFG0-Flag. Prüfe bei mehreren ADC-Kanälen die jeweilige Flag-Zuordnung.</li>
+</ul>
+<p>Die GPIO-Beispiele in dieser Toolbox löschen das Flag absichtlich nach der Ereignisbehandlung. Dadurch bleibt die ISR-Reihenfolge gut nachvollziehbar. Technisch ist wichtig: PxIFG ist ein einzelnes gespeichertes Ereignisbit und keine Ereigniswarteschlange. Wenn während der ISR eine weitere Flanke eintritt, kann das abschließende Löschen auch dieses neue Ereignis entfernen. Für Anwendungen mit garantiert verlustfreier Erfassung sind Hardware-Capture, Zähler oder eine andere Ereignisstrategie nötig. Beim Eintritt in eine normale ISR ist GIE standardmäßig gelöscht; Peripherieflags können trotzdem gesetzt werden.</p>
+<div class="card tool-extra"><h2>Interrupt-Ablauf-Simulator</h2><p class="muted">Der Ablauf zeigt Main-Loop, Hardware-Flag, Interruptfreigabe, ISR und Rückkehr. Mit jedem Klick wird der nächste Zustand dargestellt.</p><div class="actions"><button type="button" id="irqNext">Nächsten Schritt</button><button type="button" class="secondary" id="irqRestart">Neu starten</button></div><div id="irqFlow" class="protocol-grid"></div><div id="irqFlowInfo" class="result" aria-live="polite">Start: Das Hauptprogramm läuft.</div></div>
+<h3>Interrupts in Verbindung mit Energiesparmodi</h3>
+<p>Bei LPM0 bis LPM4 kann ein freigegebener Interrupt die CPU aufwecken. Beim Eintritt in die ISR werden die relevanten Low-Power-Steuerbits für die ISR-Ausführung automatisch zurückgesetzt. Beim RETI wird jedoch das zuvor gesicherte SR wiederhergestellt – das Programm kehrt also standardmäßig in den vorherigen Energiesparmodus zurück.</p>
+<ul>
+<li><b>Nur Ereignis erfassen:</b> ISR setzt z. B. ein <code>volatile</code>-Flag. Ohne Änderung des gespeicherten SR kehrt die CPU nach RETI in den Low-Power-Modus zurück.</li>
+<li><b>Hauptprogramm soll weiterarbeiten:</b> Mit <code>__bic_SR_register_on_exit(LPMx_bits)</code> werden die Low-Power-Bits im gesicherten SR gelöscht. Nach RETI läuft das Hauptprogramm im Active Mode weiter.</li>
+<li><b>Taktquelle beachten:</b> In LPM0 kann SMCLK weiterlaufen; in LPM3 bleibt typischerweise ACLK aktiv, SMCLK ist abgeschaltet. Die ausgewählte Peripherie und deren Taktquelle müssen im gewählten Modus verfügbar sein.</li>
+<li><b>LPM3.5/LPM4.5:</b> Das sind keine normalen ISR-Wakeups. Die Core-Versorgung und der RAM-Inhalt gehen verloren; das Aufwecken führt über einen Reset-/Neustartpfad. Initialisierung und Wake-up-Ursache müssen nach dem Neustart ausgewertet werden.</li>
+</ul>
+<h3>GPIO-Interrupt – Beispiel mit S1 an P1.2</h3>
+<p>Der LaunchPad-Taster S1 liegt auf P1.2. Das Beispiel nutzt die fallende Flanke bei Tastendruck und schaltet die grüne Board-LED an P4.0 um. Mechanisches Prellen ist dabei noch nicht entprellt. Die CPU wartet in LPM4; nach der ISR kehrt sie wieder in LPM4 zurück.</p>
+<pre id="irqPortCode">#include &lt;msp430.h&gt;
+
+int main(void)
+{
+    // Watchdog stoppen
+    WDTCTL = WDTPW | WDTHOLD;
+
+    // GPIO-Pins nach Reset freigeben
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    // Grüne LED P4.0 als Ausgang konfigurieren
+    P4DIR |= BIT0;
+    P4OUT &amp;= ~BIT0;
+
+    // S1 an P1.2 als Eingang mit Pull-up konfigurieren
+    P1DIR &amp;= ~BIT2;
+    P1REN |= BIT2;
+    P1OUT |= BIT2;
+    P1IES |= BIT2;          // fallende Flanke auswählen
+    P1IFG &amp;= ~BIT2;         // altes Interrupt-Flag vor Freigabe löschen
+    P1IE |= BIT2;           // Port-Interrupt freigeben
+
+    // Globalen Interrupt freigeben und in LPM4 warten
+    __bis_SR_register(LPM4_bits | GIE);
+    while (1) {
+        __bis_SR_register(LPM4_bits | GIE);
+    }
+}
+
+#pragma vector=PORT1_VECTOR
+__interrupt void PORT1_ISR(void)
+{
+    if (P1IFG &amp; BIT2) {
+        P4OUT ^= BIT0;      // LED-Zustand umschalten
+        // Weitere ISR-Aktionen würden hier stehen.
+        P1IFG &amp;= ~BIT2;     // Interrupt-Flag erst nach allen Aktionen löschen
+    }
+    // Kein LPM4-Exit: Nach RETI wird LPM4 aus dem gesicherten SR wiederhergestellt.
+}</pre>
+<div class="actions"><button onclick="copyText('irqPortCode',this)">GPIO-Interrupt-Code kopieren</button></div>
+<h3>Timer_A-Interrupt</h3>
+<p>Timer_A kann periodisch einen Interrupt auslösen. Im Up-Mode zählt der Timer von 0 bis CCR0. CCR0 hat einen eigenen Vektor; CCR1/CCR2 und der Timer-Overflow teilen sich einen weiteren Vektor. Das Beispiel nutzt SMCLK und LPM0, damit der Timer weiterlaufen kann.</p>
+<pre id="irqTimerCode">#include &lt;msp430.h&gt;
+
+volatile unsigned char tick = 0;
+
+int main(void)
+{
+    // Watchdog stoppen
+    WDTCTL = WDTPW | WDTHOLD;
+
+    // GPIO-Pins nach Reset freigeben
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    // Timer_A0 für periodischen Interrupt konfigurieren
+    TA0CCR0 = 999;                         // bei 1 MHz: ca. 1 ms
+    TA0CCTL0 = CCIE;                       // CCR0-Interrupt freigeben
+    TA0CTL = TASSEL__SMCLK | ID__1 | MC__UP | TACLR;
+
+    // SMCLK bleibt in LPM0 aktiv; Interrupt weckt die CPU für die ISR
+    __bis_SR_register(LPM0_bits | GIE);
+    while (1) { __bis_SR_register(LPM0_bits | GIE); }
+}
+
+#pragma vector=TIMER0_A0_VECTOR
+__interrupt void TIMER0_A0_ISR(void)
+{
+    tick++;                                // Ereignis zählen
+    // TA0CCR0-CCIFG wird beim Annehmen dieses Interrupts automatisch gelöscht.
+    // Nach RETI kehrt die CPU in LPM0 zurück.
+}</pre>
+<div class="actions"><button onclick="copyText('irqTimerCode',this)">Timer-Interrupt-Code kopieren</button></div>
+<h3>Watchdog Timer (WDT_A)</h3>
+<p>Der Watchdog überwacht, ob das Programm regelmäßig einen definierten Punkt erreicht. Wird er im Watchdog-Modus nicht rechtzeitig zurückgesetzt, löst er einen System-Reset (PUC) aus. Im Intervallmodus setzt er stattdessen ein Interrupt-Flag. Der Watchdog läuft nach Reset standardmäßig; deshalb muss er zu Beginn bewusst bedient oder angehalten werden.</p>
+<div class="protocol-grid">
+<div class="protocol"><b>Watchdog-Modus</b><p>Fehlt das regelmäßige „Füttern“, wird ein Reset ausgelöst. Für Fehlerüberwachung und Wiederanlauf.</p></div>
+<div class="protocol"><b>Intervallmodus</b><p>Erzeugt periodisch WDTIFG/Interrupt, ohne den Watchdog-Reset auszulösen. Für einfache Zeitbasis geeignet.</p></div>
+<div class="protocol"><b>WDTPW</b><p>Jeder Schreibzugriff auf WDTCTL muss das Passwort WDTPW enthalten. Ein falsches Passwort löst einen Reset aus.</p></div>
+</div>
+<h4>Watchdog anhalten (z. B. während Entwicklung)</h4>
+<pre id="wdtStopCode">WDTCTL = WDTPW | WDTHOLD;</pre>
+<div class="actions"><button onclick="copyText('wdtStopCode',this)">Code kopieren</button></div>
+<h4>Watchdog im Reset-Modus verwenden</h4>
+<pre id="wdtRunCode">#include &lt;msp430.h&gt;
+
+// Beispiel: ACLK = 32768 Hz, Intervallteiler /2^15 = ca. 1 s.
+// ACLK muss vorher passend konfiguriert sein.
+void watchdog_start(void)
+{
+    WDTCTL = WDTPW | WDTCNTCL | (1u &lt;&lt; 5) | 4u;
+}
+
+// Nur aufrufen, wenn der Programmablauf nachweislich gesund ist
+void watchdog_service(void)
+{
+    WDTCTL = WDTPW | WDTCNTCL;
+}</pre>
+<div class="actions"><button onclick="copyText('wdtRunCode',this)">Watchdog-Code kopieren</button></div>
+<p class="small muted">Wichtig: Das Beispiel setzt ACLK tatsächlich auf 32,768 kHz voraus. Die Zeit bis zum Reset beträgt dann ungefähr 1 s. Den Watchdog nicht blind in jeder Schleife zurücksetzen – sonst wird ein hängender Programmteil möglicherweise nicht erkannt.</p>
+<h4>Intervallmodus – Interrupt mit LPM3</h4>
+<pre id="wdtIntervalCode">#include &lt;msp430.h&gt;
+
+volatile unsigned char wdt_tick = 0;
+
+int main(void)
+{
+    // Watchdog als Intervalltimer mit ACLK / 2^15 konfigurieren
+    WDTCTL = WDTPW | WDTTMSEL | WDTCNTCL | (1u &lt;&lt; 5) | 4u;
+    SFRIE1 |= WDTIE;                       // WDT-Interrupt freigeben
+
+    // ACLK bleibt in LPM3 aktiv; WDT-Interrupt weckt die CPU
+    __bis_SR_register(LPM3_bits | GIE);
+    while (1) { __bis_SR_register(LPM3_bits | GIE); }
+}
+
+#pragma vector=WDT_VECTOR
+__interrupt void WDT_ISR(void)
+{
+    wdt_tick++;                            // Zeitereignis zählen
+    // WDTIFG wird von der Hardware bei Annahme des Interrupts automatisch gelöscht.
+    // Es ist kein manuelles Löschen am Ende der ISR erforderlich.
+    // Ohne SR-Änderung kehrt die CPU nach RETI in LPM3 zurück.
+}</pre>
+<div class="actions"><button onclick="copyText('wdtIntervalCode',this)">Intervallmodus-Code kopieren</button></div>
+<h3>Regeln für saubere ISRs</h3>
+<ul><li>ISR so kurz wie möglich halten.</li><li>Keine langen Wartezeiten, delay-Schleifen oder umfangreiche Berechnungen in der ISR.</li><li>Nur Ereignisflags/Zähler setzen; Verarbeitung im Hauptprogramm.</li><li>Gemeinsam genutzte Variablen passend deklarieren (häufig volatile); mehrbyteige Zugriffe ggf. atomar schützen.</li><li>Interrupt-Flags immer gemäß Peripherie behandeln: manuell, automatisch oder durch Lesen eines Interrupt-Vektorregisters.</li><li>In den hier gezeigten GPIO-Beispielen das bearbeitete IFG nach den ISR-Aktionen am Ende löschen. Möglichen Verlust einer weiteren Flanke während der ISR beachten.</li><li>Mit <code>__bic_SR_register_on_exit(LPMx_bits)</code> gezielt festlegen, ob das Hauptprogramm nach RETI im Active Mode weiterläuft oder in den vorherigen Low-Power-Modus zurückkehrt.</li><li>Vektorname, Flag-Verhalten, Taktquelle und Freigaberegister immer für das konkrete Gerät prüfen.</li></ul>
+</div></section><section id="electronics" class="page"><div class="grid">
+<div class="card"><h2>Ohmsches Gesetz / Leistung</h2><div class="row"><div><label>U (V)</label><input id="ou" type="number" value="5"></div><div><label>R (Ω)</label><input id="or" type="number" value="1000"></div></div><div id="oout" class="result"></div></div>
+<div class="card"><h2>Spannungsteiler</h2><div class="row"><div><label>U Eingang (V)</label><input id="su" type="number" value="12"></div><div><label>R1 (Ω)</label><input id="sr1" type="number" value="10000"></div><div><label>R2 (Ω)</label><input id="sr2" type="number" value="10000"></div></div><div id="sout" class="result"></div></div>
+<div class="card"><h2>Widerstände Reihe / Parallel</h2><label>Widerstände in Ω, getrennt durch Komma</label><input id="rlist" value="100,220,470"><div id="rout" class="result"></div></div>
+<div class="card"><h2>Frequenz / Periodendauer</h2><label>Frequenz (Hz)</label><input id="freq" type="number" value="1000"><div id="fout" class="result"></div><label>Zeitwert in Sekunden</label><input id="secs" type="number" value="0.001" step="any"><div id="secout" class="result"></div></div>
+<div class="card"><h2>Zeit-Einheiten umrechnen</h2><p class="muted small">µs, ms und s werden bei jeder Eingabe automatisch ineinander umgerechnet.</p><div class="row"><div><label for="timeUs">Mikrosekunden (µs)</label><input id="timeUs" type="number" min="0" step="any" value="1000"></div><div><label for="timeMs">Millisekunden (ms)</label><input id="timeMs" type="number" min="0" step="any" value="1"></div><div><label for="timeS">Sekunden (s)</label><input id="timeS" type="number" min="0" step="any" value="0.001"></div></div><div id="timeOut" class="result">1.000 µs = 1 ms = 0,001 s</div></div>
+</div></section>
+
+
+<section id="assembler" class="page"><div class="card">
+<h2>MSP430-Assembler – Adressierung und Speicherzugriffe</h2>
+<p>Dieses Kapitel erklärt anhand deines Beispiels, wie Konstanten, Register, RAM-Adressen und Adressierungsarten verwendet werden. Die Beispiele sind für den MSP430FR4133 gedacht.</p>
+<div class="protocol-grid">
+ <div class="protocol"><b>Register</b><p><code>R4</code>, <code>R5</code>, <code>R6</code>, <code>R7</code> und <code>R9</code> sind CPU-Register. Sie speichern Werte direkt in der CPU.</p></div>
+ <div class="protocol"><b>Immediate</b><p><code>#123</code> bedeutet: den Zahlenwert 123 verwenden. Das <code>#</code> kennzeichnet einen konstanten Wert, nicht eine Speicheradresse.</p></div>
+ <div class="protocol"><b>Absolute Adresse</b><p><code>&amp;0x2000</code> bedeutet: auf den Speicher an Adresse 0x2000 zugreifen. Das <code>&amp;</code> kennzeichnet die absolute Speicheradresse.</p></div>
+ <div class="protocol"><b>Indirekt</b><p><code>@R4</code> bedeutet: R4 enthält eine Adresse; gelesen oder geschrieben wird an dieser Adresse.</p></div>
+</div>
+<h3>Speicheraufteilung des MSP430FR4133</h3>
+<table><tr><th>Bereich</th><th>Adresse</th><th>Größe / Bedeutung</th></tr>
+<tr><td>Peripherie</td><td>0x0000–0x0FFF</td><td>Register der Hardwaremodule</td></tr>
+<tr><td>BSL-ROM</td><td>0x1000–0x13FF</td><td>Bootloader</td></tr>
+<tr><td>Information-FRAM</td><td>0x1800–0x19FF</td><td>512 Byte nichtflüchtiger Informationsspeicher</td></tr>
+<tr><td>RAM</td><td>0x2000–0x27FF</td><td>2 KB flüchtiger Arbeitsspeicher</td></tr>
+<tr><td>Main-FRAM</td><td>0xC400–0xFFFF</td><td>Programm- und Datenspeicher</td></tr></table>
+<p class="warn">Wichtig: 0x1800–0x19FF ist beim FR4133 Information-FRAM, nicht RAM. Für die folgenden RAM-Übungen ist 0x2000–0x27FF der gültige Bereich. Speicherbereiche anderer MSP430-Typen können abweichen.</p>
+<h3>Konstanten und Register</h3>
+<pre>mov.w   #123, R9       ; Dezimalwert 123 (0x007B) nach R9 laden
+mov.w   R9, R7         ; Inhalt von R9 nach R7 kopieren</pre>
+<p><code>mov.w</code> überträgt ein 16-Bit-Wort. Das Ziel wird überschrieben. <code>#123</code> ist der Wert 123; ohne <code>#</code> wäre die Operandenauslegung eine andere.</p>
+<h3>Symbolische Adressen mit .equ</h3>
+<pre>RAMSTART .equ 0x2000
+RAMOFFSET .equ 0x0050
+
+mov.w   #RAMOFFSET, R5
+mov.w   #0x0123, &amp;0x2050
+mov.w   RAMSTART(R5), R4</pre>
+<ul><li><code>.equ</code> definiert einen Assembler-Namen für einen konstanten Wert. Es reserviert keinen Speicher.</li><li><code>#RAMOFFSET</code> lädt 0x0050 als Zahl in R5.</li><li><code>RAMSTART(R5)</code> ist indizierte Adressierung: effektive Adresse = 0x2000 + R5 = 0x2050.</li><li><code>&amp;0x2050</code> greift direkt auf die absolute Adresse 0x2050 zu.</li></ul>
+<h3>Adressierungsarten im direkten Vergleich</h3>
+<table><tr><th>Assembler</th><th>Adressierungsart</th><th>Bedeutung</th></tr>
+<tr><td><code>#0x123</code></td><td>Immediate</td><td>Konstanter Wert 0x0123</td></tr>
+<tr><td><code>R5</code></td><td>Register</td><td>Wert direkt aus R5 verwenden</td></tr>
+<tr><td><code>&amp;0x2050</code></td><td>Absolut</td><td>Speicherzelle an Adresse 0x2050</td></tr>
+<tr><td><code>0(R5)</code></td><td>Register-indirekt mit Offset</td><td>Adresse R5 + 0</td></tr>
+<tr><td><code>4(R5)</code></td><td>Indiziert</td><td>Adresse R5 + 4</td></tr>
+<tr><td><code>@R4</code></td><td>Register-indirekt</td><td>Adresse steht in R4</td></tr>
+<tr><td><code>@R4+</code></td><td>Indirekt mit Auto-Inkrement</td><td>Adresse aus R4 verwenden, danach R4 um Operandengröße erhöhen</td></tr></table>
+<h3>Indirekte Adressierung und Auto-Inkrement</h3>
+<pre>; Zwei 16-Bit-Wörter im RAM ablegen
+mov.w   #0x0321, &amp;0x2002
+mov.w   #0x0213, &amp;0x2004
+
+; Adresse des ersten Worts in R4 laden
+mov.w   #0x2002, R4
+
+; Wert an [R4] lesen und danach R4 erhöhen
+mov.w   @R4+, R5       ; R5 = [0x2002], R4 wird 0x2004
+mov.w   @R4, R6         ; R6 = [0x2004]</pre>
+<p>Bei <code>mov.w</code> wird R4 nach <code>@R4+</code> um 2 erhöht, weil ein Wort 2 Byte groß ist. Bei <code>mov.b</code> wäre es 1 Byte.</p>
+<h3>Byte- und Wortzugriffe / Little Endian</h3>
+<pre>mov.b   #11, &amp;0x2000
+mov.b   #22, &amp;0x2001
+mov.b   #33, &amp;0x2002
+mov.b   #44, &amp;0x2003</pre>
+<p><code>.b</code> schreibt ein Byte (8 Bit), <code>.w</code> schreibt ein Wort (16 Bit). Der MSP430 speichert mehrbyteige Werte Little Endian: das niederwertige Byte liegt an der kleineren Adresse. Bei einzelnen Byte-Schreibzugriffen ist die Reihenfolge der Schreibbefehle unabhängig davon; Endianess wird sichtbar, wenn dieselben Bytes als Wort gelesen werden.</p>
+<h3>Beispiel: Werte im RAM addieren</h3>
+<pre>; Nach dem Byte-Schreiben stehen an den Adressen:
+; 0x2000 = 11, 0x2001 = 22, 0x2002 = 33, 0x2003 = 44
+add.b   &amp;0x2000, &amp;0x2001  ; 22 + 11 = 33 -> 0x2001
+add.b   &amp;0x2001, &amp;0x2002  ; 33 + 33 = 66 -> 0x2002
+add.b   &amp;0x2002, &amp;0x2003  ; 44 + 66 = 110 -> 0x2003
+mov.b   &amp;0x2003, R6       ; Ergebnis 110 nach R6</pre>
+<p>Bei <code>add.b Quelle, Ziel</code> bleibt die Quelle unverändert; das Ergebnis wird in das Ziel geschrieben. Hier werden die Werte schrittweise überschrieben. Der Endwert in R6 ist 110 (0x6E).</p>
+<h3>Vollständiges, aufgeräumtes Übungsbeispiel</h3>
+<pre>; Adressen_Variablen – MSP430FR4133 / TI CCS
+            .cdecls C,LIST,"msp430.h"
+RAMSTART    .equ    0x2000
+RAMOFFSET   .equ    0x0050
+
+            .def    RESET
+            .text
+            .retain
+            .retainrefs
+
+RESET       mov.w   #__STACK_END, SP
+            mov.w   #WDTPW|WDTHOLD, &amp;WDTCTL
+
+; Register laden und kopieren
+            mov.w   #123, R9
+            mov.w   R9, R7
+
+; RAM-Adresse 0x2050 über Basis + Offset erreichen
+            mov.w   #RAMOFFSET, R5
+            mov.w   #0x0123, &amp;0x2050
+            mov.w   RAMSTART(R5), R4
+
+; Indirekt lesen und Pointer automatisch weiterschieben
+            mov.w   #0x0321, &amp;0x2002
+            mov.w   #0x0213, &amp;0x2004
+            mov.w   #0x2002, R4
+            mov.w   @R4+, R5
+            mov.w   @R4, R6
+
+; Vier Bytes schreiben und addieren
+            mov.b   #11, &amp;0x2000
+            mov.b   #22, &amp;0x2001
+            mov.b   #33, &amp;0x2002
+            mov.b   #44, &amp;0x2003
+            add.b   &amp;0x2000, &amp;0x2001
+            add.b   &amp;0x2001, &amp;0x2002
+            add.b   &amp;0x2002, &amp;0x2003
+            mov.b   &amp;0x2003, R6
+
+Stop        jmp     Stop
+
+            .global __STACK_END
+            .sect   .stack
+            .sect   ".reset"
+            .short  RESET</pre>
+<p class="warn">Assembler-Syntax und Linker-Symbole können je nach TI-Assembler-Version/Projektvorlage variieren. Das Beispiel dient als Lernvorlage; vor dem Einsatz in CCS assemblieren und die erzeugte Map-Datei prüfen.</p>
+<h3>Typische Fehler</h3>
+<ul><li>Immediate und Adresse verwechseln: <code>#0x2000</code> ist die Zahl 0x2000, <code>&amp;0x2000</code> ist Speicher an Adresse 0x2000.</li><li>Byte-/Wortbreite verwechseln: <code>.b</code> verändert 1 Byte, <code>.w</code> 2 Byte.</li><li>Falschen RAM-Bereich verwenden: FR4133-RAM beginnt bei 0x2000; 0x1800 gehört zum Information-FRAM.</li><li>Auto-Inkrement falsch berechnen: Schrittweite ist 1 bei Byte und 2 bei Wort.</li><li>Offset falsch rechnen: bei <code>RAMSTART(R5)</code> wird R5 zur Basisadresse addiert.</li></ul>
+</div></section>
+<section id="pins" class="page"><div class="card"><h2>Pinbelegung – LaunchPad MSP-EXP430FR4133</h2>
+<p>Das LaunchPad-Bild steht im Mittelpunkt. Rechts findest du eine durchsuchbare Pin-Referenz. Wähle einen Port-Pin aus, um Gehäusepin, bekannte Zusatzfunktionen und den Anschluss auf dem LaunchPad anzuzeigen.</p>
+<div class="pin-visual">
+ <div class="pin-image-wrap"><img src="back/msp_pins.png" alt="MSP430FR4133 LaunchPad mit Pinbeschriftungen" loading="lazy"></div>
+ <div><label for="pinSearch">Pin suchen (z. B. P1.0, UART, ADC, J1)</label><input id="pinSearch" type="search" placeholder="Pin oder Funktion eingeben…"><div id="pinFinder" class="pin-finder" aria-live="polite"></div><div id="pinDetail" class="result pin-detail">Wähle einen Pin aus der Liste.</div></div>
+</div>
+<h3>JTAG- und Debug-Anschlüsse</h3><div class="protocol-grid">
+ <div class="protocol"><b>4-Draht-JTAG</b><p>TCK, TMS, TDI und TDO bilden die klassischen JTAG-Signale. Beim MSP430FR4133 sind sie den Portfunktionen P1.4 (TCK), P1.5 (TMS), P1.6 (TDI/TCLK) und P1.7 (TDO) zugeordnet.</p></div>
+ <div class="protocol"><b>2-Draht Spy-Bi-Wire (SBW)</b><p>Die Debug-Verbindung nutzt TEST/SBWTCK (Gehäusepin 11) und RST/NMI/SBWTDIO (Gehäusepin 10). Diese Pins nicht wie normale GPIO behandeln, solange Debugging benötigt wird.</p></div>
+ <div class="protocol"><b>LaunchPad-Debugger</b><p>Das Board besitzt einen integrierten eZ-FET-Debugger. Für externe JTAG-/SBW-Adapter müssen Signalbelegung, Versorgungsspannung und Masse passend verbunden werden. Nicht mehrere Debugger gleichzeitig anschließen.</p></div>
+</div>
+<p class="warn small">Die Pin-Funktionen sind Multiplex-Optionen. Onboard-LCD, LEDs, Taster und Debug-Schaltung können Pins bereits belegen. Vor externer Beschaltung Schaltplan, Jumper und Datenblatt prüfen.</p>
+</div></section>
+
+<section id="pinconfig" class="page"><div class="card"><h2>Pin-Konfiguration</h2>
+<p>Wähle einen Port-Pin und erzeuge daraus eine passende GPIO- oder ADC-Eingangskonfiguration. Die Ausgabe berücksichtigt die FRAM-GPIO-Sperre nach Reset.</p>
+<div class="row"><div><label>Pin</label><select id="cfgPin"></select></div><div><label>Funktion</label><select id="cfgMode"><option value="in">GPIO-Eingang</option><option value="out">GPIO-Ausgang</option><option value="adc">ADC-Eingang (ADC10_B)</option><option value="uart-tx">UART TX – eUSCI_A0 (P1.0)</option><option value="uart-rx">UART RX – eUSCI_A0 (P1.1)</option><option value="timer0-1">Timer_A0.1-Ausgang (P1.7)</option><option value="timer0-2">Timer_A0.2-Ausgang (P1.6)</option></select></div><div><label>Pull-Widerstand (nur Eingang)</label><select id="cfgPull"><option value="none">Keiner</option><option value="up">Pull-up</option><option value="down">Pull-down</option></select></div><div><label>Ausgangspegel (nur Ausgang)</label><select id="cfgLevel"><option value="0">LOW</option><option value="1">HIGH</option></select></div></div>
+<div class="subpanel" style="margin-top:12px;padding:12px;border-radius:10px"><h3>Port-1-Interrupt konfigurieren</h3><div class="row"><div><label for="cfgIrq">Interrupt</label><select id="cfgIrq"><option value="off">Nicht verwenden</option><option value="on">Aktivieren</option></select></div><div><label for="cfgEdge">Auslösende Flanke</label><select id="cfgEdge"><option value="fall">Fallende Flanke (HIGH → LOW)</option><option value="rise">Steigende Flanke (LOW → HIGH)</option></select></div></div><p class="small muted">Die Interrupt-Konfiguration gilt für digitale GPIO-Eingänge an Port 1. Bei anderen Ports ist ein entsprechender Port-Vektor und Registersatz erforderlich.</p></div>
+<div id="cfgInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="cfgCode"></pre><div class="actions"><button onclick="copyText('cfgCode',this)">Code kopieren</button></div>
+<h3>Port-1-Registerübersicht</h3><p>Diese Register steuern den digitalen Port 1 des MSP430FR4133. Die Register wirken bitweise: Bit 0 gehört zu P1.0, Bit 1 zu P1.1 usw.</p>
+<div class="table-wrap"><table><thead><tr><th>Register</th><th>Zugriff</th><th>Funktion</th><th>Typische Verwendung</th></tr></thead><tbody>
+<tr><td><code>P1IN</code></td><td>Lesen</td><td>Liest den aktuellen logischen Pegel an den Eingangspuffern.</td><td><code>if (P1IN &amp; BIT2)</code> prüft P1.2 auf HIGH.</td></tr>
+<tr><td><code>P1OUT</code></td><td>Lesen / Schreiben</td><td>Bei Ausgang: Ausgangspegel. Bei Eingang mit <code>P1REN</code>: Pull-up/Pull-down-Auswahl.</td><td><code>P1OUT |= BIT0;</code> setzt P1.0 HIGH.</td></tr>
+<tr><td><code>P1DIR</code></td><td>Lesen / Schreiben</td><td>Richtung: 0 = Eingang, 1 = Ausgang.</td><td><code>P1DIR &amp;= ~BIT2;</code> setzt P1.2 als Eingang.</td></tr>
+<tr><td><code>P1REN</code></td><td>Lesen / Schreiben</td><td>Aktiviert den internen Pull-Widerstand, wenn das Bit gesetzt ist.</td><td><code>P1REN |= BIT2;</code> aktiviert den Widerstand.</td></tr>
+<tr><td><code>P1SEL0</code></td><td>Lesen / Schreiben</td><td>Wählt zusammen mit <code>P1SEL1</code> die GPIO- oder Peripheriefunktion des Pins.</td><td>Für GPIO beide Select-Bits gemäß Pin-Multiplex-Tabelle auf GPIO stellen.</td></tr>
+<tr><td><code>P1IES</code></td><td>Lesen / Schreiben</td><td>Wählt die Interrupt-Flanke: 0 = LOW→HIGH, 1 = HIGH→LOW.</td><td><code>P1IES |= BIT2;</code> wählt fallende Flanke.</td></tr>
+<tr><td><code>P1IE</code></td><td>Lesen / Schreiben</td><td>Aktiviert den Port-Interrupt für den jeweiligen Pin.</td><td><code>P1IE |= BIT2;</code> schaltet den Interrupt für P1.2 frei.</td></tr>
+<tr><td><code>P1IFG</code></td><td>Lesen / Schreiben</td><td>Interrupt-Flag; Hardware setzt es bei erkannter Flanke.</td><td>Flag gezielt mit <code>P1IFG &amp;= ~BIT2;</code> löschen.</td></tr>
+<tr><td><code>P1IV</code></td><td>Lesen</td><td>Interrupt-Vektorregister liefert die höchstpriorisierte anstehende Port-1-Quelle.</td><td>Das Lesen von P1IV löscht automatisch das zugehörige höchste Interrupt-Flag.</td></tr>
+</tbody></table></div>
+<div class="result"><b>Wichtige Hinweise</b><ul><li>Nach einem Reset müssen die GPIOs beim FRAM-Mikrocontroller zuerst mit <code>PM5CTL0 &amp;= ~LOCKLPM5;</code> freigegeben werden.</li><li><code>P1SEL0</code> ist nicht immer allein ausreichend: Die Auswahl der Peripheriefunktion erfolgt je nach Pin über die Kombination aus <code>P1SEL0</code> und <code>P1SEL1</code>. Die konkrete Kombination steht in der Pin-Funktionstabelle.</li><li><code>P1IN</code> und <code>P1IV</code> sind keine normalen Ausgaberegister. <code>P1IV</code> wird nicht durch Schreiben eines Bits bedient.</li><li>Wenn die ISR <code>P1IV</code> ausliest, wird das zugehörige Flag bereits beim Lesen gelöscht. Dann darf dieselbe Quelle nicht zusätzlich manuell über <code>P1IFG</code> gelöscht werden.</li></ul></div>
+<p class="small muted">Die Konfiguration erstellt GPIO-, ADC- und ausgewählte Pinmux-Beispiele. UART TX/RX auf P1.0/P1.1 und Timer_A0-Ausgänge auf P1.7/P1.6 sind als Beispiele enthalten. Die Registerübersicht bezieht sich auf Port 1; andere Ports besitzen entsprechende Register mit eigener Portnummer.</p>
+
+</div></section>
+
+<section id="formulas" class="page"><div class="card"><h2>Formelsammlung</h2><input class="search" id="formulaSearch" placeholder="Formel oder Thema suchen…"><div id="formulaList"></div></div></section>
+<section id="code" class="page"><div class="card"><h2>MSP430FR4133 C-Codebibliothek</h2><input class="search" id="codeSearch" placeholder="Codebeispiel suchen…"><div id="codeList"></div></div></section>
+<section id="codecompare" class="page"><div class="card"><h2>Code-Vergleich</h2><p class="muted">Zwei C-Implementierungen zeilenweise gegenüberstellen. Geänderte, hinzugefügte und entfernte Zeilen werden markiert.</p><div class="grid"><div><label for="compareA">Implementierung A</label><textarea id="compareA" rows="14" spellcheck="false" placeholder="// Variante A
+P1OUT |= BIT0;"></textarea></div><div><label for="compareB">Implementierung B</label><textarea id="compareB" rows="14" spellcheck="false" placeholder="// Variante B
+P1OUT ^= BIT0;"></textarea></div></div><div class="actions"><button type="button" id="compareRun">Unterschiede anzeigen</button><button type="button" class="secondary" id="compareClear">Leeren</button></div><div id="compareStats" class="result" aria-live="polite">Code in beide Felder einfügen.</div><div class="grid"><div><h3>Variante A</h3><pre id="compareOutA" class="diff-output"></pre></div><div><h3>Variante B</h3><pre id="compareOutB" class="diff-output"></pre></div></div></div></section>
+<section id="correction" class="page"><div class="card correction-card">
+<h2>C-Code-Korrektur</h2>
+<p class="muted">C-Code einfügen, automatisch einrücken und auf ausgewählte Syntaxprobleme prüfen. Die Prüfung erfolgt lokal im Browser; sie ersetzt keinen TI-Compiler.</p>
+<label for="correctionInput">C-Code</label>
+<textarea id="correctionInput" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="#include <msp430.h>
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    return 0;
+}" rows="16"></textarea>
+<div class="actions"><button type="button" id="formatCodeBtn">Code formatieren &amp; prüfen</button><button type="button" class="secondary" id="clearCodeBtn">Leeren</button></div>
+<div id="correctionStatus" class="result" aria-live="polite">Code einfügen und „Code formatieren &amp; prüfen“ auswählen.</div>
+<div id="correctionResults" class="correction-results" hidden>
+<h3>Formatierter Code</h3><pre id="correctionOutput" class="correction-output" aria-label="Formatierter C-Code"></pre>
+<div class="actions"><button type="button" id="copyCorrectedBtn">Korrigierten Code kopieren</button></div>
+<h3>Prüfergebnis</h3><ul id="correctionIssues" class="correction-issues"></ul>
+</div>
+<div class="card tool-extra"><h2>C-Code-Analyse</h2><p class="muted">Analysiert Registerzugriffe, Bitoperationen und ausgewählte typische Fehler direkt im eingefügten C-Code.</p><label for="analysisInput">C-Code zur Analyse</label><textarea id="analysisInput" rows="12" spellcheck="false" placeholder="#include <msp430.h>
+P1DIR |= BIT0;
+P1OUT &= ~BIT0;"></textarea><div class="actions"><button type="button" id="analyzeCodeBtn">Code analysieren</button></div><div id="analysisResult" class="result" aria-live="polite">Noch keine Analyse ausgeführt.</div><div id="analysisDetails" class="protocol-grid"></div></div>
+<p class="small muted">Erkannt werden unter anderem nicht geschlossene Klammern und einige typische fehlende Semikolons. Registerbelegung, Datentypen, Interrupt-Vektoren, Pin-Multiplexing und die tatsächliche Funktion auf dem MSP430FR4133 müssen weiterhin mit CCS und dem TI-Datenblatt geprüft werden.</p>
+</div></section>
+<section id="errors" class="page"><div class="card"><h2>Fehlerdatenbank</h2><input class="search" id="errorSearch" placeholder="Problem suchen…"><div id="errorList"></div></div></section>
+<section id="knowledge" class="page"><div class="card"><h2>MSP430 / C Nachschlagewerk und Klausur-Checklisten</h2><input class="search" id="knowSearch" placeholder="Thema suchen…"><div id="knowList"></div></div></section>
+</main>
+<footer>
+  <div>MSP430FR4133 Toolbox · Zielhardware: MSP-EXP430FR4133 LaunchPad</div>
+  <details class="footer-imprint">
+    <summary>Impressum &amp; Nutzungshinweise</summary>
+    <div class="imprint-content">
+      <h3>Impressum</h3>
+      <p><strong>Autor und Entwickler:</strong> Oliver Lenz</p>
+      <p><strong>Beginn der Entwicklung:</strong> 14.12.2026</p>
+      <p><strong>Hinweis zur Erstellung:</strong> Dieses Projekt wurde in Zusammenarbeit mit künstlicher Intelligenz (KI) erstellt. Die KI wurde unterstützend bei Konzeption, Ausarbeitung und Umsetzung eingesetzt.</p>
+      <h3 style="margin-top:16px">Nutzungsberechtigung</h3>
+      <p>Herr Christoph Klein ist berechtigt, diese Toolbox zu verwenden, zu verändern und zu verbreiten.</p>
+    </div>
+  </details>
+</footer>
+<script>
+'use strict';
+const pages=[['home','Start'],['numbers','Zahlensysteme'],['pwm','PWM'],['timer','Timer_A'],['adc','ADC'],['lcd','LCD'],['bits','Bit-Rechner'],['logic','Logik'],['uart','Schnittstellen'],['lowpower','Low-Power'],['jtag','JTAG / Debug'],['interrupts','Interrupts / Watchdog'],['assembler','Assembler'],['electronics','Elektronik'],['pins','Pinbelegung'],['pinconfig','Pin-Konfig.'],['formulas','Formeln'],['code','C-Code'],['codecompare','Code-Vergleich'],['correction','Korrektur'],['errors','Fehlerdatenbank'],['knowledge','Wissen']];
+const nav=document.getElementById('nav');
+pages.forEach(([id,name])=>{let b=document.createElement('button');b.className='tab'+(id==='home'?' active':'');b.textContent=name;b.type='button';b.onclick=()=>go(id);nav.appendChild(b)});
+const settingsToggle=document.getElementById('settingsToggle');
+const settingsMenu=document.getElementById('settingsMenu');
+const themeSelect=document.getElementById('themeSelect');
+const accentSelect=document.getElementById('accentSelect');
+const customColorRow=document.getElementById('customColorRow');
+const customAccent=document.getElementById('customAccent');
+const backgroundColor=document.getElementById('backgroundColor');
+const surfaceColor=document.getElementById('surfaceColor');
+const textColor=document.getElementById('textColor');
+function readSetting(key,fallback){try{return localStorage.getItem(key)||fallback}catch(e){return fallback}}
+function saveSetting(key,value){try{localStorage.setItem(key,value)}catch(e){}}
+function applyTheme(theme){
+  const safeTheme=theme==='light'?'light':'dark';
+  document.documentElement.dataset.theme=safeTheme;
+  themeSelect.value=safeTheme;
+  saveSetting('msp430-toolbox-theme',safeTheme);
+  if(textColor) applyTextColor(readSetting('msp430-toolbox-text',safeTheme==='light'?'#182635':'#edf2f7'));
+  if(typeof backgroundColor!=='undefined' && backgroundColor){
+    applyBackgrounds(readSetting('msp430-toolbox-bg',safeTheme==='light'?'#dce6ef':'#24384b'),readSetting('msp430-toolbox-surface',safeTheme==='light'?'#ffffff':'#172b3e'));
+  }
+}
+function applyTextColor(color){
+  if(!/^#[0-9a-f]{6}$/i.test(color)) color='#2586c7';
+  const light=document.documentElement.dataset.theme==='light';
+  const root=document.documentElement;
+  // Die gewählte Farbe färbt die Schrift dezent ein; die Grundhelligkeit bleibt kontraststabil.
+  const base=light?'#182635':'#edf2f7';
+  root.style.setProperty('--text',`color-mix(in srgb, ${color} 18%, ${base} 82%)`);
+  root.style.setProperty('--muted',light?'#526273':'#b3c0cd');
+  root.style.setProperty('--formula-color',light?'#075b91':'#a9dcff');
+  if(textColor) textColor.value=color;
+  saveSetting('msp430-toolbox-text',color);
+}
+function applyAccent(color){
+  if(!/^#[0-9a-f]{6}$/i.test(color))color='#2586c7';
+  document.documentElement.style.setProperty('--accent',color);
+  document.documentElement.style.setProperty('--blue',color);
+  document.documentElement.style.setProperty('--blue2',`color-mix(in srgb, ${color} 76%, #000)`);
+  document.documentElement.style.setProperty('--accent-soft',`color-mix(in srgb, ${color} 16%, transparent)`);
+  document.documentElement.style.setProperty('--accent-border',`color-mix(in srgb, ${color} 62%, var(--line))`);
+  const rgb=[1,3,5].map(i=>parseInt(color.slice(i,i+2),16));
+  const buttonRgb=rgb.map(v=>v*0.76);
+  const linear=buttonRgb.map(v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)});
+  const luminance=0.2126*linear[0]+0.7152*linear[1]+0.0722*linear[2];
+  const whiteContrast=1.05/(luminance+0.05), darkContrast=(luminance+0.05)/(0.008*0.2126+0.008*0.7152+0.008*0.0722+0.05);
+  document.documentElement.style.setProperty('--accent-button',`color-mix(in srgb, ${color} 76%, #000)`);
+  document.documentElement.style.setProperty('--accent-button-text',whiteContrast>=darkContrast?'#ffffff':'#101d2b');
+  saveSetting('msp430-toolbox-accent',color);
+  customAccent.value=color;
+  const preset=[...accentSelect.options].find(o=>o.value.toLowerCase()===color.toLowerCase());
+  accentSelect.value=preset?preset.value:'custom';
+  customColorRow.hidden=accentSelect.value!=='custom';
+}
+function applyBackgrounds(bg,surface){
+  const valid=c=>/^#[0-9a-f]{6}$/i.test(c);
+  const light=document.documentElement.dataset.theme==='light';
+  if(!valid(bg))bg=light?'#dce6ef':'#24384b';
+  if(!valid(surface))surface=light?'#ffffff':'#172b3e';
+  const root=document.documentElement;
+  // Benutzerfarben werden als dezente Farbstimmung eingemischt, nicht ungefiltert
+  // als Vollton verwendet. So bleiben Textkontrast und Hierarchie erhalten.
+  root.style.setProperty('--user-bg',bg);
+  root.style.setProperty('--user-surface',surface);
+  root.style.setProperty('--bg',light?`color-mix(in srgb, ${bg} 13%, #f5f7fa)`:`color-mix(in srgb, ${bg} 24%, #0b1420)`);
+  root.style.setProperty('--panel',light?`color-mix(in srgb, ${surface} 22%, #ffffff)`:`color-mix(in srgb, ${surface} 30%, #111e2c)`);
+  root.style.setProperty('--panel2',light?`color-mix(in srgb, ${surface} 12%, #edf1f5)`:`color-mix(in srgb, ${surface} 22%, #152638)`);
+  root.style.setProperty('--subpanel',light?`color-mix(in srgb, ${surface} 10%, #f8fafc)`:`color-mix(in srgb, ${surface} 18%, #132337)`);
+  root.style.setProperty('--field',light?'#ffffff':'#101d2b');
+  root.style.setProperty('--tab',light?`color-mix(in srgb, ${surface} 10%, #edf2f7)`:`color-mix(in srgb, ${surface} 16%, #14263a)`);
+  root.style.setProperty('--header',light?`color-mix(in srgb, ${bg} 8%, #ffffff)`:`color-mix(in srgb, ${bg} 18%, #101c2a)`);
+  root.style.setProperty('--code',light?'#f1f4f7':'#0b1521');
+  root.style.setProperty('--tablehead',light?'#e8edf2':'#1b2b3d');
+  backgroundColor.value=bg; surfaceColor.value=surface;
+  saveSetting('msp430-toolbox-bg',bg); saveSetting('msp430-toolbox-surface',surface);
+}
+applyBackgrounds(readSetting('msp430-toolbox-bg','#dce6ef'),readSetting('msp430-toolbox-surface','#ffffff'));
+backgroundColor.addEventListener('input',()=>applyBackgrounds(backgroundColor.value,surfaceColor.value));
+surfaceColor.addEventListener('input',()=>applyBackgrounds(backgroundColor.value,surfaceColor.value));
+textColor.addEventListener('input',()=>applyTextColor(textColor.value));
+document.getElementById('resetColors').addEventListener('click',()=>{applyAccent('#2586c7');applyBackgrounds('#dce6ef','#ffffff');applyTextColor(document.documentElement.dataset.theme==='light'?'#182635':'#edf2f7')});
+applyTheme(readSetting('msp430-toolbox-theme','dark'));
+applyAccent(readSetting('msp430-toolbox-accent','#2586c7'));
+applyTextColor(readSetting('msp430-toolbox-text',document.documentElement.dataset.theme==='light'?'#182635':'#edf2f7'));
+themeSelect.addEventListener('change',()=>applyTheme(themeSelect.value));
+accentSelect.addEventListener('change',()=>{
+  customColorRow.hidden=accentSelect.value!=='custom';
+  if(accentSelect.value!=='custom')applyAccent(accentSelect.value);
+  else applyAccent(customAccent.value);
+});
+customAccent.addEventListener('input',()=>applyAccent(customAccent.value));
+settingsToggle.addEventListener('click',()=>{
+  const open=settingsMenu.hidden;
+  settingsMenu.hidden=!open;
+  settingsToggle.setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('pointerdown',event=>{
+  if(!event.target.closest('.settings-wrap')){settingsMenu.hidden=true;settingsToggle.setAttribute('aria-expanded','false');}
+});
+document.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&!settingsMenu.hidden){settingsMenu.hidden=true;settingsToggle.setAttribute('aria-expanded','false');settingsToggle.focus();}
+});
+const appHeader=document.getElementById('appHeader');
+let headerIsCompact=false;
+function setHeaderCompact(compact){
+  if(headerIsCompact===compact) return;
+  headerIsCompact=compact;
+  // Titelbereich nur am Dokumentanfang zeigen; beim Hochscrollen bleibt er verborgen.
+  appHeader.classList.toggle('compact',headerIsCompact);
+}
+function updateHeader(){
+  const y=window.scrollY || document.documentElement.scrollTop || 0;
+  // Erst ganz oben (maximal 2 px Rundungstoleranz) wird der Titelbereich eingeblendet.
+  setHeaderCompact(y>2);
+}
+window.addEventListener('scroll',updateHeader,{passive:true});
+window.addEventListener('pageshow',updateHeader);
+window.addEventListener('resize',updateHeader,{passive:true});
+updateHeader();
+function go(id){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('.tab').forEach((x,i)=>x.classList.toggle('active',pages[i][0]===id));window.scrollTo({top:0,behavior:'smooth'})}
+function val(id){return Number(document.getElementById(id).value)}
+function fmt(n,d=6){return Number.isFinite(n)?Number(n.toFixed(d)).toLocaleString('de-DE',{maximumFractionDigits:d}):'nicht definiert'}
+function set(id,s){document.getElementById(id).innerHTML=s}
+function showCopied(button){
+  if(!button)return;
+  const original=button.dataset.originalLabel||button.textContent;
+  button.dataset.originalLabel=original;
+  button.textContent=original+' ✓';
+  button.classList.add('copied');
+  clearTimeout(button._copyTimer);
+  button._copyTimer=setTimeout(()=>{button.textContent=original;button.classList.remove('copied')},1300);
+}
+function copyValue(text,button){
+  const fallback=()=>{
+    const area=document.createElement('textarea');area.value=text;area.style.position='fixed';area.style.opacity='0';
+    document.body.appendChild(area);area.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}area.remove();
+    if(ok)showCopied(button);
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(()=>showCopied(button)).catch(fallback);else fallback();
+}
+function copyText(id,button){
+  const element=document.getElementById(id);
+  copyValue(element.innerText||element.textContent,button);
+}
+function watch(ids,fn){ids.forEach(id=>document.getElementById(id).addEventListener('input',fn));fn()}
+let timeConversionBusy=false;
+function updateTimeUnits(source){
+  if(timeConversionBusy)return;
+  timeConversionBusy=true;
+  const us=document.getElementById('timeUs'),ms=document.getElementById('timeMs'),sec=document.getElementById('timeS'),out=document.getElementById('timeOut');
+  try{
+    const rawInput=(source==='us'?us:source==='ms'?ms:sec).value.trim();
+    if(rawInput==='')throw new Error('Bitte einen Wert eingeben.');
+    const input=Number(rawInput);
+    if(!Number.isFinite(input)||input<0)throw new Error('Bitte einen gültigen Wert ab 0 eingeben.');
+    const microseconds=source==='us'?input:source==='ms'?input*1000:input*1000000;
+    us.value=String(microseconds);ms.value=String(microseconds/1000);sec.value=String(microseconds/1000000);
+    const timeFmt=value=>value.toLocaleString('de-DE',{maximumFractionDigits:12});
+    out.textContent=`${timeFmt(microseconds)} µs = ${timeFmt(microseconds/1000)} ms = ${timeFmt(microseconds/1000000)} s`;
+  }catch(error){out.textContent=error.message;}
+  finally{timeConversionBusy=false;}
+}
+['timeUs','timeMs','timeS'].forEach((id,index)=>document.getElementById(id).addEventListener('input',()=>updateTimeUnits(['us','ms','s'][index])));
+updateTimeUnits('us');
+let numberBusy=false;
+function parseInteger(text,base){
+  let t=text.trim();if(!t)throw Error('Eingabefeld ist leer.');
+  if(base===16)t=t.replace(/^0x/i,'');
+  if(base===2)t=t.replace(/^0b/i,'');
+  const valid=base===10?/^[+-]?\d+$/:base===16?/^[0-9a-f]+$/i:/^[01]+$/;
+  if(!valid.test(t))throw Error('Ungültiges Zahlenformat.');
+  return BigInt(base===10?t:(base===16?'0x':'0b')+t);
+}
+function updateNumber(source){
+  if(numberBusy)return;
+  numberBusy=true;
+  try{
+    const width=Number(document.getElementById('numWidth').value),dec=document.getElementById('numDec'),hex=document.getElementById('numHex'),bin=document.getElementById('numBin');
+    const value=parseInteger(source==='hex'?hex.value:source==='bin'?bin.value:dec.value,source==='hex'?16:source==='bin'?2:10);
+    const max=(1n<<BigInt(width))-1n,minSigned=-(1n<<BigInt(width-1));
+    if(value>=0n&&value>max)throw Error(`Wert passt nicht in ${width} Bit (Maximum ${max}).`);
+    if(value<0n&&value<minSigned)throw Error(`Negativer Wert unterschreitet das ${width}-Bit-Zweierkomplement-Minimum ${minSigned}.`);
+    const raw=value<0n?(1n<<BigInt(width))+value:value;
+    if(source!=='dec')dec.value=value.toString();
+    if(source!=='hex')hex.value=raw.toString(16).toUpperCase().padStart(width/4,'0');
+    if(source!=='bin')bin.value=raw.toString(2).padStart(width,'0');
+    set('numOut',`Bitbreite: <b>${width} Bit</b><br>Unsigned-Bereich: 0 bis ${max}<br>Signed-Bereich (Zweierkomplement): ${minSigned} bis ${(1n<<BigInt(width-1))-1n}<br>Rohwert / Bitmuster: <b>${raw.toString(2).padStart(width,'0')}</b>`);
+  }catch(e){set('numOut',`<span class="bad">${e.message}</span>`)}
+  finally{numberBusy=false}
+}
+document.getElementById('numDec').addEventListener('input',()=>updateNumber('dec'));
+document.getElementById('numHex').addEventListener('input',()=>updateNumber('hex'));
+document.getElementById('numBin').addEventListener('input',()=>updateNumber('bin'));
+document.getElementById('numWidth').addEventListener('change',()=>updateNumber('dec'));
+updateNumber('dec');
+function configPwm(){
+ const clkHz=Number(val('pclk')),div=Number(val('pdiv')),ext=Number(val('pext')),freq=Number(val('pfreq')),duty=Number(val('pduty')),src=val('psource'),out=val('poutpin');
+ const timerHz=clkHz/div/ext,ticks=Math.round(timerHz/freq),ccr0=ticks-1,ccrN=Math.round(ticks*duty/100),actual=timerHz/ticks;
+ if(!Number.isFinite(timerHz)||clkHz<=0||freq<=0||duty<=0||duty>=100||ticks<2||ticks>65536){set('pout','<span class="bad">Ungültige Werte: Takt/Frequenz prüfen, Duty Cycle muss zwischen 0 und 100 % liegen und die Periode 2…65536 Ticks umfassen.</span>');document.getElementById('pcode').textContent='// Bitte Eingabewerte korrigieren.';return;}
+ const bit=out==='1'?'BIT7':'BIT6',pin=out==='1'?'P1.7 / TA0.1':'P1.6 / TA0.2',ccrn=out==='1'?'TA0CCR1':'TA0CCR2',cctl=out==='1'?'TA0CCTL1':'TA0CCTL2';
+ const srcMacro=src==='SMCLK'?'TASSEL__SMCLK':src==='ACLK'?'TASSEL__ACLK':'TASSEL__SMCLK';
+ const idMacro=({1:'ID__1',2:'ID__2',4:'ID__4',8:'ID__8'})[div]||'ID__1';
+ const code=`#include <msp430.h>
+
+// PWM: ${fmt(actual)} Hz, Sollwert ${freq} Hz, ${duty}%
+// Timer0_A3, Ausgang ${pin}
+void PWM_init(void)
+{
+    // GPIO nach Reset freigeben
+    PM5CTL0 &= ~LOCKLPM5;
+
+    // Timer-Ausgangsfunktion aktivieren
+    P1SEL0 |= ${bit};
+    P1SEL1 &= ~${bit};
+
+    // PWM-Modus: Reset/Set
+    TA0CCR0 = ${ccr0};       // Periodenwert (${ticks} Ticks)
+    ${cctl} = OUTMOD_7;
+    ${ccrn} = ${ccrN};       // Vergleichswert für ca. ${duty}%
+
+    // Timer starten
+    TA0CTL = ${srcMacro} | ${idMacro} | MC__UP | TACLR;
+}
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PWM_init();
+    while (1)
+    {
+        __no_operation();
+    }
+}
+`;
+ set('pout',`Timer-Takt: <b>${fmt(timerHz)} Hz</b><br>Perioden-Ticks: <b>${ticks}</b><br>CCR0: <b>${ccr0}</b> · ${out==='1'?'CCR1':'CCR2'}: <b>${ccrN}</b><br>Erreichbare PWM-Frequenz: <b>${fmt(actual)} Hz</b><br>Tatsächlicher Tastgrad: <b>${fmt(ccrN/ticks*100,3)} %</b><br><span class="good">16-Bit-Periode gültig · ${pin}</span>`);
+ document.getElementById('pcode').textContent=code;
+}
+watch(['pclk','psource','pdiv','pext','pfreq','pduty','poutpin'],configPwm);
+watch(['tclk','tdiv','textdiv','tccr','tmode'],()=>{let clk=val('tclk'),div=val('tdiv')*val('textdiv'),ccr=val('tccr'),mode=document.getElementById('tmode').value,tick=clk/div;if(clk<=0||ccr<0||ccr>65535){set('tout','<span class="bad">Takt und CCR0 prüfen (CCR0: 0…65535).</span>');return}let counts=mode==='up'?ccr+1:mode==='updown'?2*ccr:65536,period=counts/tick;set('tout',`Timer-Takt: <b>${fmt(tick)} Hz</b><br>Modus: <b>${mode}</b><br>Zählschritte pro Zyklus: ${mode==='stop'?'0':counts}<br>${mode==='stop'?'Timer angehalten.':`Periodendauer: <b>${fmt(period)} s</b> (${fmt(period*1000)} ms)<br>Wiederholfrequenz: <b>${fmt(1/period)} Hz</b>`}<br>Continuous Overflow-Zeit (16 Bit): ${fmt(65536/tick)} s<br>Timer-Tickdauer: ${fmt(1/tick*1e6)} µs<br><span class="muted">Up: 0…CCR0, daher CCR0+1 Ticks. Up/Down: Näherung 2·CCR0 Ticks. Continuous: 0…65535.</span>`);});
+watch(['aref','araw','avolt'],()=>{
+  const ref=val('aref'),raw=val('araw'),u=val('avolt'),max=1023;
+  if(!Number.isFinite(ref)||ref<=0||!Number.isInteger(raw)||raw<0||raw>max||u<0||u>ref){
+    set('aout','<span class="bad">Referenz &gt; 0; Rohwert muss ganzzahlig 0…1023 sein; Eingangsspannung muss zwischen 0 und Uref liegen.</span>');return;
+  }
+  const converted=raw/max*ref,code=u/ref*max;
+  set('aout',`ADC-Maximalwert: <b>1023</b><br>Spannung aus Rohwert: <b>${fmt(converted,5)} V</b><br>ADC-Code aus Spannung: <b>${Math.round(code)}</b> (rechnerisch ${fmt(code,4)})<br>Aussteuerung: ${fmt(raw/max*100,3)} %<br>LSB-Schrittweite (Endpunkt-Näherung): ${fmt(ref/max*1000,4)} mV`);
+});
+watch(['bval','bpos','bwidth','bop'],()=>{try{let s=document.getElementById('bval').value.trim(),n=BigInt(s),w=val('bwidth'),p=val('bpos'),mask=1n<<BigInt(p),limit=(1n<<BigInt(w))-1n;if(p<0||p>=w)throw Error('Bitnummer liegt außerhalb der Bitbreite.');n&=limit;let r=document.getElementById('bop').value,out=n;if(r==='set')out=n|mask;if(r==='clear')out=n&~mask&limit;if(r==='toggle')out=n^mask;if(r==='test')out=(n&mask)?1n:0n;set('bout',`Maske: ${mask.toString(2).padStart(w,'0')}<br>Ergebnis dezimal: <b>${out}</b><br>Hex: 0x${out.toString(16).toUpperCase()}<br>Binär: ${out.toString(2).padStart(w,'0')}<br>Bit ${p}: ${(n&mask)?'gesetzt':'nicht gesetzt'}<br>C: <code>${r==='set'?'REG |= (1u << BIT);':r==='clear'?'REG &= ~(1u << BIT);':r==='toggle'?'REG ^= (1u << BIT);':'REG & (1u << BIT)'}</code>`)}catch(e){set('bout',`<span class="bad">${e.message}</span>`)}});
+watch(['la','lb','lw','lop','lbase'],()=>{
+  const width=val('lw'),base=Number(document.getElementById('lbase').value),mask=(1n<<BigInt(width))-1n;
+  try{
+    const parseOperand=(id)=>{
+      let t=document.getElementById(id).value.trim();
+      if(!t)throw Error('Eingabefeld '+id.toUpperCase()+' ist leer.');
+      if(base===16)t=t.replace(/^0x/i,'');
+      if(base===2)t=t.replace(/^0b/i,'');
+      const re=base===10?/^[+]?[0-9]+$/:base===16?/^[0-9a-f]+$/i:/^[01]+$/;
+      if(!re.test(t))throw Error('Eingabe passt nicht zum gewählten Zahlenformat.');
+      const n=BigInt(base===10?t:(base===16?'0x':'0b')+t);
+      if(n>mask)throw Error('Eingabewert überschreitet die gewählte Bitbreite.');
+      return n;
+    };
+    const a=parseOperand('la'),b=parseOperand('lb'),op=document.getElementById('lop').value;
+    let r=0n;
+    switch(op){case'AND':r=a&b;break;case'OR':r=a|b;break;case'XOR':r=a^b;break;case'NOT':r=(~a)&mask;break;case'NAND':r=(~(a&b))&mask;break;case'NOR':r=(~(a|b))&mask;break;case'XNOR':r=(~(a^b))&mask;break;}
+    const fmtIn=n=>base===10?n.toString():base===16?'0x'+n.toString(16).toUpperCase():'0b'+n.toString(2).padStart(width,'0');
+    set('lout',`Eingabeformat: <b>${base===10?'Dezimal':base===16?'Hexadezimal':'Binär'}</b><br>A: ${fmtIn(a)}<br>B: ${fmtIn(b)}<br>Operation: ${op}<br>Ergebnis: <b>${r}</b> dezimal · 0x${r.toString(16).toUpperCase()} · ${r.toString(2).padStart(width,'0')} binär`);
+    set('truth',`<table><tr><th>A</th><th>B</th><th>AND</th><th>OR</th><th>XOR</th></tr>${[0,1].map(x=>[0,1].map(y=>`<tr><td>${x}</td><td>${y}</td><td>${x&y}</td><td>${x|y}</td><td>${x^y}</td></tr>`).join('')).join('')}</table>`);
+  }catch(e){set('lout',`<span class="bad">${e.message}</span>`);set('truth','');}
+});
+function calculateShift(){
+  const width=Number(document.getElementById('shiftWidth').value);
+  const raw=document.getElementById('shiftValue').value.trim().replace(/^0b/i,'');
+  const count=Number(document.getElementById('shiftCount').value);
+  const dir=document.getElementById('shiftDirection').value;
+  try{
+    if(!/^[01]+$/.test(raw))throw Error('Bitte eine Binärzahl aus 0 und 1 eingeben.');
+    if(raw.length>width)throw Error('Die Binärzahl ist breiter als die ausgewählte Bitbreite.');
+    if(!Number.isInteger(count)||count<0||count>=width)throw Error('Die Verschiebung muss zwischen 0 und '+(width-1)+' liegen.');
+    const value=BigInt('0b'+raw); const mask=(1n<<BigInt(width))-1n;
+    const result=dir==='right'?(value>>BigInt(count)):((value<<BigInt(count))&mask);
+    const bin=result.toString(2).padStart(width,'0');
+    document.getElementById('shiftOut').innerHTML=`Ausgangswert: <b>${value.toString(2).padStart(width,'0')}</b><br>Operation: <b>${dir==='right'?'>>':'<<'} ${count}</b><br>Ergebnis: <b>${bin}</b><br>Dezimal: ${result.toString()} · Hex: 0x${result.toString(16).toUpperCase()}`;
+  }catch(e){document.getElementById('shiftOut').innerHTML=`<span class="bad">${e.message}</span>`}
+}
+['shiftValue','shiftCount','shiftDirection','shiftWidth'].forEach(id=>document.getElementById(id).addEventListener('input',calculateShift));
+calculateShift();
+const uartUcbRsTable=[
+ [0.0000,0x00],[0.0529,0x01],[0.0715,0x02],[0.0835,0x04],[0.1001,0x08],[0.1252,0x10],[0.1430,0x20],[0.1670,0x11],[0.2147,0x21],[0.2224,0x22],[0.2503,0x44],[0.3000,0x25],[0.3335,0x49],[0.3575,0x4A],[0.3753,0x52],[0.4003,0x92],[0.4286,0x53],[0.4378,0x55],[0.5002,0xAA],[0.5715,0x6B],[0.6003,0xAD],[0.6254,0xB5],[0.6432,0xB6],[0.6667,0xD6],[0.7001,0xB7],[0.7147,0xBB],[0.7503,0xDD],[0.7861,0xED],[0.8004,0xEE],[0.8333,0xBF],[0.8464,0xDF],[0.8572,0xEF],[0.8751,0xF7],[0.9004,0xFB],[0.9170,0xFD],[0.9288,0xFE]
+];
+function uartSecondModulation(frac){let chosen=uartUcbRsTable[0][1];for(const row of uartUcbRsTable){if(frac+1e-10>=row[0])chosen=row[1];else break;}return chosen;}
+function uartPopcount8(value){let n=0;for(let i=0;i<8;i++)if(value&(1<<i))n++;return n;}
+function calculateUartBaud(){
+ const clock=Number(document.getElementById('uclk').value),baud=Number(document.getElementById('ubaud').value),bits=Number(document.getElementById('ubits').value),out=document.getElementById('uout');
+ if(!Number.isFinite(clock)||!Number.isFinite(baud)||!Number.isFinite(bits)||clock<=0||baud<=0||bits<=0||bits>20){out.innerHTML='<span class="bad">Bitte gültige Werte größer 0 eingeben. Zeichenlänge: maximal 20 Bit.</span>';return;}
+ const N=clock/baud,oversampling=N>=16,integerN=Math.floor(N),fraction=N-integerN;
+ const brw=oversampling?Math.floor(N/16):Math.floor(N);
+ const brf=oversampling?Math.floor(((N/16)-brw)*16):0;
+ const brs=uartSecondModulation(fraction),pop=uartPopcount8(brs);
+ const averageDivisor=oversampling?(16*brw+brf+pop/8):(brw+pop/8);
+ if(brw<1||brw>65535||(!oversampling&&N<3)){out.innerHTML='<span class="bad">Mit diesen Werten ist keine gültige eUSCI_A-Baudrateneinstellung möglich. Im Low-Frequency-Modus muss N mindestens 3 betragen; UCBRx muss in den 16-Bit-Bereich passen.</span>';return;}
+ const actual=clock/averageDivisor,error=(actual-baud)/baud*100,bitUs=1e6/actual,frameMs=bits/actual*1000;
+ const modHex='0x'+brs.toString(16).toUpperCase().padStart(2,'0');
+ const regValue=(brs<<8)|(brf<<4)|(oversampling?1:0);
+ out.innerHTML=`<b>Berechnete Registerwerte</b><br>Teilungsfaktor N: <b>${fmt(N,6)}</b><br>Modus: <b>${oversampling?'Oversampling (UCOS16 = 1)':'Low-Frequency (UCOS16 = 0)'}</b><br>UCBRx / UCA0BRW: <b>${brw}</b><br>UCBRFx: <b>${oversampling?brf:'nicht verwendet (0)'}</b><br>UCBRSx: <b>${modHex}</b> (TI-Modulationstabelle)<br>UCA0MCTLW-Feldwert: <b>0x${regValue.toString(16).toUpperCase().padStart(4,'0')}</b><hr><b>Abschätzung der resultierenden Baudrate</b><br>Baudrate: <b>${fmt(actual,3)} Bd</b><br>Abweichung: <b>${fmt(error,4)} %</b><br>Bitdauer: ${fmt(bitUs,4)} µs<br>Zeichenübertragung (${bits} Bit): ${fmt(frameMs,4)} ms<br><span class="small muted">UCBRSx-Muster enthält ${pop} gesetzte Bits von 8. Die Baudratenabweichung ist eine Mittelwertabschätzung, keine vollständige TI-TX-/RX-Fehleranalyse.</span>`;
+}
+['uclk','ubaud','ubits'].forEach(id=>document.getElementById(id).addEventListener('input',calculateUartBaud));
+calculateUartBaud();
+watch(['ou','or'],()=>{let u=val('ou'),r=val('or');if(r<=0){set('oout','R muss größer 0 sein.');return}let i=u/r,p=u*i;set('oout',`I = U/R = <b>${fmt(i*1000)} mA</b><br>P = U·I = <b>${fmt(p)} W</b><br>U = ${fmt(u)} V · R = ${fmt(r)} Ω`)});watch(['su','sr1','sr2'],()=>{let u=val('su'),r1=val('sr1'),r2=val('sr2');if(r1+r2===0){set('sout','Widerstände prüfen.');return}set('sout',`U₂ = Uₑ·R₂/(R₁+R₂) = <b>${fmt(u*r2/(r1+r2))} V</b><br>Teilerstrom (unbelastet): ${fmt(u/(r1+r2)*1000)} mA`)});
+watch(['rlist'],()=>{try{let a=document.getElementById('rlist').value.split(',').map(Number);if(!a.length||a.some(x=>x<=0||!Number.isFinite(x)))throw Error();let sum=a.reduce((x,y)=>x+y,0),par=1/a.reduce((x,y)=>x+1/y,0);set('rout',`Reihe: <b>${fmt(sum)} Ω</b><br>Parallel: <b>${fmt(par)} Ω</b>`)}catch(e){set('rout','<span class="bad">Bitte positive Widerstandswerte, getrennt durch Komma, eingeben.</span>')}});
+watch(['freq','secs'],()=>{let f=val('freq'),s=val('secs');set('fout',f>0?`Periodendauer: <b>${fmt(1/f)} s</b> · ${fmt(1000/f)} ms · ${fmt(1e6/f)} µs`:'Frequenz muss positiv sein.');set('secout',s>=0?`${fmt(s*1000)} ms · ${fmt(s*1e6)} µs · ${fmt(s)} s · Frequenz: ${s>0?fmt(1/s)+' Hz':'—'}`:'Zeit darf nicht negativ sein.')});
+
+const formulas=[
+['Timer-Takt','fTimer = [[frac:fQuelle|(ID · TAIDEX)]]','fQuelle: Quelltakt; ID: Hauptteiler 1,2,4,8; TAIDEX: Erweiterungsteiler 1…8. Beispiel: 1 MHz/(2·4)=125 kHz.'],
+['Frequenz und Periode','T = [[frac:1|f]]  ·  f = [[frac:1|T]]','T in Sekunden, f in Hertz. Beispiel: 1 kHz entspricht 1 ms.'],
+['Timer_A Up-Mode','N = CCR0 + 1  ·  T = [[frac:N|fTimer]]','Der Zähler läuft von 0 bis CCR0 einschließlich. Beispiel CCR0=999 bei 1 MHz ergibt 1 ms.'],
+['Timer_A Continuous','TOverflow = [[frac:65536|fTimer]]','16-Bit-Zähler zählt 0…65535. Beispiel bei 1 MHz: 65,536 ms.'],
+['Timer_A Up/Down','N ≈ 2·CCR0','Zähler läuft aufwärts und abwärts. Für genaue Randbedingungen die Timer_A-Beschreibung im Family User Guide verwenden.'],
+['PWM','fPWM = [[frac:fTimer|(CCR0+1)]]','Up-Mode; CCR0 definiert die Periodenzahl. Beispiel: 1 MHz und 1000 Ticks → 1 kHz.'],
+['PWM Tastgrad','D = [[frac:tHigh|T]] · 100 %','OUTMOD_7 (Reset/Set) erzeugt PWM über Compare-Ausgang; konkrete High-Zeit hängt vom Timer-Ausgangsverhalten und CCR1 ab.'],
+['ADC','Uin = [[frac:ADC|(2^N−1)]] · Uref','N: Auflösung; ADC: Rohwert; Uref: Referenz. Bei 10 Bit ist der Codebereich 0…1023.'],
+['ADC Quantisierung','LSB ≈ [[frac:Uref|(2^N−1)]]','Näherung für die Code-Schrittweite; tatsächliche ADC-Fehler umfassen Offset, Gain und INL/DNL.'],
+['UART-Baudratengenerator','N = BRCLK / Baudrate. Bei N ≥ 16: UCOS16=1, UCBRx=INT(N/16), UCBRFx=INT(((N/16)-INT(N/16))×16). Bei N < 16: UCOS16=0, UCBRx=INT(N), UCBRFx=0. UCBRSx wird über die TI-Tabelle anhand des Nachkommateils von N bestimmt.','UCAxMCTLW: UCBRSx liegt in Bit 15…8, UCBRFx in Bit 7…4, UCOS16 in Bit 0. Für den FR4133 gilt die Modulationstabelle aus SLAU445.'],
+['Ohmsches Gesetz','U = R·I  ·  I = [[frac:U|R]]  ·  R = [[frac:U|I]]','U in Volt, R in Ohm, I in Ampere.'],
+['Elektrische Leistung','P = U·I = I²·R = [[frac:U²|R]]','P in Watt.'],
+['Spannungsteiler','U₂ = Uges · [[frac:R₂|(R₁+R₂)]]','Gilt für unbelasteten Spannungsteiler. Eine Last parallel zu R2 verändert das Ergebnis.'],
+['Reihenschaltung','Rges = R₁ + R₂ + …','Widerstände in Reihe addieren sich.'],
+['Parallelschaltung','[[frac:1|Rges]] = [[frac:1|R₁]] + [[frac:1|R₂]] + …','Für zwei Widerstände: Rges=R1·R2/(R1+R2).'],
+['Zweierkomplement','Negativ(x) = NOT(x) + 1','Bei fester Bitbreite. Beispiel 8 Bit: −1 = 11111111₂.'],
+['Bitmaske','mask = (1u << n)','Bit n setzen: REG |= mask; löschen: REG &= ~mask; umschalten: REG ^= mask; prüfen: REG & mask.']
+];
+const codes=[
+['GPIO-Ausgang / LED','GPIO',`#include <msp430.h>\n\nint main(void)\n{\n    // Watchdog stoppen\n    WDTCTL = WDTPW | WDTHOLD;\n\n    // GPIO-Pins nach Reset freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n\n    // P1.0 als digitalen Ausgang konfigurieren\n    P1DIR |= BIT0;          // Pin/LED im Boardplan prüfen\n    P1OUT &= ~BIT0;         // Ausgang zunächst LOW\n    while (1) {\n        P1OUT ^= BIT0;      // Zustand umschalten\n        __delay_cycles(100000);\n    }\n}`,'P1DIR legt die Richtung fest; P1OUT schreibt den Ausgangspegel. Port und LED-Pin müssen zum Board passen.'],
+['GPIO-Eingang mit Pull-up','GPIO',`#include <msp430.h>\n\nvoid init_button(void)\n{\n    // GPIO-Pins nach Reset freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n\n    // P1.1 als Eingang konfigurieren\n    P1DIR &= ~BIT1;\n    P1REN |= BIT1;          // internen Widerstand aktivieren\n    P1OUT |= BIT1;          // Pull-up auswählen\n}\n\nunsigned char button_pressed(void)\n{\n    return (P1IN & BIT1) == 0; // typischer aktiv-low Taster\n}`,'P1REN aktiviert den internen Pull-Widerstand; P1OUT wählt Pull-up (1) oder Pull-down (0). Tasterpin prüfen.'],
+['Bitoperationen','C / Register',`P1OUT |= BIT0;       // Bit setzen\nP1OUT &= ~BIT0;      // Bit löschen\nP1OUT ^= BIT0;       // Bit toggeln\nif (P1IN & BIT1) {   // Bit testen\n    /* Bit ist HIGH */\n}`,'BITn-Makros stammen aus dem MSP430-Geräteheader. Registerzugriffe sind volatile über die Headerdefinitionen.'],
+['Timer_A Up-Mode und Interrupt','Timer_A',`#include <msp430.h>\n\nint main(void)\n{\n    // Watchdog stoppen\n    WDTCTL = WDTPW | WDTHOLD;\n\n    // GPIO-Pins nach Reset freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n\n    // Beispielwerte: Taktquelle und Timerinstanz passend konfigurieren\n    TA0CCR0 = 999;\n    TA0CCTL0 = CCIE;\n    TA0CTL = TASSEL__SMCLK | ID__1 | MC__UP | TACLR;\n    __bis_SR_register(LPM0_bits | GIE);\n    while (1) { __no_operation(); }\n}\n\n#pragma vector=TIMER0_A0_VECTOR\n__interrupt void TIMER0_A0_ISR(void)\n{\n    P1OUT ^= BIT0; // Beispiel: LED-Pin vorher als Ausgang setzen\n}`,'CCR0 bestimmt im Up-Mode den Endwert; CCIE aktiviert den Compare-Interrupt. Vektorname und TA0-Verfügbarkeit im Header des konkreten Geräts prüfen.'],
+['PWM mit Timer_A','PWM',`#include <msp430.h>\n\nvoid pwm_init(void)\n{\n    // Beispielhafte Timerwerte; Pinmux/Timer-Ausgang vor Nutzung konfigurieren\n    TA0CCR0  = 999;\n    TA0CCTL1 = OUTMOD_7;    // Reset/Set\n    TA0CCR1  = 250;         // Duty-Einstellung\n    TA0CTL   = TASSEL__SMCLK | ID__1 | MC__UP | TACLR;\n}`,'Der Timer-Ausgang muss zusätzlich über die Port-Select-/Pinmux-Register auf den passenden Pin gelegt werden. Pinmux ist gerätespezifisch.'],
+['ADC10_B – Einzelmessung an A8 / P8.0','ADC',`#include <msp430.h>\n\nvolatile unsigned int adc_result;\n\nvoid adc_init_and_start(void)\n{\n    WDTCTL = WDTPW | WDTHOLD;\n    PM5CTL0 &= ~LOCKLPM5;\n\n    SYSCFG2 |= ADCPCTL8;       // P8.0 als ADC-Eingang A8 freigeben\n    ADCCTL0 = ADCSHT_2 | ADCON;\n    ADCCTL1 = ADCSHP;      // Sampling-Timer verwenden\n    ADCMCTL0 = ADCINCH_8;  // Kanal A8, Referenz AVCC/AVSS (Default)\n\n    ADCCTL0 |= ADCENC | ADCSC;\n    while (ADCCTL1 & ADCBUSY) { }\n    adc_result = ADCMEM0;    // Ergebnis lesen; dabei ADCIFG0 automatisch löschen\n}`,'Konkretes Beispiel für A8/P8.0. ADC10_B ist 10 Bit. AVCC/AVSS wird als Referenz verwendet; Pinmux/ADCPCTL-Freigabe, Versorgung und zulässiger Eingangsbereich beachten. Vor Verwendung gegen den Geräteheader der installierten Toolchain prüfen.'],
+['eUSCI_A UART – Senden','UART',`#include <msp430.h>\n\nvoid uart_send_byte(unsigned char data)\n{\n    while (!(UCA0IFG & UCTXIFG)) { }\n    UCA0TXBUF = data;\n}`,'Voraussetzung: eUSCI_A0 initialisiert, Modul nicht im Reset, BRCLK/BRW/Modulation und TX-Pinmux passend gesetzt. Instanz prüfen.'],
+['eUSCI_A UART – Empfangen','UART',`#include <msp430.h>\n\nunsigned char uart_receive_byte(void)\n{\n    while (!(UCA0IFG & UCRXIFG)) { }\n    return UCA0RXBUF;\n}`,'Polling-Beispiel. In robusten Anwendungen Framing-/Overrun-Fehler prüfen oder RX-Interrupt verwenden.'],
+['Taster entprellen – Softwareprinzip','GPIO / Timer',`volatile unsigned char stable_state;\n\n// In einem periodischen Timer-Interrupt aufrufen:\nvoid debounce_sample(unsigned char raw_pressed)\n{\n    static unsigned char count;\n    if (raw_pressed) {\n        if (count < 5) count++;\n    } else {\n        if (count > 0) count--;\n    }\n    if (count == 5) stable_state = 1;\n    if (count == 0) stable_state = 0;\n}`,'Ein periodischer Aufruf, z. B. alle 1–5 ms, ist erforderlich. static behält den Zählerwert zwischen Aufrufen.'],
+['Zustandsautomat','C-Grundlage',`typedef enum { WAIT, RUN, DONE } state_t;\nstate_t state = WAIT;\n\nvoid task(void)\n{\n    switch (state) {\n    case WAIT: /* Ereignis prüfen */ break;\n    case RUN:  /* Aktion ausführen */ break;\n    case DONE: /* Ergebnis behandeln */ break;\n    }\n}`,'Zustände und Übergänge explizit definieren. In Interrupts nur kurze Ereignisflags setzen; Verarbeitung im Hauptprogramm.']
+];
+codes.push(
+['if / else – Verzweigung','C-Grundlagen',`if (temperature > 30) {
+    fan_on();
+} else if (temperature < 25) {
+    fan_off();
+} else {
+    // Hysterese-Bereich: Zustand beibehalten
+}`,'Bedingungen werden von oben nach unten geprüft. Der erste zutreffende Zweig wird ausgeführt.'],
+['switch / case – Mehrfachauswahl','C-Grundlagen',`switch (state) {
+case STATE_IDLE:
+    start_measurement();
+    break;
+case STATE_RUNNING:
+    read_sensor();
+    break;
+case STATE_ERROR:
+    handle_error();
+    break;
+default:
+    state = STATE_IDLE;
+    break;
+}`,'break verhindert das unbeabsichtigte Weiterlaufen in den nächsten case-Zweig.'],
+['for-Schleife','C-Grundlagen',`int i;
+
+// Schleife fünfmal durchlaufen
+for (i = 0; i < 5; i++) {
+    // Anweisungen innerhalb der Schleife
+}`,'Die Variable i startet bei 0. Die Schleife läuft, solange i kleiner als 5 ist. Nach jedem Durchlauf wird i um 1 erhöht.'],
+['for-Schleife mit Verarbeitung','C-Grundlagen',`int i;
+
+// Fünf Werte nacheinander verarbeiten
+for (i = 0; i < 5; i++) {
+    process_value(i);       // aktuellen Schleifenzähler übergeben
+}`,'Gezählte Schleife: for mit Startwert, Abbruchbedingung und Schrittweite. Dauerhafte Hauptschleifen werden in dieser Toolbox einheitlich als while (1) geschrieben.'],
+['while-Schleife','C-Grundlagen',`while (button_is_pressed()) {
+    // läuft, solange die Bedingung wahr ist
+    __no_operation();
+}`,'Die Bedingung wird vor jedem Schleifendurchlauf geprüft. Auf eine erreichbare Abbruchbedingung achten.'],
+['do / while-Schleife','C-Grundlagen',`do {
+    sample = read_adc();
+} while (sample < threshold);`,'Der Schleifenrumpf wird mindestens einmal ausgeführt; die Bedingung wird danach geprüft.'],
+['Funktion mit Rückgabewert','C-Grundlagen',`unsigned int add_values(unsigned int a, unsigned int b)
+{
+    return a + b;
+}
+
+// Aufruf:
+unsigned int result = add_values(12, 30);`,'Funktionen kapseln wiederverwendbare Aufgaben. Rückgabetyp und Parameter müssen zur Verwendung passen.'],
+['Array durchlaufen','C-Grundlagen',`unsigned int values[4] = { 10, 20, 30, 40 };
+
+int i;
+
+for (i = 0; i < 4; i++) {
+    process_value(values[i]);
+}`,'Array-Indizes beginnen bei 0. Der gültige Bereich ist hier 0 bis 3.'],
+['Zustandsautomat – vollständiges Grundgerüst','C-Grundlagen / Ablaufsteuerung',`#include <msp430.h>
+
+typedef enum {
+    STATE_IDLE,
+    STATE_MEASURE,
+    STATE_EVALUATE,
+    STATE_ERROR
+} state_t;
+
+int main(void)
+{
+    state_t state = STATE_IDLE;
+
+    while (1) {
+        switch (state) {
+        case STATE_IDLE:
+            if (start_event) {
+                state = STATE_MEASURE;
+            }
+            break;
+
+        case STATE_MEASURE:
+            measurement_start();
+            state = STATE_EVALUATE;
+            break;
+
+        case STATE_EVALUATE:
+            if (measurement_ok) {
+                state = STATE_IDLE;
+            } else {
+                state = STATE_ERROR;
+            }
+            break;
+
+        case STATE_ERROR:
+            error_output();
+            state = STATE_IDLE;
+            break;
+
+        default:
+            state = STATE_IDLE;
+            break;
+        }
+    }
+}`,'Zustand beschreibt den aktuellen Betriebszustand; Ereignisse lösen Übergänge aus. Die verwendeten Ereignisvariablen und Funktionen sind Platzhalter und müssen im Projekt definiert werden.'],
+['UART – eUSCI_A0 initialisieren (Gerüst)','UART',`#include <msp430.h>
+
+void uart_init(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &= ~LOCKLPM5;
+
+    P1SEL0 |= BIT0 | BIT1;       // P1.0 TXD, P1.1 RXD
+
+    UCA0CTLW0 = UCSWRST | UCSSEL__SMCLK;
+    UCA0BRW = UART_BRW_VALUE;    // aus BRCLK und Baudrate berechnen
+    UCA0MCTLW = UART_MCTL_VALUE; // Modulation aus TI-Tabelle/Tool
+    UCA0CTLW0 &= ~UCSWRST;       // eUSCI freigeben
+}
+
+void uart_send_byte(unsigned char data)
+{
+    while (!(UCA0IFG & UCTXIFG)) { }
+    UCA0TXBUF = data;
+}`,'eUSCI_A0 unterstützt UART. UART_BRW_VALUE und UART_MCTL_VALUE sind bewusst Platzhalter: Werte anhand des tatsächlichen SMCLK und der gewünschten Baudrate berechnen.'],
+['SPI – eUSCI_B0 Master, Mode 0 (Gerüst)','SPI',`#include <msp430.h>
+
+void spi_init(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &= ~LOCKLPM5;
+
+    P5SEL0 |= BIT1 | BIT2 | BIT3; // SCLK, SIMO, SOMI
+
+    UCB0CTLW0 = UCSWRST | UCMST | UCSYNC |
+                UCMSB | UCCKPH | UCSSEL__SMCLK;
+    UCB0BRW = 4;                  // SCLK = SMCLK / 4
+    UCB0CTLW0 &= ~UCSWRST;
+}
+
+unsigned char spi_transfer(unsigned char data)
+{
+    while (!(UCB0IFG & UCTXIFG)) { }
+    UCB0TXBUF = data;
+    while (!(UCB0IFG & UCRXIFG)) { }
+    return UCB0RXBUF;
+}`,'eUSCI_B0 SPI-Pins: P5.1 SCLK, P5.2 SIMO, P5.3 SOMI; CS/STE muss passend zum Slave separat behandelt werden. CPOL/CPHA (hier Mode 0) mit dem Datenblatt des Slaves abgleichen.'],
+['I²C – eUSCI_B0 Master, Einzelbyte senden (Gerüst)','I2C',`#include <msp430.h>
+
+void i2c_init(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &= ~LOCKLPM5;
+
+    P5SEL0 |= BIT2 | BIT3; // P5.2 SDA, P5.3 SCL
+
+    UCB0CTLW0 = UCSWRST | UCMST | UCMODE_3 |
+                UCSYNC | UCSSEL__SMCLK;
+    UCB0BRW = 10;           // Beispiel: 1 MHz / 10 = 100 kHz
+    UCB0I2CSA = 0x48;        // 7-Bit-Slaveadresse anpassen
+    UCB0CTLW0 &= ~UCSWRST;
+}
+
+void i2c_send_byte(unsigned char data)
+{
+    UCB0CTLW0 |= UCTR | UCTXSTT; // Master-Transmit + START
+    while (!(UCB0IFG & UCTXIFG0)) { }
+    UCB0TXBUF = data;
+    while (!(UCB0IFG & UCTXIFG0)) { }
+    UCB0CTLW0 |= UCTXSTP;         // STOP senden
+    while (UCB0CTLW0 & UCTXSTP) { }
+}`,'eUSCI_B0 unterstützt I²C. SDA/SCL benötigen externe Pull-ups. Beispiel setzt SMCLK=1 MHz voraus; produktiver Code muss NACK, Busfehler und Timeouts behandeln.'],
+);
+const errors=[
+['LED leuchtet nicht','Falscher Pin oder DIR nicht gesetzt; LED ist ggf. active-low; Pinmux beeinflusst Funktion.','Datenblatt/LaunchPad-Schaltplan prüfen, DIR setzen und Polarität kontrollieren.'],
+['Taster funktioniert nicht','Pull-Widerstand fehlt, falsche Polarität oder falscher Portpin.','REN aktivieren, OUT für Pull-up/-down setzen und Pegel an IN prüfen.'],
+['Interrupt wird nicht ausgelöst','GIE oder lokale Interruptfreigabe fehlt; falscher Vektor; Flag wird nicht korrekt behandelt.','CCIE/IE-Bit und GIE prüfen, Vektorname aus Geräteheader übernehmen.'],
+['Timer läuft zu schnell','Falsche Taktquelle oder Teiler nicht berücksichtigt; CCR0 off-by-one.','fTimer = fQuelle/(ID·TAIDEX) berechnen und im Up-Mode CCR0+1 Ticks verwenden.'],
+['Timer läuft zu langsam','Taktquelle niedriger als angenommen oder zusätzlicher Teiler aktiv.','ACLK/SMCLK-Frequenz messen bzw. Clock-System-Konfiguration prüfen.'],
+['PWM funktioniert nicht','Timer-Ausgang nicht auf Pin gemultiplext, falscher OUTMOD oder CCR-Werte.','Pin-Select, Timerinstanz, CCR0/CCR1 und Ausgangsmodus prüfen.'],
+['ADC liefert falsche Werte','Referenz nicht stabil/aktiv, falscher Kanal, Pin nicht analog oder falsche Auflösung.','ADC10_B-Kanal, Referenz, Abtastzeit, ADCMEM0 und Analog-Pin kontrollieren.'],
+['UART funktioniert nicht','Baudrate/Modulation falsch, Clockquelle falsch oder TX/RX-Pinmux fehlt.','BRCLK, UCBRx, UCBRFx/UCBRSx, Frameformat und Pinmux prüfen.'],
+['Falsche Bitoperation','Bitnummer verwechselt, signed Datentyp oder falsche Maske.','Unsigned-Typen und BITn bzw. (1u << n) verwenden; Bitbreite beachten.'],
+['Compilerfehler','Falscher Geräteheader, nicht unterstützter Symbolname oder fehlendes Semikolon.','Projektgerät und Compilerheader prüfen; Symbolnamen im Header nachschlagen.'],
+['Falsche Datentypen','Überlauf, signed/unsigned-Konvertierung oder zu kleiner Datentyp.','uint8_t/uint16_t/uint32_t bzw. passende MSP430-Typen und Wertebereiche nutzen.']
+];
+const knowledge=[
+['Assembler-Adressierung','Immediate (#Wert), Register (Rn), absolut (&amp;Adresse), indirekt (@Rn), indiziert (Offset(Rn)) und Auto-Inkrement (@Rn+). .b greift auf ein Byte, .w auf ein 16-Bit-Wort zu. .equ definiert symbolische Konstanten, reserviert aber keinen Speicher.'],
+['MSP430-CPU','16-Bit-RISC-Architektur mit Registersatz. Registerorientiertes Arbeiten ist typisch; Peripherie wird über Memory-Mapped Register gesteuert.'],
+['Datentypen','char meist 8 Bit, int bei MSP430 typischerweise 16 Bit; genaue Toolchain prüfen. Für feste Breiten <stdint.h> mit uint8_t, uint16_t und uint32_t verwenden.'],
+['volatile','Verhindert, dass der Compiler Zugriffe auf einen Wert wegoptimiert oder zwischenspeichert. Wichtig für Hardware-Register und zwischen ISR/Hauptprogramm geteilte Variablen.'],
+['static','Lokale static-Variablen behalten ihren Wert zwischen Funktionsaufrufen. Auf Dateiebene begrenzt static die Sichtbarkeit auf die Übersetzungseinheit.'],
+['const','Kennzeichnet Werte, die über diesen Namen nicht verändert werden sollen.'],
+['Pointer','Ein Pointer enthält eine Speicheradresse. Dereferenzierung mit *; Adresse eines Objekts mit &. Typen müssen zusammenpassen.'],
+['Arrays','Zusammenhängende Elemente gleichen Typs; Index beginnt bei 0. Grenzen selbst kontrollieren.'],
+['Funktionen','Prototyp deklariert Name, Rückgabetyp und Parameter. Funktionen zerlegen Programme in wiederverwendbare Einheiten.'],
+['Schleifen und Bedingungen','if/else für Verzweigungen; for für gezählte Durchläufe mit bekanntem Start, Ende und Schrittweite; while(1) für die dauerhafte Hauptschleife. In dieser Toolbox werden Endlosschleifen einheitlich als while(1) geschrieben.'],
+['Structs','Fassen mehrere benannte Datenfelder zu einem Datentyp zusammen.'],
+['Präprozessor',' #include bindet Header ein; #define definiert Makros; #if/#ifdef steuern bedingte Übersetzung.'],
+['Integer-Überläufe','Unsigned-Arithmetik läuft modulo 2^N. Signed Overflow ist in C nicht definiert. Vor Shifts, Multiplikation und Addition Wertebereiche prüfen.'],
+['Clock System','MCLK taktet CPU, SMCLK typischerweise schnelle Peripherie und ACLK häufig niederfrequente Peripherie. Tatsächliche Quelle und Frequenz werden konfiguriert.'],
+['GPIO-Register','PxDIR Richtung, PxIN Eingang, PxOUT Ausgang/Pull-Widerstandsauswahl, PxREN Pull-Widerstand aktivieren. PxSELx steuert je nach Port die Peripheriefunktion.'],
+['Timer_A','16-Bit-Timer mit Capture/Compare-Kanälen, Taktquelle, Teiler und Betriebsarten Stop, Up, Continuous und Up/Down.'],
+['ADC10_B','SAR-ADC mit ADCMEM0-Ergebnisregister, konfigurierbarer Referenz, Eingangskanal und Abtastzeit. Beim FR4133 ist die Wandlung 10 Bit.'],
+['eUSCI_A UART','Serielle asynchrone Schnittstelle mit konfigurierbarem Baudratengenerator, Frameformat und Interrupt-/Pollingbetrieb.'],
+['Interruptsystem','ISR durch Hardwareereignis. Interrupts kurz halten, gemeinsam genutzte Variablen ggf. volatile deklarieren und atomare Zugriffe beachten.'],
+['Pin-Multiplexing','Ein Pin kann GPIO oder Peripheriefunktion übernehmen. Port-Select-Register und konkrete Pinfunktions-Tabelle prüfen.'],
+['Watchdog','Überwacht Programmlaufzeit und kann bei ausbleibendem Service einen Reset auslösen. In Laborbeispielen bewusst konfigurieren oder gezielt anhalten.'],
+['Low-Power-Modi','CPU und ausgewählte Taktquellen werden abgeschaltet. Benötigte Interruptquelle/Taktquelle muss im gewählten Modus aktiv bleiben.'],
+['Programmieraufgabe – Checkliste','1. Ein-/Ausgänge bestimmen. 2. Datentypen und Grenzwerte festlegen. 3. Peripherie initialisieren. 4. Hauptablauf/ISR trennen. 5. Fehlerfälle und Pins prüfen.'],
+['Timer-Aufgabe – Checkliste','1. Taktquelle bestimmen. 2. Taktfrequenz berechnen. 3. ID und TAIDEX einbeziehen. 4. Timer-Modus wählen. 5. CCR-Wert inkl. Zählkonvention berechnen. 6. 16-Bit-Grenze prüfen.'],
+['PWM-Aufgabe – Checkliste','1. Timer-Ausgangspin finden. 2. Takt und Teiler berechnen. 3. CCR0 für Periodendauer bestimmen. 4. CCR1 für Tastgrad bestimmen. 5. OUTMOD konfigurieren. 6. Pinmux setzen.'],
+['ADC-Aufgabe – Checkliste','1. Referenzspannung wählen. 2. Analogpin/Kanal bestimmen. 3. Auflösung und Rohwertbereich prüfen. 4. Abtastzeit/Trigger einstellen. 5. Rohwert in Spannung umrechnen.'],
+['Interrupt-Aufgabe – Checkliste','Lokale Interruptfreigabe, GIE, korrekter Vektor, Flag-Verhalten und ISR-Laufzeit kontrollieren. ISR nicht mit langen Berechnungen blockieren.'],
+['Vor Abgabe prüfen','Einheiten, Vorzeichen, Bitbreite, Registerinstanz, Pinmux, Clockquelle, Teiler, Grenzwerte und Initialisierungsreihenfolge kontrollieren.']
+];
+const pinRows=[
+['P1.0',24,'A0'],['P1.1',23,'A1'],['P1.2',22,'A2'],['P1.3',21,'A3'],['P1.4',20,'A4'],['P1.5',19,'A5'],['P1.6',18,'A6'],['P1.7',17,'A7'],
+['P2.0',40,''],['P2.1',39,''],['P2.2',38,''],['P2.3',37,''],['P2.4',36,''],['P2.5',35,''],['P2.6',34,''],['P2.7',33,''],
+['P3.0',56,''],['P3.1',55,''],['P3.2',54,''],['P3.3',53,''],['P3.4',52,''],['P3.5',51,''],['P3.6',50,''],['P3.7',49,''],
+['P4.0',12,''],['P4.1',7,''],['P4.2',6,''],['P4.3',5,''],['P4.4',4,''],['P4.5',3,''],['P4.6',2,''],['P4.7',1,''],
+['P5.0',32,''],['P5.1',31,''],['P5.2',30,''],['P5.3',29,''],['P5.4',28,''],['P5.5',27,''],['P5.6',26,''],['P5.7',25,''],
+['P6.0',48,''],['P6.1',47,''],['P6.2',46,''],['P6.3',45,''],['P6.4',44,''],['P6.5',43,''],['P6.6',42,''],['P6.7',41,''],
+['P7.0',64,''],['P7.1',63,''],['P7.2',62,''],['P7.3',61,''],['P7.4',60,''],['P7.5',59,''],['P7.6',58,''],['P7.7',57,''],
+['P8.0',16,'A8'],['P8.1',15,'A9'],['P8.2',14,''],['P8.3',13,'']
+];
+const pinDescriptions={
+ 'P1.0':'eUSCI_A0 TXD / UCA0SIMO / ADC A0 · LED1 rot · BoosterPack J1.4',
+ 'P1.1':'eUSCI_A0 RXD / UCA0SOMI / ADC A1 · BoosterPack J1.3',
+ 'P1.2':'Taster S1 · UCA0CLK / ADC A2',
+ 'P1.3':'UCA0STE / ADC A3 · BoosterPack J2.13',
+ 'P1.4':'JTAG TCK / MCLK / VREF+ / ADC A4 · BoosterPack J2.12',
+ 'P1.5':'JTAG TMS / TA0CLK / ADC A5 · BoosterPack J2.11',
+ 'P1.6':'JTAG TDI/TCLK / TA0.2 / ADC A6 · BoosterPack J2.18',
+ 'P1.7':'JTAG TDO / TA0.1 / ADC A7 · BoosterPack J2.19',
+ 'P2.6':'Taster S2', 'P2.7':'BoosterPack J1.5',
+ 'P4.0':'LED2 grün', 'P8.0':'SMCLK / ADC A8 · BoosterPack J1.6',
+ 'P8.1':'ACLK / ADC A9 · BoosterPack J1.2',
+ 'P8.2':'TA1CLK · keine I²C-Busleitung von eUSCI_B0',
+ 'P8.3':'TA1.2 · keine I²C-Busleitung von eUSCI_B0',
+ 'P5.0':'UCB0STE · BoosterPack J2.17', 'P5.1':'UCB0CLK · BoosterPack J1.7',
+ 'P5.2':'UCB0SIMO / UCB0SDA · BoosterPack J2.15',
+ 'P5.3':'UCB0SOMI / UCB0SCL · BoosterPack J2.14'
+};
+function renderPinFinder(){
+ const q=(document.getElementById('pinSearch').value||'').trim().toLowerCase();
+ const list=document.getElementById('pinFinder');
+ const matches=pinRows.filter(([pin,pkg,adc])=>[pin,String(pkg),adc,pinDescriptions[pin]||''].join(' ').toLowerCase().includes(q));
+ list.innerHTML=matches.map(([pin,pkg,adc])=>`<button type="button" class="pin-entry" data-pin="${pin}"><strong>${pin}</strong> · Gehäusepin ${pkg}<small>${pinDescriptions[pin]|| (adc?'ADC '+adc:'GPIO / Pin-Multiplex-Funktionen siehe Datenblatt')}</small></button>`).join('')||'<p class="muted">Keine passenden Pins gefunden.</p>';
+ list.querySelectorAll('[data-pin]').forEach(button=>button.addEventListener('click',()=>selectPin(button.dataset.pin)));
+}
+function selectPin(pin){
+ const row=pinRows.find(x=>x[0]===pin);if(!row)return;
+ document.querySelectorAll('.pin-entry').forEach(b=>b.classList.toggle('active',b.dataset.pin===pin));
+ const description=pinDescriptions[pin]||'Keine zusätzliche Boardfunktion in der Kurzreferenz hinterlegt.';
+ document.getElementById('pinDetail').innerHTML=`<b>${pin}</b><br>Controller-Gehäusepin: <b>${row[1]}</b><br>${row[2]?'ADC-Kanal: <b>'+row[2]+'</b><br>':''}Zusatzfunktionen / Boardbezug: ${description}`;
+}
+document.getElementById('pinSearch').addEventListener('input',renderPinFinder);
+renderPinFinder();
+const cfgPin=document.getElementById('cfgPin');
+pinRows.forEach(([pin,pkg,adc])=>{const opt=document.createElement('option');opt.value=pin;opt.textContent=`${pin} · Gehäusepin ${pkg}${adc?' · ADC '+adc:''}`;cfgPin.appendChild(opt)});
+function updatePinConfig(){
+  const pin=cfgPin.value,match=/P(\d+)\.(\d+)/.exec(pin),port=match[1],bit=Number(match[2]),mask=`BIT${bit}`,mode=document.getElementById('cfgMode').value,pull=document.getElementById('cfgPull').value,level=document.getElementById('cfgLevel').value,irq=document.getElementById('cfgIrq').value,edge=document.getElementById('cfgEdge').value;
+  const row=pinRows.find(x=>x[0]===pin),adc=row[2],portReg=`P${port}`;
+  const boardUse={'P1.0':'LED1 rot; BoosterPack J1.4 (TXD)','P1.1':'BoosterPack J1.3 (RXD)','P1.2':'Onboard-Taster S1','P2.6':'Onboard-Taster S2','P4.0':'Onboard-LED2 grün','P8.0':'BoosterPack J1.6 (Analog In)','P8.1':'BoosterPack J1.2 (Analog In)','P2.7':'BoosterPack J1.5','P5.1':'BoosterPack J1.7 (SPI Clock)','P2.5':'BoosterPack J1.8','P8.2':'BoosterPack J1.9 (I²C SCL)','P8.3':'BoosterPack J1.10 (I²C SDA)','P1.7':'BoosterPack J2.19 (PWM)','P1.6':'BoosterPack J2.18','P5.0':'BoosterPack J2.17','P5.2':'BoosterPack J2.15 (SPI MOSI)','P5.3':'BoosterPack J2.14 (SPI MISO)','P1.3':'BoosterPack J2.13','P1.4':'BoosterPack J2.12','P1.5':'BoosterPack J2.11'}[pin]||'Kein separater BoosterPack-Pin in der Anschlussliste angegeben.';
+  let code=`#include <msp430.h>
+
+void pin_init(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &= ~LOCKLPM5;   // GPIO-Pins nach Reset freigeben
+
+`;
+  let info=`${pin} liegt auf Gehäusepin ${row[1]}. Board-Anschluss: ${boardUse}`;
+  if(mode==='out'){
+    code+=`    ${portReg}SEL0 &= ~${mask};  // GPIO-Funktion (SEL1 ebenfalls auf GPIO prüfen)
+    ${portReg}DIR |= ${mask};     // Pin als Ausgang
+    ${portReg}OUT ${level==='1'?'|=':'&='} ${level==='1'?mask:'~'+mask};  // Ausgangspegel ${level==='1'?'HIGH':'LOW'}
+    ${portReg}REN &= ~${mask};    // Pull-Widerstand deaktivieren
+`;
+    info+=' Als digitaler GPIO-Ausgang konfiguriert.';
+  }else if(mode==='in'){
+    code+=`    ${portReg}SEL0 &= ~${mask};  // GPIO-Funktion (SEL1 ebenfalls auf GPIO prüfen)
+    ${portReg}DIR &= ~${mask};    // Pin als Eingang
+`;
+    if(pull==='none')code+=`    ${portReg}REN &= ~${mask};    // kein interner Pull-Widerstand
+`;
+    else code+=`    ${portReg}OUT ${pull==='up'?'|=':'&='} ${pull==='up'?mask:'~'+mask};  // ${pull==='up'?'Pull-up':'Pull-down'} auswählen
+    ${portReg}REN |= ${mask};     // Pull-Widerstand aktivieren
+`;
+    if(irq==='on' && port==='1'){
+      code+=`
+    // Port-1-Interrupt vorbereiten
+    P1IES ${edge==='fall'?'|=':'&='} ${edge==='fall'?mask:'~'+mask};  // ${edge==='fall'?'Fallende':'Steigende'} Flanke auswählen
+    P1IFG &= ~${mask};            // Altes Interrupt-Flag vor Freigabe löschen
+    P1IE |= ${mask};              // Interrupt für ${pin} aktivieren
+`;
+      info+=` Port-1-Interrupt für ${edge==='fall'?'fallende':'steigende'} Flanke aktiviert.`;
+    }else if(irq==='on'){
+      info+=' Interruptoption gilt nur für Port 1; für diesen Pin ist ein eigener Port-Interrupt-Code erforderlich.';
+    }
+    info+=` Als digitaler GPIO-Eingang${pull==='none'?' ohne Pull-Widerstand':pull==='up'?' mit Pull-up':' mit Pull-down'} konfiguriert.`;
+  }else if(mode==='uart-tx'||mode==='uart-rx'||mode==='timer0-1'||mode==='timer0-2'){
+    const allowed={'uart-tx':'P1.0','uart-rx':'P1.1','timer0-1':'P1.7','timer0-2':'P1.6'};
+    if(pin!==allowed[mode]){
+      code='// Diese Peripheriefunktion ist laut MSP430FR4133-Pinbelegung nur an '+allowed[mode]+' verfügbar.\n// Wähle den passenden Pin oder eine andere Funktion.';
+      info+=' Die ausgewählte Peripheriefunktion ist an diesem Pin nicht verfügbar.';
+    }else{
+      const b=Number(pin.split('.')[1]);
+      const functionName=mode==='uart-tx'?'UCA0TXD':mode==='uart-rx'?'UCA0RXD':mode==='timer0-1'?'TA0.1':'TA0.2';
+      code+=`    P1SEL0 |= BIT${b};  // Peripheriefunktion ${functionName} auswählen
+    P1DIR ${mode==='uart-rx'?'&= ~':'|= '}BIT${b};  // Signalrichtung einstellen
+    // P1SEL1 passend zur Pin-Funktionstabelle konfigurieren.
+    // eUSCI_A0 bzw. Timer_A0 separat konfigurieren.
+`;
+      info+=` Peripheriefunktion ${functionName} ausgewählt; Modulregister müssen zusätzlich initialisiert werden.`;
+    }
+  }else{
+    if(!adc){code='// Für '+pin+' ist in der TI-Pinbelegung kein ADC-Eingang A0…A9 ausgewiesen.\n// Wähle einen ADC-fähigen Pin P1.0…P1.7 oder P8.0/P8.1.';info+=' Dieser Pin ist kein ADC-Eingang des FR4133.';}
+    else{
+      code+=`    SYSCFG2 |= ADCPCTL${Number(adc.slice(1))};  // ${pin} als Analogeingang ${adc} freigeben
+    ADCCTL0 = ADCSHT_2 | ADCON;
+    ADCCTL1 = ADCSHP;
+    ADCCTL2 = ADCRES_1;
+    ADCMCTL0 = ADCINCH_${Number(adc.slice(1))} | ADCSREF_0;  // Kanal ${adc}, AVCC/AVSS
+`;
+      info+=` Als Analoger Eingang ${adc} für den 10-Bit-ADC10_B konfiguriert.`;
+    }
+  }
+  code+=`}\n`;
+  if(irq==='on' && mode==='in' && port==='1'){
+    code+=`
+// Port-1-ISR: Aktionen ausführen und das Flag am Ende löschen.
+#pragma vector=PORT1_VECTOR
+__interrupt void PORT1_ISR(void)
+{
+    if (P1IFG & ${mask})
+    {
+        // Hier die gewünschte Interrupt-Aktion ausführen.
+        P1IFG &= ~${mask};    // Interrupt-Flag am Ende dieses Zweigs löschen
+    }
+}
+`;
+    code+=`
+// Hinweis: Bei Verwendung von P1IV wird das höchstpriorisierte zugehörige
+// Interrupt-Flag bereits durch das Lesen von P1IV automatisch gelöscht.
+`;
+  }
+  set('cfgInfo',info);
+  document.getElementById('cfgCode').textContent=code;
+}
+['cfgPin','cfgMode','cfgPull','cfgLevel','cfgIrq','cfgEdge'].forEach(id=>document.getElementById(id).addEventListener('change',updatePinConfig));
+updatePinConfig();
+// Konfiguratoren für die Peripherie des MSP430FR4133
+function configTimer(){
+ const clk=document.getElementById('tcClock').value,div=document.getElementById('tcDivider').value,mode=document.getElementById('tcMode').value,ccr=Number(document.getElementById('tcCcr').value),out=document.getElementById('tcOutput').value,duty=Number(document.getElementById('tcDuty').value),irq=document.getElementById('tcIrq').value;
+ let code='#include <msp430.h>\n\nvoid timer0_init(void)\n{\n    // GPIO nach Reset freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n';
+ if(!Number.isInteger(ccr)||ccr<1||ccr>65535||!Number.isFinite(duty)||duty<=0||duty>=100){code='// Fehler: CCR0 muss 1…65535 und PWM-Tastgrad 0…100 % sein.';document.getElementById('tcInfo').textContent='Eingabewerte prüfen.';document.getElementById('tcCode').textContent=code;return;}
+ if(out!=='none'){
+  const pin=out==='1'?'P1.7 / TA0.1':'P1.6 / TA0.2',port= 'P1',bit=out==='1'?'BIT7':'BIT6',ccrn=out==='1'?'TA0CCR1':'TA0CCR2',cctl=out==='1'?'TA0CCTL1':'TA0CCTL2',compare=Math.max(1,Math.round((ccr+1)*duty/100));
+  code+=`    ${port}SEL0 |= ${bit};       // ${pin} Timer-Ausgang\n    ${cctl} = OUTMOD_7;\n    ${ccrn} = ${compare};           // ca. ${duty}% Tastgrad\n`;
+ }
+ code+=`    TA0CCR0 = ${ccr};\n`+(irq==='yes'?'    TA0CCTL0 = CCIE;\n':'')+`    TA0CTL = ${clk} | ${div} | ${mode} | TACLR;\n}\n\nint main(void)\n{\n    WDTCTL = WDTPW | WDTHOLD;\n    timer0_init();\n`+(irq==='yes'?'    // Im LPM0 auf den Timer-Interrupt warten (SMCLK bleibt aktiv)\n    __bis_SR_register(LPM0_bits | GIE);\n':'    __enable_interrupt();\n')+`    while (1) { __no_operation(); }\n}\n`+(irq==='yes'?'\n#pragma vector=TIMER0_A0_VECTOR\n__interrupt void TIMER0_A0_ISR(void)\n{\n    // Ereignis bei Erreichen von TA0CCR0 behandeln\n    // CCIFG0 wird bei Annahme des CCR0-Interrupts automatisch gelöscht.\n    // Es gibt hier kein manuelles Löschen am ISR-Ende.\n    // Nach RETI wird LPM0 wiederhergestellt.\n}\n':'');
+ document.getElementById('tcInfo').textContent=`Timer0_A3 · ${clk.replace('TASSEL__','')} · ${div.replace('ID__','/')} · ${mode.replace('MC__','')} · CCR0=${ccr}. ${out==='none'?'Kein Ausgangspin belegt.':out==='1'?'PWM-Ausgang P1.7 / TA0.1.':'PWM-Ausgang P1.6 / TA0.2.'}`;
+ document.getElementById('tcCode').textContent=code;
+}
+function configAdc(){
+ const ch=Number(document.getElementById('acChannel').value),sht=document.getElementById('acSample').value,mode=document.getElementById('acMode').value,repeat=document.getElementById('acRepeat').value,pin=ch<8?`P1.${ch}`:`P8.${ch-8}`;
+ let code=`#include <msp430.h>\n\nvolatile unsigned int adc_result;\n${mode==='irq'?'volatile unsigned char adc_ready;\n':''}\nvoid ADC_init(void)\n{\n    SYSCFG2 |= ADCPCTL${ch};       // ${pin} als Analogeingang A${ch} freigeben\n    ADCCTL0 = ${sht.replace('ADC10','ADC')} | ADCON;\n    ADCCTL1 = ADCSHP;\n    ADCCTL2 = ADCRES_1;             // 10-Bit-Auflösung\n    ADCMCTL0 = ADCINCH_${ch} | ADCSREF_0; // AVCC / AVSS\n`;
+ if(mode==='irq') code+=`    ADCIE |= ADCIE0;                // Interrupt für ADCMEM0\n`;
+ code+=`    ADCCTL0 |= ADCENC;\n}\n\n`;
+ if(mode==='poll') code+=`unsigned int ADC_read(void)\n{\n    ADCCTL0 |= ADCENC | ADCSC;\n    while (ADCCTL1 & ADCBUSY) { }\n    return ADCMEM0;\n}\n`;
+ else code+=`void ADC_start(void)\n{\n    ADCCTL0 |= ADCSC;\n}\n\n#pragma vector=ADC_VECTOR\n__interrupt void ADC_ISR(void)\n{\n    adc_result = ADCMEM0;      // Ergebnis lesen und ADCIFG0 löschen\n    adc_ready = 1;             // Hauptprogramm informieren\n    __bic_SR_register_on_exit(LPM0_bits); // nach RETI im Active Mode weiterlaufen\n}\n`;
+ if(repeat==='once') code+=`
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+    PM5CTL0 &= ~LOCKLPM5;
+    ADC_init();
+`+(mode==='poll'?`    while (1)
+    {
+        adc_result = ADC_read();
+        __delay_cycles(10000);
+    }
+`:`    __enable_interrupt();
+    while (1)
+    {
+        adc_ready = 0;
+        ADC_start();
+        __bis_SR_register(LPM0_bits | GIE);
+        __no_operation();
+    }
+`)+`}
+`;
+ document.getElementById('acInfo').textContent=`A${ch} liegt an ${pin}. Sample-Zeit: ${sht.replace('ADCSHT_','Index ')}. Referenz: AVCC/AVSS. Auflösung: 10 Bit. Betriebsart: ${mode==='poll'?'Polling':'Interrupt'}.`;
+ document.getElementById('acCode').textContent=code;
+}
+function configLcd(){
+ const mux=document.getElementById('lcMux').value,clk=document.getElementById('lcClock').value,div=document.getElementById('lcDivider').value,raw=[0,1,2].map(i=>document.getElementById('lcMask'+i).value.trim());
+ const masks=raw.map(x=>/^0x[0-9a-f]{1,4}$/i.test(x)?parseInt(x,16):NaN);
+ if(masks.some((x,i)=>!Number.isInteger(x)||x<0||x>(i===2?255:65535))){document.getElementById('lcInfo').textContent='Ungültige Hex-Maske. CPCTL0/1: 0x0000…0xFFFF; CPCTL2: 0x00…0xFF.';document.getElementById('lcCode').textContent='// Bitte gültige Hex-Masken eintragen.';return;}
+ const code=`#include <msp430.h>\n\nvoid lcd_init(void)\n{\n    // GPIO- und Peripherie-Pins nach Reset freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n\n    // LCD-Pin-Gruppen L0…L39 laut Board-Schaltplan auswählen\n    LCDCPCTL0 = ${raw[0].toUpperCase()};  // L0…L15\n    LCDCPCTL1 = ${raw[1].toUpperCase()};  // L16…L31\n    LCDCPCTL2 = ${raw[2].toUpperCase()};  // L32…L39\n\n    LCDCTL0 = ${clk} | ${div} | ${mux} | LCDON;\n}\n`;
+ document.getElementById('lcInfo').textContent=`LCD_C: ${mux==='LCD4MUX'?'4-MUX':'8-MUX'}, Takt ${clk.replace('LCDSSEL__','')}, Vorteiler ${div.replace('LCDDIV__','/')}. Aktivierte LCD-Pinbits: ${masks.reduce((a,x)=>a+x.toString(2).replace(/0/g,'').length,0)}.`;
+ document.getElementById('lcCode').textContent=code;
+}
+function configInterface(){
+ const type=document.getElementById('ifType').value,clock=document.getElementById('ifClock').value,baud=Number(document.getElementById('ifBaud').value),spiMode=Number(document.getElementById('ifSpiMode').value),role=document.getElementById('ifRole').value,addr=document.getElementById('ifI2cAddr').value.trim();
+ let code='#include <msp430.h>\n\nvoid interface_init(void)\n{\n    // GPIO-Pins nach dem Reset für die Verwendung freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n';let info='';
+ if(type==='uart'){
+  const vals=clock==='SMCLK'?{9600:{brw:6,brf:8,brs:0x20,os:1},19200:{brw:3,brf:4,brs:0x02,os:1},38400:{brw:1,brf:10,brs:0x00,os:1}}:{9600:{brw:3,brf:0,brs:0x92,os:0}};
+  const v=vals[baud];
+  if(!v){document.getElementById('ifInfo').textContent=`Für ${baud} Baud mit ${clock} (hier angenommene Taktfrequenz ${clock==='ACLK'?'32768 Hz':'1 MHz'}) ist in dieser Konfiguration kein gültiger Registersatz hinterlegt. Bitte tatsächliche BRCLK-Frequenz im UART-Rechner prüfen.`;document.getElementById('ifCode').textContent='// Keine Registerwerte generiert: Takt-/Baudratenkombination prüfen.';return;}
+  code+=`    // UART-Pin-Funktion für TXD (P1.0) und RXD (P1.1) auswählen\n    P1SEL0 |= BIT0 | BIT1;\n\n    // eUSCI_A0 im Reset halten und die Taktquelle auswählen\n    UCA0CTLW0 = UCSWRST | UCSSEL__${clock};\n\n    // Baudratenteiler UCBRx für ${baud} Baud einstellen\n    UCA0BRW = ${v.brw};\n\n    // Modulation UCBRSx, UCBRFx und Oversampling UCOS16 einstellen\n    UCA0MCTLW = (0x${v.brs.toString(16).toUpperCase().padStart(2,'0')} << 8) | (${v.brf} << 4) | ${v.os?'UCOS16':'0'};\n\n    // eUSCI_A0 durch Löschen von UCSWRST starten\n    UCA0CTLW0 &= ~UCSWRST;\n`;
+  info=`UART eUSCI_A0 auf P1.0 (TXD) und P1.1 (RXD), ${baud} Baud. Annahme: ${clock==='ACLK'?'ACLK = 32768 Hz':'SMCLK = 1 MHz'}. Tatsächliche Taktfrequenz vor Verwendung prüfen.`;
+ }else if(type==='spiA'||type==='spiB'){
+  const a=type==='spiA',mod=a?'UCA0':'UCB0',port=a?'P1':'P5',pins=a?'BIT0 | BIT1 | BIT2':'BIT1 | BIT2 | BIT3',ctl=mod+'CTLW0';
+  const pinComment=a?'SIMO P1.0, SOMI P1.1 und CLK P1.2':'CLK P5.1, SIMO P5.2 und SOMI P5.3';
+  let control='UCSWRST | UCSYNC | UCMSB | UCCKPH | UCCKPL';
+  if(role==='master')control+=' | UCMST';
+  if(spiMode===0)control=control.replace(' | UCCKPH | UCCKPL','');
+  if(spiMode===1)control=control.replace(' | UCCKPL','');
+  if(spiMode===2)control=control.replace(' | UCCKPH','');
+  code+=`    // SPI-Pin-Funktion auswählen: ${pinComment}\n    ${port}SEL0 |= ${pins};\n\n    // SPI-Modul im Reset halten und Betriebsart, Bitreihenfolge sowie Taktquelle einstellen\n    ${ctl} = ${control} | UCSSEL__${clock};\n\n    // SPI-Modul durch Löschen von UCSWRST starten\n    ${ctl} &= ~UCSWRST;\n`;
+  info=`SPI ${a?'eUSCI_A0':'eUSCI_B0'}: ${a?'P1.0/P1.1/P1.2':'P5.2/P5.3/P5.1'}, ${role}, Mode ${spiMode}.`;
+ }else{
+  if(!/^0x[0-7][0-9a-f]$/i.test(addr)){document.getElementById('ifInfo').textContent='I²C-Adresse muss als 7-Bit-Hexwert 0x00…0x7F angegeben werden.';document.getElementById('ifCode').textContent='// Ungültige 7-Bit-Adresse.';return;}
+  code+=`    // I²C-Pin-Funktion für SDA (P5.2) und SCL (P5.3) auswählen\n    P5SEL0 |= BIT2 | BIT3;\n\n    // eUSCI_B0 im Reset halten und I²C-Modus sowie Taktquelle auswählen\n    UCB0CTLW0 = UCSWRST | UCMODE_3 | UCSYNC | UCSSEL__${clock};\n\n    // Eigene 7-Bit-Slave-Adresse einstellen und Adressvergleich aktivieren\n    UCB0I2COA0 = ${addr} | UCOAEN;\n\n    // I²C-Modul durch Löschen von UCSWRST starten\n    UCB0CTLW0 &= ~UCSWRST;\n`;
+  info=`I²C eUSCI_B0: SDA P5.2, SCL P5.3; 7-Bit-Adresse ${addr}. Die Adresse ist die lokale eigene Adresse im Slave-Beispiel, keine Zieladresse für Masterbetrieb.`;
+ }
+ code+='}\n';document.getElementById('ifInfo').textContent=info;document.getElementById('ifCode').textContent=code;
+}
+function configLowPower(){
+ const mode=document.getElementById('lpMode').value,gie=document.getElementById('lpGie').value,wake=document.getElementById('lpWake').value;
+ const deep=mode==='LPM3_5'||mode==='LPM4_5';
+ let code='#include <msp430.h>\n\nint main(void)\n{\n    WDTCTL = WDTPW | WDTHOLD;\n    PM5CTL0 &= ~LOCKLPM5;\n';
+ if(wake==='port')code+='    // Beispiel: P1.2 als Eingang mit Pull-up und Interrupt konfigurieren\n    P1DIR &= ~BIT2; P1REN |= BIT2; P1OUT |= BIT2;\n    P1IES |= BIT2; P1IE |= BIT2; // Interrupt freigeben; altes Flag wurde vorher gelöscht\n';
+ if(wake==='timer'&&!deep)code+='    // Timer_A mit ACLK: nur in LPM0/LPM3 sinnvoll, wenn Takt verfügbar ist\n    TA0CCR0 = 32767; TA0CCTL0 = CCIE;\n    TA0CTL = TASSEL__ACLK | ID__1 | MC__UP | TACLR;\n';
+ if(wake==='rtc')code+='    // RTC_C vor Eintritt vollständig konfigurieren und RTC-Interrupt freigeben.\n';
+ if(deep){
+  code+='    // LPMx.5: RTC/I/O-Wake-up vorher nach Family User Guide konfigurieren.\n    // RAM-Inhalte gehen verloren; nach Wake-up erfolgt ein Reset-/Neustartpfad.\n    __disable_interrupt();\n    PMMCTL0_H = PMMPW_H;\n    PMMCTL0_L |= PMMREGOFF;\n    PMMCTL0_H = 0;\n';
+  code+=`    __bis_SR_register(${mode==='LPM3_5'?'LPM3_bits':'LPM4_bits'});\n`;
+ }else code+=`    __bis_SR_register(${mode}_bits${gie==='yes'?' | GIE':''});\n`;
+ code+='    __no_operation();\n    while (1) { __no_operation(); }\n}\n';
+ if(wake==='port'&&!deep)code+='\n#pragma vector=PORT1_VECTOR\n__interrupt void PORT1_ISR(void)\n{\n    // Ereignis behandeln; hier kann z. B. ein Software-Flag gesetzt werden.\n    __bic_SR_register_on_exit(LPM0_bits | LPM3_bits | LPM4_bits); // nach RETI Active Mode\n    P1IFG &= ~BIT2;             // Interrupt-Flag erst nach allen Aktionen löschen\n}\n';
+ const invalid=(mode==='LPM3_5'&&wake==='timer')||(mode==='LPM4_5'&&(wake==='timer'||wake==='rtc'))||(deep&&gie==='yes');
+ document.getElementById('lpInfo').textContent=invalid?'Die gewählte Aufweckquelle bzw. GIE-Einstellung passt nicht zu LPMx.5. LPM3.5 kann über RTC oder geeignete I/O-Ereignisse verlassen werden; LPM4.5 über geeignete I/O-Ereignisse. Wake-up führt in den Reset-/Neustartpfad.':`Ausgewählt: ${mode.replace('_','.')}. Aufweckquelle: ${wake}. Prüfe, dass Quelle und Takt im gewählten Modus aktiv sind.`;
+ document.getElementById('lpCode').textContent=code;
+}
+['tcClock','tcDivider','tcMode','tcCcr','tcOutput','tcDuty','tcIrq'].forEach(id=>document.getElementById(id).addEventListener('change',configTimer));
+['acChannel','acSample','acMode','acRepeat'].forEach(id=>document.getElementById(id).addEventListener('change',configAdc));
+['lcMux','lcClock','lcDivider','lcMask0','lcMask1','lcMask2'].forEach(id=>document.getElementById(id).addEventListener('change',configLcd));
+['ifType','ifClock','ifBaud','ifSpiMode','ifRole','ifI2cAddr'].forEach(id=>document.getElementById(id).addEventListener('change',configInterface));
+['lpMode','lpGie','lpWake'].forEach(id=>document.getElementById(id).addEventListener('change',configLowPower));
+
+
+// ------------------------------------------------------------
+// C-Code-Korrektur: lokale Formatierung und einfache Syntaxprüfung
+// ------------------------------------------------------------
+function formatCCode(source){
+ const lines=source.replace(/\r\n?/g,'\n').split('\n');let depth=0,blockComment=false;
+ const output=[];
+ for(let raw of lines){
+  let line=raw.trim();if(!line){if(output.length&&output[output.length-1]!=='')output.push('');continue;}
+  let leadingClose=/^}/.test(line);if(leadingClose)depth=Math.max(0,depth-1);
+  output.push('    '.repeat(depth)+line);
+  // Klammern innerhalb von Strings, Zeichenliteralen und Kommentaren ignorieren.
+  let quote='',escape=false,lineComment=false,opens=0,closes=0;
+  for(let i=0;i<line.length;i++){
+   const c=line[i],n=line[i+1];
+   if(lineComment)break;
+   if(blockComment){if(c==='*'&&n==='/'){blockComment=false;i++;}continue;}
+   if(quote){if(escape){escape=false;continue;}if(c==='\\'){escape=true;continue;}if(c===quote)quote='';continue;}
+   if(c==='/'&&n==='/'){lineComment=true;break;}
+   if(c==='/'&&n==='*'){blockComment=true;i++;continue;}
+   if(c==='"'||c==="'"){quote=c;continue;}
+   if(c==='{')opens++;else if(c==='}')closes++;
+  }
+  depth=Math.max(0,depth+opens-closes);
+ }
+ return output.join('\n').replace(/\n+$/,'');
+}
+function analyzeCCode(code){
+ const issues=[],stack=[];let state='normal',quote='',escape=false,line=1,col=0;
+ const pairs={')':'(',']':'[','}':'{'};
+ for(let i=0;i<code.length;i++){
+  const c=code[i],n=code[i+1];col++;
+  if(c==='\n'){line++;col=0;if(state==='linecomment')state='normal';continue;}
+  if(state==='linecomment')continue;
+  if(state==='blockcomment'){if(c==='*'&&n==='/'){state='normal';i++;col++;}continue;}
+  if(state==='string'||state==='char'){if(escape){escape=false;continue;}if(c==='\\'){escape=true;continue;}if(c===quote)state='normal';continue;}
+  if(c==='/'&&n==='/'){state='linecomment';i++;col++;continue;}
+  if(c==='/'&&n==='*'){state='blockcomment';i++;col++;continue;}
+  if(c==='"'||c==="'"){state=c==='"'?'string':'char';quote=c;continue;}
+  if('([{'.includes(c))stack.push({c,line,col});
+  else if(')]}'.includes(c)){
+   if(!stack.length||stack[stack.length-1].c!==pairs[c])issues.push({line,type:'error',message:`Unerwartete schließende Klammer „${c}“ (Spalte ${col}).`});
+   else stack.pop();
+  }
+ }
+ stack.forEach(x=>issues.push({line:x.line,type:'error',message:`Öffnende Klammer „${x.c}“ (Spalte ${x.col}) wird nicht geschlossen.`}));
+ if(state==='blockcomment')issues.push({line:Math.max(1,line),type:'error',message:'Blockkommentar /* ... */ ist nicht geschlossen.'});
+ if(state==='string'||state==='char')issues.push({line:Math.max(1,line),type:'error',message:'String- oder Zeichenliteral ist nicht geschlossen.'});
+ const clean=code.replace(/\/\*[\s\S]*?\*\//g,' ').replace(/\/\/.*$/gm,'');
+ const sourceLines=clean.split('\n');
+ sourceLines.forEach((raw,index)=>{
+  const t=raw.trim();if(!t||t.startsWith('#')||/^[{}]\s*;?$/.test(t)||/^(else|do)\b/.test(t))return;
+  if(/[{}:]\s*$/.test(t)||/^(if|for|while|switch)\s*\(.*\)\s*$/.test(t)||/^case\b.*:$/.test(t)||/^default\s*:$/.test(t))return;
+  if(/;\s*$/.test(t)||/\/\*.*\*\/\s*$/.test(t))return;
+  if(/^(return|break|continue|goto|[A-Za-z_]\w*(?:\s*\[[^\]]+\])?\s*=|\+\+|--)/.test(t)&&!/[),]\s*$/.test(t))issues.push({line:index+1,type:'warning',message:'Möglicherweise fehlt am Ende dieser Anweisung ein Semikolon.'});
+ });
+ return issues.sort((a,b)=>a.line-b.line);
+}
+function runCodeCorrection(){
+ const input=document.getElementById('correctionInput').value;
+ if(!input.trim()){document.getElementById('correctionStatus').textContent='Bitte zuerst C-Code einfügen.';document.getElementById('correctionResults').hidden=true;return;}
+ const formatted=formatCCode(input),issues=analyzeCCode(formatted),byLine={};issues.forEach(x=>(byLine[x.line]||(byLine[x.line]=[])).push(x));
+ const output=document.getElementById('correctionOutput');output.innerHTML=formatted.split('\n').map((line,i)=>{const level=(byLine[i+1]||[]).some(x=>x.type==='error')?'issue-error':(byLine[i+1]||[]).length?'issue-warning':'';return `<span class="correction-line ${level}">${escapeHtml(line)||' '}</span>`}).join('');
+ document.getElementById('correctionResults').hidden=false;
+ const list=document.getElementById('correctionIssues');
+ if(!issues.length)list.innerHTML='<li class="good">Keine Auffälligkeiten in den unterstützten Syntaxprüfungen gefunden.</li>';
+ else list.innerHTML=issues.map(x=>`<li class="${x.type==='error'?'issue-error-text':'issue-warning-text'}"><b>Zeile ${x.line} – ${x.type==='error'?'Fehler':'Hinweis'}:</b> ${escapeHtml(x.message)}</li>`).join('');
+ document.getElementById('correctionStatus').textContent=`Formatierung abgeschlossen. ${issues.filter(x=>x.type==='error').length} Fehler und ${issues.filter(x=>x.type==='warning').length} mögliche Probleme gefunden.`;
+ output.dataset.code=formatted;
+}
+document.getElementById('formatCodeBtn').addEventListener('click',runCodeCorrection);
+document.getElementById('clearCodeBtn').addEventListener('click',()=>{document.getElementById('correctionInput').value='';document.getElementById('correctionResults').hidden=true;document.getElementById('correctionStatus').textContent='Eingabefeld geleert.';});
+document.getElementById('copyCorrectedBtn').addEventListener('click',()=>copyValue(document.getElementById('correctionOutput').dataset.code||'',document.getElementById('copyCorrectedBtn')));
+
+configTimer();configAdc();configLcd();configInterface();configLowPower();
+
+// ------------------------------------------------------------
+// Sprache umschalten: Deutsch / Englisch (offline)
+// ------------------------------------------------------------
+const languageSelect=document.getElementById('languageSelect');
+const languageMap={
+'Start':'Home','Korrektur':'Code correction','Zahlensysteme':'Number systems','Bit-Rechner':'Bit calculator','Logik':'Logic','Schnittstellen':'Interfaces','Low-Power':'Low power','JTAG / Debug':'JTAG / Debug','Interrupts / Watchdog':'Interrupts / Watchdog','Pinbelegung':'Pinout','Pin-Konfig.':'Pin configuration','Formeln':'Formulas','C-Code':'C code','Fehlerdatenbank':'Troubleshooting','Wissen':'Reference',
+'Einstellungen':'Settings','Darstellung':'Appearance','Dunkel':'Dark','Hell':'Light','Farbschema':'Color scheme','Technikblau':'Technical blue','Türkis':'Turquoise','Violett':'Purple','Orange':'Orange','Rot':'Red','Grün':'Green','Eigene Farbe':'Custom color','Eigene Akzentfarbe':'Custom accent color','Hintergrundfarbe':'Background color','Karten- und Flächenfarbe':'Card and surface color','Schriftfarbe':'Text color','Farben zurücksetzen':'Reset colors',
+'Rechner · Pinbelegung · Pin-Konfiguration · C-Code':'Calculators · Pinout · Pin configuration · C code','Werkzeuge und technische Referenz für das MSP-EXP430FR4133 LaunchPad.':'Tools and technical reference for the MSP-EXP430FR4133 LaunchPad.','Rechner':'Calculators','Hardware':'Hardware','Programmierung':'Programming','Timer_A':'Timer_A','10-Bit-ADC':'10-bit ADC','Bitoperationen':'Bit operations','Low-Power-Modi':'Low-power modes','Pin-Konfiguration':'Pin configuration','LCD':'LCD','Interrupts / Watchdog':'Interrupts / Watchdog','UART / SPI / I²C':'UART / SPI / I²C','C-Grundlagen & Code':'C fundamentals & code','Controller-Pinout, LaunchPad-Anschlüsse und integrierte Bauteile.':'Controller pinout, LaunchPad connections and integrated components.','Interrupts, Watchdog, serielle Schnittstellen und kopierbare C-Beispiele.':'Interrupts, watchdog, serial interfaces and copyable C examples.',
+'Zahlensystem-Konverter':'Number system converter','Pin-Konfiguration':'Pin configuration','Generierter C-Code':'Generated C code','Code kopieren':'Copy code','Port-1-Registerübersicht':'Port 1 register overview','Wähle einen Port-Pin und erzeuge daraus eine passende GPIO- oder ADC-Eingangskonfiguration. Die Ausgabe berücksichtigt die FRAM-GPIO-Sperre nach Reset.':'Select a port pin and generate a suitable GPIO or ADC input configuration. The output accounts for the FRAM GPIO lock after reset.','Pin':'Pin','Funktion':'Function','GPIO-Eingang':'GPIO input','GPIO-Ausgang':'GPIO output','ADC-Eingang (ADC10_B)':'ADC input (ADC10_B)','Pull-Widerstand (nur Eingang)':'Pull resistor (input only)','Keiner':'None','Pull-up':'Pull-up','Pull-down':'Pull-down','Ausgangspegel (nur Ausgang)':'Output level (output only)','Nicht verwenden':'Disabled','Aktivieren':'Enable','Port-1-Interrupt konfigurieren':'Configure Port 1 interrupt','Interrupt':'Interrupt','Auslösende Flanke':'Trigger edge','Fallende Flanke (HIGH → LOW)':'Falling edge (HIGH → LOW)','Steigende Flanke (LOW → HIGH)':'Rising edge (LOW → HIGH)','Die Interrupt-Konfiguration gilt für digitale GPIO-Eingänge an Port 1. Bei anderen Ports ist ein entsprechender Port-Vektor und Registersatz erforderlich.':'The interrupt configuration applies to digital GPIO inputs on Port 1. Other ports require their corresponding port vector and register set.','Register':'Register','Zugriff':'Access','Funktion':'Function','Typische Verwendung':'Typical use','Lesen':'Read','Lesen / Schreiben':'Read / Write','Wichtige Hinweise':'Important notes',
+'Formelsammlung':'Formula reference','Formel oder Thema suchen…':'Search formula or topic…','Codebeispiel suchen…':'Search code example…','Problem suchen…':'Search for a problem…','Thema suchen…':'Search for a topic…','Formel kopieren':'Copy formula','Keine Treffer.':'No results.','Wähle einen Pin aus der Liste.':'Select a pin from the list.','Pin suchen (z. B. P1.0, UART, ADC, J1)':'Search pin (e.g. P1.0, UART, ADC, J1)','Pin oder Funktion eingeben…':'Enter pin or function…',
+'Elektronik':'Electronics','Ohmsches Gesetz / Leistung':'Ohm’s law / Power','Spannungsteiler':'Voltage divider','Widerstände Reihe / Parallel':'Resistors in series / parallel','Frequenz / Periodendauer':'Frequency / Period','Zeit-Einheiten umrechnen':'Convert time units','Mikrosekunden (µs)':'Microseconds (µs)','Millisekunden (ms)':'Milliseconds (ms)','Sekunden (s)':'Seconds (s)','µs, ms und s werden bei jeder Eingabe automatisch ineinander umgerechnet.':'µs, ms and s are converted automatically as you type.',
+'Assembler':'Assembler','MSP430-Assembler – Adressierung und Speicherzugriffe':'MSP430 assembler – addressing and memory access','Interrupts und Watchdog Timer':'Interrupts and watchdog timer','Pinbelegung – LaunchPad MSP-EXP430FR4133':'Pinout – LaunchPad MSP-EXP430FR4133','MSP430FR4133 C-Codebibliothek':'MSP430FR4133 C code library','MSP430 / C Nachschlagewerk und Klausur-Checklisten':'MSP430 / C reference and exam checklists',
+'Bitte einen Wert eingeben.':'Please enter a value.','Bitte einen gültigen Wert ab 0 eingeben.':'Please enter a valid value greater than or equal to 0.','Eingabefeld ist leer.':'Input field is empty.','Ungültiges Zahlenformat.':'Invalid number format.','nicht definiert':'undefined'
+};
+const originalTextNodes=new WeakMap(),originalAttributes=new WeakMap();
+function translateTextNode(node,lang){
+ if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
+ const original=originalTextNodes.get(node);
+ node.nodeValue=lang==='en'?(languageMap[original.trim()]!==undefined?original.replace(original.trim(),languageMap[original.trim()]):original):original;
+}
+function translateElementAttributes(root,lang){
+ const nodes=[root,...root.querySelectorAll('*')];
+ nodes.forEach(el=>['placeholder','title','aria-label'].forEach(attr=>{
+  if(!el.hasAttribute(attr))return;
+  let byAttr=originalAttributes.get(el);if(!byAttr){byAttr={};originalAttributes.set(el,byAttr)}
+  if(!(attr in byAttr))byAttr[attr]=el.getAttribute(attr);
+  const original=byAttr[attr];el.setAttribute(attr,lang==='en'?(languageMap[original]||original):original);
+ }));
+}
+function applyLanguage(lang){
+ const safe=lang==='en'?'en':'de';
+ document.documentElement.lang=safe;languageSelect.value=safe;
+ saveSetting('msp430-toolbox-language',safe);
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let node;while((node=walker.nextNode()))translateTextNode(node,safe);
+ translateElementAttributes(document.body,safe);
+ // Navigationsbeschriftungen werden aus dem zentralen Seitenschema erzeugt.
+ pages.forEach((page,index)=>{const tab=nav.children[index];if(tab)tab.textContent=safe==='en'?(languageMap[page[1]]||page[1]):page[1]});
+}
+languageSelect.addEventListener('change',()=>applyLanguage(languageSelect.value));
+applyLanguage(readSetting('msp430-toolbox-language','de'));
+// Auch nach dynamischem Rendern neu erzeugte Texte und Eingabehinweise übersetzen.
+const languageObserver=new MutationObserver(records=>{
+ const lang=languageSelect.value;
+ records.forEach(record=>{
+  record.addedNodes.forEach(node=>{
+   if(node.nodeType===Node.TEXT_NODE)translateTextNode(node,lang);
+   else if(node.nodeType===Node.ELEMENT_NODE){const walker=document.createTreeWalker(node,NodeFilter.SHOW_TEXT);let child;while((child=walker.nextNode()))translateTextNode(child,lang);translateElementAttributes(node,lang)}
+  });
+ });
+});
+languageObserver.observe(document.body,{childList:true,subtree:true});
+
+function renderList(target,data,filter){let q=(filter||'').toLowerCase();document.getElementById(target).innerHTML=data.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><div>${x[1]}</div>${x[2]?`<p class="muted">${x[2]}</p>`:''}${x[3]?`<pre>${escapeHtml(x[2])}</pre>`:''}</div>`).join('')||'<p class="muted">Keine Treffer.</p>'}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function formulaHtml(formula){
+  return escapeHtml(formula).replace(/\[\[frac:([^|]+)\|([^\]]+)\]\]/g,'<span class="fraction"><span class="numerator">$1</span><span class="denominator">$2</span></span>');
+}
+function renderFormulas(){let q=document.getElementById('formulaSearch').value.toLowerCase();document.getElementById('formulaList').innerHTML=formulas.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><div class="formula">${formulaHtml(x[1])}</div><p>${x[2]}</p><button onclick="copyValue(${escapeHtml(JSON.stringify(x[1].replace(/\[\[frac:([^|]+)\|([^\]]+)\]\]/g,'$1 / $2')))},this)">Formel kopieren</button></div>`).join('')}
+function renderCodes(){let q=document.getElementById('codeSearch').value.toLowerCase();document.getElementById('codeList').innerHTML=codes.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><pre>${escapeHtml(x[2])}</pre><p>${x[3]}</p><button onclick="copyValue(${escapeHtml(JSON.stringify(x[2]))},this)">Code kopieren</button></div>`).join('')}
+function renderErrors(){let q=document.getElementById('errorSearch').value.toLowerCase();document.getElementById('errorList').innerHTML=errors.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><p><b>Ursache:</b> ${x[1]}</p><p><b>Lösung:</b> ${x[2]}</p></div>`).join('')}
+function renderKnow(){let q=document.getElementById('knowSearch').value.toLowerCase();document.getElementById('knowList').innerHTML=knowledge.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><p>${x[1]}</p></div>`).join('')}
+['formulaSearch','codeSearch','errorSearch','knowSearch'].forEach((id,i)=>document.getElementById(id).addEventListener('input',[renderFormulas,renderCodes,renderErrors,renderKnow][i]));
+renderFormulas();renderCodes();renderErrors();renderKnow();
+
+
+// Erweiterte MSP430-Werkzeuge: Register, Ablauf, Timer, Analyse und Codevergleich
+(function(){
+ const $=id=>document.getElementById(id);
+ const parseNum=v=>{v=String(v).trim();return /^0x/i.test(v)?BigInt(v):BigInt(v)};
+ const fmt=(n,w)=>({dec:n.toString(),hex:'0x'+n.toString(16).toUpperCase().padStart(Math.ceil(w/4),'0'),bin:n.toString(2).padStart(w,'0')});
+ let regInitial=0n,regCurrent=0n,regSteps=[];
+ function regRender(){const w=+$('regWidth').value,mask=(1n<<BigInt(w))-1n,f=fmt(regCurrent,w);$('regResult').innerHTML=`<b>${$('regName').value||'REG'}</b><br>Dezimal: ${f.dec}<br>Hex: ${f.hex}<br>Binär: <span class="register-bits">${f.bin}</span>`;$('regHistory').innerHTML=regSteps.map((x,i)=>`<div class="protocol"><b>${i+1}. ${x.op}</b><p>Vorher: ${x.before}</p><p>Maske: ${x.mask}</p><p>Nachher: <b>${x.after}</b></p></div>`).join('')}
+ function regReset(){try{regInitial=parseNum($('regValue').value)&((1n<<BigInt(+$('regWidth').value))-1n);regCurrent=regInitial;regSteps=[];regRender()}catch(e){$('regResult').textContent='Ungültiger Registerwert.'}}
+ $('regApply')?.addEventListener('click',()=>{try{const w=+$('regWidth').value,lim=(1n<<BigInt(w))-1n,before=regCurrent;let x=parseNum($('regMask').value),op=$('regOp').value,mask=x;if(['set','clear','toggle'].includes(op)){if(x<0n||x>=BigInt(w))throw Error('Bitnummer außerhalb der Registerbreite.');mask=1n<<x}if(op==='set')regCurrent=(before|mask)&lim;else if(op==='clear')regCurrent=before&(~mask&lim);else if(op==='toggle')regCurrent=(before^mask)&lim;else if(op==='and')regCurrent=before&mask&lim;else if(op==='or')regCurrent=(before|mask)&lim;else if(op==='xor')regCurrent=(before^mask)&lim;else if(op==='shiftl')regCurrent=(before<<x)&lim;else if(op==='shiftr')regCurrent=before>>x;const label={set:'SET / OR',clear:'CLEAR / AND NOT',toggle:'TOGGLE / XOR',and:'AND-Maske',or:'OR-Maske',xor:'XOR-Maske',shiftl:'Linksverschiebung',shiftr:'Rechtsverschiebung'}[op];regSteps.push({op:label,before:fmt(before,w).hex,mask:fmt(mask&lim,w).hex,after:fmt(regCurrent,w).hex});regRender()}catch(e){$('regResult').textContent=e.message}});
+ $('regReset')?.addEventListener('click',regReset);$('regWidth')?.addEventListener('change',regReset);$('regValue')?.addEventListener('change',regReset);regReset();
+ const irqSteps=[['Main-Loop','Das Hauptprogramm führt seine normale Schleife aus.'],['Interrupt-Flag','Die Hardware erkennt ein Ereignis und setzt das Interrupt-Flag.'],['Interruptprüfung','Lokales Enable und globales GIE sind aktiv. Die CPU nimmt den Interrupt an.'],['ISR','Die CPU sichert den Rücksprungzustand und führt die Interrupt-Service-Routine aus.'],['Flagbehandlung','Die ISR bearbeitet die Quelle. Das Flag wird abhängig von der Quelle automatisch oder per Software gelöscht.'],['RETI / Rückkehr','RETI stellt den gesicherten Zustand wieder her. Das Hauptprogramm wird fortgesetzt.']];let irqIndex=0;
+ function irqRender(){ $('irqFlow').innerHTML=irqSteps.map((x,i)=>`<div class="sim-step ${i===irqIndex?'active':i<irqIndex?'done':''}"><b>${i+1}. ${x[0]}</b><p>${x[1]}</p></div>`).join('');$('irqFlowInfo').textContent=irqIndex>=irqSteps.length?'Ablauf abgeschlossen. Der nächste Schritt beginnt wieder in der Main-Loop.':irqSteps[irqIndex][1] }
+ $('irqNext')?.addEventListener('click',()=>{irqIndex=(irqIndex+1)%irqSteps.length;irqRender()});$('irqRestart')?.addEventListener('click',()=>{irqIndex=0;irqRender()});irqRender();
+ let timerCount=0,timerFlags={ccr0:false,ccr1:false},timerLog=[],timerInterval=null;
+ function timerRender(){const top=Math.max(1,+$('simCcr0').value||1),p=Math.min(100,timerCount/top*100);$('timerProgress').style.width=p+'%';$('timerSimState').innerHTML=`<b>TA0R:</b> ${timerCount} &nbsp; <b>TA0CCR0:</b> ${top} &nbsp; <b>TA0CCR1:</b> ${$('simCcr1').value}<br>CCIFG0: ${timerFlags.ccr0?'gesetzt':'0'} · CCIFG1: ${timerFlags.ccr1?'gesetzt':'0'}`;$('timerSimLog').innerHTML=timerLog.slice(-8).reverse().map(t=>`<div class="protocol"><b>${t}</b></div>`).join('')}
+ function timerStep(){const top=Math.max(1,+$('simCcr0').value||1),cmp=+$('simCcr1').value||0;timerCount++;if(timerCount===cmp){timerFlags.ccr1=true;timerLog.push(`TA0R = CCR1 (${cmp}): CCIFG1 wird gesetzt${$('simCcr1ie').value==='yes'?' → Interruptanforderung':''}`);if($('simCcr1ie').value==='yes'){timerLog.push('CCR1-ISR: Quelle bedienen; TA0IV-Lesen würde CCIFG1 automatisch löschen.');timerFlags.ccr1=false}}if(timerCount>=top){timerFlags.ccr0=true;timerLog.push(`TA0R erreicht CCR0 (${top}): Timerperiode endet; TA0R wird im Up-Mode zurückgesetzt.`);if($('simCcr0ie').value==='yes'){timerLog.push('CCR0-ISR angenommen: CCIFG0 wird beim Eintritt automatisch gelöscht.');timerFlags.ccr0=false}timerCount=0}timerRender()}
+ function timerReset(){if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('timerRun').textContent='Start'}timerCount=Math.max(0,+$('simCount').value||0);timerFlags={ccr0:false,ccr1:false};timerLog=['Simulator zurückgesetzt.'];timerRender()}
+ $('timerStep')?.addEventListener('click',timerStep);$('timerReset')?.addEventListener('click',timerReset);$('timerRun')?.addEventListener('click',()=>{if(timerInterval){clearInterval(timerInterval);timerInterval=null;$('timerRun').textContent='Start'}else{timerInterval=setInterval(timerStep,450);$('timerRun').textContent='Pause'}});timerReset();
+ function escapeHtml(x){return x.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+ $('compareRun')?.addEventListener('click',()=>{const a=$('compareA').value.split(/\r?\n/),b=$('compareB').value.split(/\r?\n/),n=Math.max(a.length,b.length);let adds=0,dels=0,changes=0,ha='',hb='';for(let i=0;i<n;i++){let x=a[i],y=b[i];if(x===y){ha+=`<span class="diff-same">${String(i+1).padStart(3)}  ${escapeHtml(x??'')}</span>`;hb+=`<span class="diff-same">${String(i+1).padStart(3)}  ${escapeHtml(y??'')}</span>`}else if(x===undefined){adds++;ha+='<span class="diff-same">     </span>';hb+=`<span class="diff-add">${String(i+1).padStart(3)} + ${escapeHtml(y)}</span>`}else if(y===undefined){dels++;ha+=`<span class="diff-del">${String(i+1).padStart(3)} - ${escapeHtml(x)}</span>`;hb+='<span class="diff-same">     </span>'}else{changes++;ha+=`<span class="diff-change">${String(i+1).padStart(3)} ~ ${escapeHtml(x)}</span>`;hb+=`<span class="diff-change">${String(i+1).padStart(3)} ~ ${escapeHtml(y)}</span>`}}$('compareOutA').innerHTML=ha;$('compareOutB').innerHTML=hb;$('compareStats').textContent=`Zeilenweise Abweichungen: ${changes} geändert, ${adds} hinzugefügt, ${dels} entfernt. Hinweis: einfacher zeilenweiser Vergleich, kein AST-/semantischer Vergleich.`});
+ $('compareClear')?.addEventListener('click',()=>{['compareA','compareB','compareOutA','compareOutB'].forEach(id=>$(id).value!==undefined?$(id).value='':$(id).textContent='');$('compareStats').textContent='Code in beide Felder einfügen.'});
+
+ // UART-, SPI- und I2C-Protokollabläufe als Schritt-für-Schritt-Visualisierung
+ const vizSteps={
+  uart:()=>{const v=(($('vizData').value||'0xA5').replace(/^0x/i,'').slice(-2).padStart(2,'0'));const n=parseInt(v,16);if(!Number.isFinite(n))return [{t:'Eingabe',d:'Ungültiges Datenbyte – bitte Hexwert 00 bis FF eingeben.'}];return [{t:'Idle',d:'Leitung liegt im Ruhezustand auf HIGH.'},{t:'Startbit',d:'TXD wechselt auf LOW. Der Empfänger erkennt den Beginn des Zeichens.'},...Array.from({length:8},(_,i)=>({t:'D'+i+' = '+((n>>i)&1),d:'Datenbit '+i+' (LSB zuerst) wird für ein Bitintervall ausgegeben.'})),{t:'Stopbit',d:'Leitung HIGH. Der Frame ist abgeschlossen; danach folgt wieder Idle oder das nächste Startbit.'}]},
+  spi:()=>{const v=(($('vizData').value||'0xA5').replace(/^0x/i,'').slice(-2).padStart(2,'0'));const n=parseInt(v,16),mode=+$('vizSpiMode').value,cpol=mode>>1,cpha=mode&1;if(!Number.isFinite(n))return [{t:'Eingabe',d:'Ungültiges Datenbyte – bitte Hexwert 00 bis FF eingeben.'}];return [{t:'CS aktiv',d:'Master wählt den Slave. SCLK-Ruhezustand: '+(cpol?'HIGH':'LOW')+'. SPI Mode '+mode+'.'},...Array.from({length:8},(_,i)=>{const b=7-i;return {t:'Bit '+b+' = '+((n>>b)&1),d:'MOSI überträgt Bit '+b+'. MISO wird gleichzeitig abgetastet. '+(cpha?'Datenwechsel an der ersten und Abtastung an der zweiten Taktflanke.':'Abtastung an der ersten und Datenwechsel an der zweiten Taktflanke.')+' (CPOL='+cpol+', CPHA='+cpha+').'}}),{t:'CS inaktiv',d:'Übertragung beendet; Master gibt den Slave frei.'}]},
+  i2c:()=>{const a=parseInt(($('vizAddress').value||'0x48').replace(/^0x/i,''),16),v=parseInt((($('vizData').value||'0xA5').replace(/^0x/i,'').slice(-2).padStart(2,'0')),16);if(!Number.isFinite(a)||a<0||a>127||!Number.isFinite(v))return [{t:'Eingabe',d:'Ungültige Adresse oder Daten. Adresse muss 00 bis 7F sein.'}];const ab=((a<<1)|0).toString(2).padStart(8,'0'),db=v.toString(2).padStart(8,'0');return [{t:'START',d:'SDA fällt bei SCL HIGH: Master beginnt die Übertragung.'},{t:'Adresse',d:'7-Bit-Adresse 0x'+a.toString(16).toUpperCase().padStart(2,'0')+' plus R/W=0 (Schreiben): '+ab+'.'},{t:'ACK',d:'Empfänger zieht SDA während des ACK-Takts LOW.'},{t:'Datenbyte',d:'Daten 0x'+v.toString(16).toUpperCase().padStart(2,'0')+' werden MSB zuerst übertragen: '+db+'.'},{t:'ACK/NACK',d:'Empfänger bestätigt mit ACK (LOW) oder lehnt mit NACK (HIGH) ab.'},{t:'STOP',d:'SDA steigt bei SCL HIGH: Bus wird freigegeben.'}]}
+ };
+ let vizIndex=0;
+ function vizRender(){const type=$('vizProtocol').value,steps=vizSteps[type]();vizIndex=Math.max(0,Math.min(vizIndex,steps.length-1));$('vizState').innerHTML='<b>'+type.toUpperCase()+' · Schritt '+(vizIndex+1)+'/'+steps.length+': '+steps[vizIndex].t+'</b>';$('vizExplanation').textContent=steps[vizIndex].d;$('vizTimeline').innerHTML=steps.map((x,i)=>'<div class="viz-cell '+(i===vizIndex?'active':'')+'">'+(i+1)+'. '+escapeHtml(x.t)+'</div>').join('');$('vizPrev').disabled=vizIndex===0;$('vizNext').disabled=vizIndex===steps.length-1;}
+ ['vizProtocol','vizData','vizAddress','vizSpiMode'].forEach(id=>$(id)?.addEventListener('change',()=>{vizIndex=0;vizRender()}));$('vizPrev')?.addEventListener('click',()=>{vizIndex=Math.max(0,vizIndex-1);vizRender()});$('vizNext')?.addEventListener('click',()=>{vizIndex++;vizRender()});$('vizReset')?.addEventListener('click',()=>{vizIndex=0;vizRender()});vizRender();
+ $('analyzeCodeBtn')?.addEventListener('click',()=>{const c=$('analysisInput').value,issues=analyzeCCode(c),regs=[...new Set((c.match(/\b(?:P[1-8](?:IN|OUT|DIR|REN|SEL0|SEL1|IE|IES|IFG|IV)|TA[0-3](?:CTL|R|CCR\d|CCTL\d|IV)|ADC(?:CTL\d|MCTL\d|MEM\d|IE|IFG)|UCA\d[A-Z0-9]+|UCB\d[A-Z0-9]+)/g)||[]))],ops=c.split(/\n/).map((l,i)=>({l,i})).filter(x=>/(\|=|&=|\^=|<<|>>|\bBIT\d+\b)/.test(x.l));let hints=[];if(/P\d(?:IE|IFG)/.test(c)&&!/P\dIFG\s*&=/.test(c))hints.push('Port-Interrupt erkannt: Prüfe, ob das Interrupt-Flag passend zur gewählten Strategie gelöscht wird.');if(/\bP\d(?:OUT|DIR|REN|SEL0)\b/.test(c)&&!/LOCKLPM5/.test(c))hints.push('GPIO-Zugriffe erkannt: Beim FR4133 nach Reset gegebenenfalls LOCKLPM5 über PM5CTL0 freigeben.');if(/\bwhile\s*\(/.test(c)&&!/volatile/.test(c)&&/ISR|interrupt/.test(c))hints.push('Polling-/ISR-Kontext prüfen: gemeinsam genutzte Variablen benötigen häufig volatile und ggf. atomaren Zugriff.');$('analysisResult').textContent=`Analyse abgeschlossen: ${regs.length} unterschiedliche Register-/Peripheriebezeichner, ${ops.length} Zeilen mit Bitoperationen, ${issues.length} Klammer-/Kommentarfehler, ${hints.length} Prüfh Hinweise.`;$('analysisDetails').innerHTML=[`<div class="protocol"><b>Erkannte Register</b><p>${regs.length?regs.map(escapeHtml).join(', '):'Keine bekannten Registermuster erkannt.'}</p></div>`,`<div class="protocol"><b>Bitoperationen</b><p>${ops.length?ops.map(x=>`Zeile ${x.i+1}: ${escapeHtml(x.l.trim())}`).join('<br>'):'Keine typischen Bitoperationen gefunden.'}</p></div>`,`<div class="protocol"><b>Syntaxprüfung</b><p>${issues.length?issues.map(x=>`Zeile ${x.line}: ${escapeHtml(x.message)}`).join('<br>'):'Keine Klammer-/Kommentarfehler gefunden.'}</p></div>`,`<div class="protocol"><b>Prüfhinweise</b><p>${hints.length?hints.map(escapeHtml).join('<br>'):'Keine zusätzlichen Musterhinweise.'}</p></div>`].join('')});
+})();
+</script>
+</body>
+</html>
