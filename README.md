@@ -1,123 +1,108 @@
-MSP430FR4133 MCT Toolbox
+# MSP430FR4133 MCT Toolbox
 
-Eine browserbasierte Toolbox für die Entwicklung mit dem Texas Instruments MSP430FR4133 und dem MSP-EXP430FR4133 LaunchPad.
+<p align="center">
+  <strong>Eine zentrale Entwicklungs- und Lernumgebung für den MSP430FR4133</strong>
+  <br>
+  Rechner · Pinbelegung · Konfiguration · C-Code · Simulation
+</p>
 
-Die Toolbox vereint technische Rechner, Mikrocontroller-Konfigurationen, Codebeispiele und Nachschlagefunktionen in einer zentralen Oberfläche. Sie läuft vollständig lokal im Browser und benötigt weder Installation noch Internetverbindung.
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-MSP430FR4133-007ACC?style=for-the-badge" alt="MSP430FR4133">
+  <img src="https://img.shields.io/badge/Interface-Web%20Application-239B56?style=for-the-badge" alt="Web Application">
+  <img src="https://img.shields.io/badge/Mode-Offline-6C5CE7?style=for-the-badge" alt="Offline">
+  <img src="https://img.shields.io/badge/Language-DE%20%7C%20EN-E67E22?style=for-the-badge" alt="German and English">
+</p>
 
-Funktionen
+Die **MSP430FR4133 MCT Toolbox** ist eine browserbasierte Sammlung technischer Werkzeuge für die Arbeit mit dem [MSP430FR4133](https://www.ti.com/product/MSP430FR4133) und dem [MSP-EXP430FR4133 LaunchPad](https://www.ti.com/tool/MSP-EXP430FR4133).
 
-Bereich
+Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, Codebeispiele und Simulationen in einer gemeinsamen Oberfläche. Die Anwendung läuft lokal im Browser und kann vollständig offline verwendet werden.
 
-Beschreibung
+---
 
-Zahlensysteme
+## Übersicht
 
-Dezimal-, Hexadezimal- und Binärumrechnung
+<p align="center">
+  <img src="docs/images/dashboard.png" alt="Hauptoberfläche der MCT Toolbox" width="95%">
+  <br>
+  <em>Hauptoberfläche der MSP430FR4133 MCT Toolbox</em>
+</p>
 
-Bit-Rechner
+## Funktionen
 
-Bitoperationen, Masken und Schiebeoperationen
+| Kategorie | Funktionen |
+|---|---|
+| **Rechner** | Zahlensysteme, Logikoperationen, Bit-Manipulationen |
+| **Timer & PWM** | Timer_A-Modi, PWM-Berechnungen und Simulation |
+| **ADC** | ADC10_B, Berechnungen und Konfigurationshilfen |
+| **Pinbelegung** | Pin-Referenz und Funktionsübersicht des LaunchPads |
+| **Pin-Konfiguration** | GPIO und alternative Pin-Funktionen |
+| **Schnittstellen** | UART, SPI und I²C |
+| **Interrupts** | Interrupt-Grundlagen, ISR und Watchdog Timer |
+| **LCD & JTAG** | LCD-Ansteuerung und Debug-Schnittstellen |
+| **Low-Power** | Energiesparmodi des MSP430 |
+| **Programmierung** | C-Grundlagen, Assembler und Codebeispiele |
+| **Code-Werkzeuge** | Code-Konfiguration, Vergleich und Analyse |
+| **Nachschlagewerk** | Formelsammlung, Fehlerdatenbank und Wissensbereich |
 
-Logik
+## Einblicke in die Oberfläche
 
-Logische Verknüpfungen und Berechnungen
+<p align="center">
+  <strong>Rechner</strong>
+  <br>
+  <img src="docs/images/rechner.png" alt="Rechner der MCT Toolbox" width="90%">
+</p>
 
-Timer_A
+<p align="center">
+  <strong>Pinbelegung</strong>
+  <br>
+  <img src="docs/images/pinbelegung.png" alt="Pinbelegung des MSP430FR4133 LaunchPads" width="90%">
+</p>
 
-Timer-Modi, Konfiguration und Simulation
+<p align="center">
+  <strong>Konfiguration</strong>
+  <br>
+  <img src="docs/images/konfiguration.png" alt="Konfigurationswerkzeuge der MCT Toolbox" width="90%">
+</p>
 
-PWM
-
-PWM-Berechnung und Konfiguration
-
-ADC
-
-ADC10_B-Berechnungen und Konfigurationshilfen
-
-LCD
-
-LCD-Ansteuerung und zugehörige Informationen
-
-Pinbelegung
-
-Durchsuchbare Pin-Referenz des LaunchPads
-
-Pin-Konfiguration
-
-GPIO-, ADC-, UART- und Timer-Pin-Konfiguration
-
-Schnittstellen
-
-UART, SPI und I²C
-
-Interrupts
-
-Interrupt-Verarbeitung und Watchdog Timer
-
-Low-Power
-
-Energiesparmodi des MSP430
-
-JTAG / Debug
-
-JTAG- und Spy-Bi-Wire-Schnittstellen
-
-Assembler
-
-Grundlagen und Beispiele für MSP430-Assembler
-
-Formelsammlung
-
-Technische Formeln und Berechnungsgrundlagen
-
-C-Codebibliothek
-
-Ausgewählte C-Beispiele für den MSP430FR4133
-
-Code-Werkzeuge
-
-Code-Vergleich, Formatierung und grundlegende Analyse
-
-Nachschlagewerk
-
-Fehlerdatenbank, Grundlagen und Lerninhalte
-
-Verwendung
+## Verwendung
 
 Die Toolbox benötigt keine Installation und keinen Webserver.
 
-Repository herunterladen oder klonen.
+1. Repository herunterladen oder klonen.
+2. Projektdateien und den Ordner `back` zusammenhalten.
+3. `index.html` im Browser öffnen.
 
-Projektdateien zusammen im selben Verzeichnis belassen.
+> [!IMPORTANT]
+> Der Ordner `back` enthält lokal eingebundene Grafiken. Er muss sich im selben Verzeichnis wie die HTML-Datei befinden.
 
-index.html im Browser öffnen.
+## Technische Grundlage
 
-Wichtig: Der Ordner back enthält lokal eingebundene Grafiken und muss neben der HTML-Datei erhalten bleiben.
+| Eigenschaft | Wert |
+|---|---|
+| Zielcontroller | MSP430FR4133 |
+| Entwicklungsboard | MSP-EXP430FR4133 LaunchPad |
+| Entwicklungsumgebung | TI Code Composer Studio |
+| Technologien | HTML, CSS, JavaScript |
+| Ausführung | Webbrowser |
+| Internetverbindung | Nicht erforderlich |
 
-Technische Grundlage
+## Oberfläche und Bedienung
 
-Zielcontroller: MSP430FR4133
+- Dunkles und helles Farbschema
+- Anpassbare Farben
+- Deutsche und englische Benutzeroberfläche
+- Responsive Darstellung für Desktop und Mobilgeräte
+- Kopierfunktionen für Codebeispiele
+- Lokale Speicherung der Einstellungen
 
-Entwicklungsboard: MSP-EXP430FR4133 LaunchPad
+## Hinweise
 
-Entwicklungsumgebung: TI Code Composer Studio (CCS)
+Die Toolbox dient als Entwicklungs- und Lernhilfe. Berechnungen, Simulationen und generierte Codebeispiele sollten vor dem Einsatz auf realer Hardware geprüft werden. Maßgeblich bleiben das Datenblatt und die technischen Referenzunterlagen von Texas Instruments.
 
-Technologien: HTML, CSS und JavaScript
+## Projektinformationen
 
-Ausführung: lokal im Webbrowser
-
-Externe Bibliotheken: keine erforderlich
-
-Oberfläche
-
-Dunkles und helles Farbschema
-
-Anpassbare Akzent- und Oberflächenfarben
-
-Deutsche und englische Benutzeroberfläche
-
-Responsive Darstellung für Desktop und Mobilgeräte
-
-Lokale Speicherung der Einstellungen
-
-Kopierfunktionen für generierten Code
+| | |
+|---|---|
+| **Autor / Entwickler** | Oliver Lenz |
+| **Entwicklungsbeginn** | 14.12.2026 |
+| **Erstellung** | In Zusammenarbeit mit KI |
