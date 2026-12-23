@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Eine zentrale Entwicklungs- und Lernumgebung für den MSP430FR4133</strong>
   <br>
-  Rechner · Pinbelegung · Konfiguration · C-Code · Simulation
+  Rechner · Pinbelegung · Konfiguration · C-Code · Beispiele
 </p>
 
 <p align="center">
@@ -70,7 +70,7 @@ Die Toolbox benötigt keine Installation und keinen Webserver.
 
 1. Repository herunterladen oder klonen.
 2. Projektdateien und den Ordner `back` zusammenhalten.
-3. `index.html` im Browser öffnen.
+3. `MSP430_Toolbox.html` im Browser öffnen.
 
 > [!IMPORTANT]
 > Der Ordner `back` enthält lokal eingebundene Grafiken. Er muss sich im selben Verzeichnis wie die HTML-Datei befinden.
