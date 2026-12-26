@@ -281,6 +281,35 @@ button.tab.active:not(.secondary),button.tab:hover:not(.secondary){background:va
 }
 input:focus,select:focus,textarea:focus{border-color:var(--focus-ring)!important}
 
+
+/* Register Explorer – ein gemeinsamer Seiten-Scroll, rechte Detailansicht bleibt sichtbar */
+#registers>.card{background:var(--panel);}
+.register-layout{display:grid;grid-template-columns:minmax(320px,.95fr) minmax(0,1.25fr);gap:20px;align-items:start}
+.register-tree,.register-detail{background:var(--subpanel);border:1px solid var(--line);border-radius:14px;padding:17px;min-width:0;box-shadow:0 5px 18px rgba(0,0,0,.07)}
+.register-tree{overflow:visible;}
+.register-detail{position:sticky;top:176px;max-height:none;align-self:start;background:var(--panel2);border-color:var(--accent);border-top:3px solid var(--accent);}
+.register-tree h3,.register-detail h3{margin:0 0 13px;font-size:16px;letter-spacing:.01em}
+.register-search{margin:0 0 14px;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:11px 12px;width:100%;}
+.register-module{margin:7px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.register-module>summary,.register-node>summary{cursor:pointer;list-style:none;padding:11px 13px;background:var(--panel2);font-weight:700;display:flex;align-items:center;gap:9px;transition:background .15s ease,border-color .15s ease}
+.register-module>summary::-webkit-details-marker,.register-node>summary::-webkit-details-marker{display:none}
+.register-module>summary:before,.register-node>summary:before{content:'›';font-size:20px;color:var(--accent);width:12px;line-height:1}
+.register-module[open]>summary:before,.register-node[open]>summary:before{content:'⌄'}
+.register-module>summary:hover,.register-node>summary:hover{background:var(--accent-soft)}
+.register-node>summary.active{background:var(--accent-soft);border-left:3px solid var(--accent);padding-left:8px}
+.register-module[open]>summary{border-bottom:1px solid var(--line);background:var(--accent-soft)}
+.register-module-content{padding:7px 9px 9px}.register-node{margin:5px 0;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:var(--subpanel)}
+.register-node>summary{font-weight:600;background:var(--subpanel);padding:9px 11px}.register-node[open]>summary{background:var(--accent-soft);border-bottom:1px solid var(--line)}
+.register-children{padding:7px 9px 9px 20px}.register-leaf{display:block;width:100%;text-align:left;background:transparent;color:var(--text);border:0;border-left:3px solid var(--line);border-radius:0 7px 7px 0;padding:8px 11px;min-height:0;margin:2px 0;transition:background .15s ease,border-color .15s ease}
+.register-leaf:hover,.register-leaf.active{background:var(--accent-soft);border-left-color:var(--accent);color:var(--text)}
+.register-detail .detail-empty{color:var(--muted);padding:24px 4px;line-height:1.6}.register-detail #registerDetails>h3{font-size:20px;margin:2px 0 10px;color:var(--text)}
+.register-meta{display:flex;gap:7px;flex-wrap:wrap;margin:8px 0 16px}.register-meta span{font-size:12px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;color:var(--muted);background:var(--subpanel)}
+.register-info{padding:13px 0;border-top:1px solid var(--line)}.register-info h4{margin:0 0 7px;font-size:11px;color:var(--accent);text-transform:uppercase;letter-spacing:.07em}.register-info p{margin:0;white-space:pre-wrap;line-height:1.6;color:var(--text)}
+.register-no-data{padding:11px;border:1px dashed var(--line);border-radius:8px;color:var(--muted);font-size:13px;background:var(--subpanel)}
+.register-count{font-size:12px;color:var(--muted);margin:12px 2px 2px;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel)}
+@media(max-width:850px){.register-layout{grid-template-columns:1fr}.register-detail{position:static;top:auto}.register-tree{overflow:visible}}
+@media(min-width:851px){.register-layout{grid-template-columns:minmax(340px,.9fr) minmax(0,1.1fr)}.register-detail{margin-top:0}}
+
 </style>
 </head>
 <body>
@@ -900,6 +929,23 @@ P1OUT &= ~BIT0;"></textarea><div class="actions"><button type="button" id="analy
 </div></section>
 <section id="errors" class="page"><div class="card"><h2>Fehlerdatenbank</h2><input class="search" id="errorSearch" placeholder="Problem suchen…"><div id="errorList"></div></div></section>
 <section id="knowledge" class="page"><div class="card"><h2>MSP430 / C Nachschlagewerk und Klausur-Checklisten</h2><input class="search" id="knowSearch" placeholder="Thema suchen…"><div id="knowList"></div></div></section>
+<section id="registers" class="page">
+  <div class="card">
+    <h2>Register Explorer</h2>
+    <p class="muted">Registerstruktur des MSP430FR4133. Hauptregister öffnen, Register auswählen und bei Bedarf deren Unterelemente aufklappen.</p>
+    <div class="register-layout">
+      <section class="register-tree" aria-label="Registerstruktur">
+        <input id="registerSearch" class="register-search" type="search" placeholder="Hauptregister, Register oder Funktion suchen…" autocomplete="off">
+        <div class="register-count" id="registerCount" aria-live="polite">Registerdaten werden geladen …</div>
+        <div id="registerTree"><p class="muted">Registerdaten werden geladen …</p></div>
+      </section>
+      <section class="register-detail" aria-live="polite">
+        <h3>Registerinformationen</h3>
+        <div id="registerDetails" class="detail-empty">Klappe links ein Register auf, um seine Informationen anzuzeigen.</div>
+      </section>
+    </div>
+  </div>
+</section>
 </main>
 <footer>
   <div>MSP430FR4133 Toolbox · Zielhardware: MSP-EXP430FR4133 LaunchPad</div>
@@ -915,7 +961,7 @@ P1OUT &= ~BIT0;"></textarea><div class="actions"><button type="button" id="analy
 </footer>
 <script>
 'use strict';
-const pages=[['home','Start'],['numbers','Zahlensysteme'],['pwm','PWM'],['timer','Timer_A'],['adc','ADC'],['lcd','LCD'],['bits','Bit-Rechner'],['logic','Logik'],['uart','Schnittstellen'],['lowpower','Low-Power'],['jtag','JTAG / Debug'],['interrupts','Interrupts / Watchdog'],['assembler','Assembler'],['electronics','Elektronik'],['pins','Pinbelegung'],['pinconfig','Pin-Konfig.'],['formulas','Formeln'],['code','C-Code'],['codecompare','Code-Vergleich'],['correction','Korrektur'],['errors','Fehlerdatenbank'],['knowledge','Wissen']];
+const pages=[['home','Start'],['numbers','Zahlensysteme'],['pwm','PWM'],['timer','Timer_A'],['adc','ADC'],['registers','Register'],['lcd','LCD'],['bits','Bit-Rechner'],['logic','Logik'],['uart','Schnittstellen'],['lowpower','Low-Power'],['jtag','JTAG / Debug'],['interrupts','Interrupts / Watchdog'],['assembler','Assembler'],['electronics','Elektronik'],['pins','Pinbelegung'],['pinconfig','Pin-Konfig.'],['formulas','Formeln'],['code','C-Code'],['codecompare','Code-Vergleich'],['correction','Korrektur'],['errors','Fehlerdatenbank'],['knowledge','Wissen']];
 const nav=document.getElementById('nav');
 pages.forEach(([id,name])=>{let b=document.createElement('button');b.className='tab'+(id==='home'?' active':'');b.textContent=name;b.type='button';b.onclick=()=>go(id);nav.appendChild(b)});
 const settingsToggle=document.getElementById('settingsToggle');
@@ -1885,5 +1931,7 @@ renderFormulas();renderCodes();renderErrors();renderKnow();
  $('analyzeCodeBtn')?.addEventListener('click',()=>{const c=$('analysisInput').value,issues=analyzeCCode(c),regs=[...new Set((c.match(/\b(?:P[1-8](?:IN|OUT|DIR|REN|SEL0|SEL1|IE|IES|IFG|IV)|TA[0-3](?:CTL|R|CCR\d|CCTL\d|IV)|ADC(?:CTL\d|MCTL\d|MEM\d|IE|IFG)|UCA\d[A-Z0-9]+|UCB\d[A-Z0-9]+)/g)||[]))],ops=c.split(/\n/).map((l,i)=>({l,i})).filter(x=>/(\|=|&=|\^=|<<|>>|\bBIT\d+\b)/.test(x.l));let hints=[];if(/P\d(?:IE|IFG)/.test(c)&&!/P\dIFG\s*&=/.test(c))hints.push('Port-Interrupt erkannt: Prüfe, ob das Interrupt-Flag passend zur gewählten Strategie gelöscht wird.');if(/\bP\d(?:OUT|DIR|REN|SEL0)\b/.test(c)&&!/LOCKLPM5/.test(c))hints.push('GPIO-Zugriffe erkannt: Beim FR4133 nach Reset gegebenenfalls LOCKLPM5 über PM5CTL0 freigeben.');if(/\bwhile\s*\(/.test(c)&&!/volatile/.test(c)&&/ISR|interrupt/.test(c))hints.push('Polling-/ISR-Kontext prüfen: gemeinsam genutzte Variablen benötigen häufig volatile und ggf. atomaren Zugriff.');$('analysisResult').textContent=`Analyse abgeschlossen: ${regs.length} unterschiedliche Register-/Peripheriebezeichner, ${ops.length} Zeilen mit Bitoperationen, ${issues.length} Klammer-/Kommentarfehler, ${hints.length} Prüfh Hinweise.`;$('analysisDetails').innerHTML=[`<div class="protocol"><b>Erkannte Register</b><p>${regs.length?regs.map(escapeHtml).join(', '):'Keine bekannten Registermuster erkannt.'}</p></div>`,`<div class="protocol"><b>Bitoperationen</b><p>${ops.length?ops.map(x=>`Zeile ${x.i+1}: ${escapeHtml(x.l.trim())}`).join('<br>'):'Keine typischen Bitoperationen gefunden.'}</p></div>`,`<div class="protocol"><b>Syntaxprüfung</b><p>${issues.length?issues.map(x=>`Zeile ${x.line}: ${escapeHtml(x.message)}`).join('<br>'):'Keine Klammer-/Kommentarfehler gefunden.'}</p></div>`,`<div class="protocol"><b>Prüfhinweise</b><p>${hints.length?hints.map(escapeHtml).join('<br>'):'Keine zusätzlichen Musterhinweise.'}</p></div>`].join('')});
 })();
 </script>
+<script src="js/register-data.js"></script>
+<script src="js/register-explorer.js"></script>
 </body>
 </html>
