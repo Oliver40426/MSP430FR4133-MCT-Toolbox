@@ -1,0 +1,10 @@
+# MSP430 Toolbox - language: de|en, theme: dark|light, colors: #rrggbb
+language=de
+theme=dark
+accent=#2586c7
+bg_dark=#ffffff
+surface_dark=#ffffff
+text_dark=#edf2f7
+bg_light=#d9e2ec
+surface_light=#ffffff
+text_light=#182635
