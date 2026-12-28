@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Eine zentrale Entwicklungs- und Lernumgebung für den MSP430FR4133</strong>
   <br>
-  Rechner · Pinbelegung · Konfiguration · C-Code · Beispiele
+  Rechner · Pinbelegung · Konfiguration · Simulation · C-Code · Beispiele
 </p>
 
 <p align="center">
@@ -27,22 +27,33 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
   <em>Hauptoberfläche der MSP430FR4133 MCT Toolbox</em>
 </p>
 
+## Neu in Version 1.1.0
+
+- **Register Explorer** mit durchsuchbarer Registerstruktur und Detailansicht
+- **Überarbeitete Fehlerdatenbank** mit Kategoriefiltern, Suche, Ursachen und Lösungen
+- **Simulatoren** für Timer und Interrupts sowie ein Protokoll-Visualizer für UART, SPI und I²C
+- **Code-Werkzeuge** zum Formatieren, Prüfen, Analysieren und Vergleichen
+- **UART-Baudratenrechner** und Schnittstellen-Konfigurator
+- **Erweiterte englische Oberfläche** mit Erklärungen, Ergebnissen und Codebeispielen
+- **Verbesserte Farbschemata** mit getrennten Farben für Hell und Dunkel
+- **Eigene Einstellungen** speichern und importieren
+
 ## Funktionen
 
 | Kategorie | Funktionen |
 |---|---|
-| **Rechner** | Zahlensysteme, Logikoperationen, Bit-Manipulationen |
+| **Rechner** | Zahlensysteme, Logikoperationen, Bit-Manipulationen, Elektronik |
 | **Timer & PWM** | Timer_A-Modi, PWM-Berechnungen und Simulation |
 | **ADC** | ADC10_B, Berechnungen und Konfigurationshilfen |
 | **Pinbelegung** | Pin-Referenz und Funktionsübersicht des LaunchPads |
 | **Pin-Konfiguration** | GPIO und alternative Pin-Funktionen |
-| **Schnittstellen** | UART, SPI und I²C |
-| **Interrupts** | Interrupt-Grundlagen, ISR und Watchdog Timer |
+| **Schnittstellen** | UART, SPI, I²C, Baudratenrechner und Protokoll-Visualizer |
+| **Interrupts** | Interrupt-Grundlagen, ISR, Watchdog Timer und Simulation |
 | **LCD & JTAG** | LCD-Ansteuerung und Debug-Schnittstellen |
-| **Low-Power** | Energiesparmodi des MSP430 |
+| **Low-Power** | Energiesparmodi und Konfigurator |
 | **Programmierung** | C-Grundlagen, Assembler und Codebeispiele |
-| **Code-Werkzeuge** | Code-Konfiguration, Vergleich und Analyse |
-| **Nachschlagewerk** | Formelsammlung, Fehlerdatenbank und Wissensbereich |
+| **Code-Werkzeuge** | Code-Generierung, Formatierung, Vergleich und Analyse |
+| **Nachschlagewerk** | Register Explorer, Formelsammlung, Fehlerdatenbank und Wissensbereich |
 
 ## Einblicke in die Oberfläche
 
@@ -69,11 +80,23 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
 Die Toolbox benötigt keine Installation und keinen Webserver.
 
 1. Repository herunterladen oder klonen.
-2. Projektdateien und den Ordner `back` zusammenhalten.
+2. Projektdateien und die Ordner `back` und `js` zusammenhalten.
 3. `MSP430_Toolbox.html` im Browser öffnen.
 
 > [!IMPORTANT]
-> Der Ordner `back` enthält lokal eingebundene Grafiken. Er muss sich im selben Verzeichnis wie die HTML-Datei befinden.
+> Die Ordner `back` (Grafiken) und `js` (Register Explorer) müssen sich im selben Verzeichnis wie die HTML-Datei befinden.
+
+## Einstellungen speichern
+
+Sprache, Hell- oder Dunkelmodus, Farbschema sowie Hintergrund-, Flächen- und Schriftfarbe werden automatisch im Browser gespeichert und beim nächsten Öffnen wieder angewendet.
+
+Unter **Benutzerdefinierte Einstellungen** kannst du sie zusätzlich als Datei sichern:
+
+- **Speichern** lädt die aktuellen Einstellungen als `config.txt` herunter.
+- **Importieren** liest eine `config.txt` ein und wendet sie sofort an.
+- **Farben zurücksetzen** stellt alle Standardeinstellungen wieder her (Deutsch, Dunkelmodus, Standardfarben).
+
+Die `config.txt` wird nicht automatisch aktualisiert oder geladen. So lassen sich Einstellungen zum Beispiel auf einen anderen Rechner übertragen.
 
 ## Technische Grundlage
 
@@ -93,7 +116,7 @@ Die Toolbox benötigt keine Installation und keinen Webserver.
 - Deutsche und englische Benutzeroberfläche
 - Responsive Darstellung für Desktop und Mobilgeräte
 - Kopierfunktionen für Codebeispiele
-- Lokale Speicherung der Einstellungen
+- Lokale Speicherung, Export und Import der Einstellungen
 
 ## Hinweise
 
