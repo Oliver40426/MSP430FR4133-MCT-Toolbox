@@ -3,7 +3,7 @@
 <p align="center">
   <strong>Eine zentrale Entwicklungs- und Lernumgebung für den MSP430FR4133</strong>
   <br>
-  Rechner · Pinbelegung · Konfiguration · C-Code · Beispiele
+  Rechner · Pinbelegung · Konfiguration · Simulation · C-Code · Beispiele
 </p>
 
 <p align="center">
@@ -27,22 +27,55 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
   <em>Hauptoberfläche der MSP430FR4133 MCT Toolbox</em>
 </p>
 
+## Neu in Version 1.2.0
+
+- **Schnittstellen-Code-Generator** für UART, SPI und I²C als Master oder Slave, mit Polling oder Interrupt (ersetzt den bisherigen Schnittstellen-Konfigurator)
+- **Passende Einstellungen:** Es werden nur die Felder angezeigt, die zur gewählten Schnittstelle und Rolle gehören
+- **Kommentierter Code:** `main.c` und `comm.h` sind auf Deutsch oder Englisch kommentiert und lassen sich kopieren oder herunterladen
+- **TI-Beispielprogramme:** 15 Originalbeispiele, nach UART, SPI und I²C sortiert
+- **Syntax-Highlighting** mit [Prism.js](https://prismjs.com) für C-Code und MSP430-Assembler, offline nutzbar
+
+## Neu in Version 1.1.0
+
+- **Register Explorer** mit durchsuchbarer Registerstruktur und Detailansicht
+- **Überarbeitete Fehlerdatenbank** mit Kategoriefiltern, Suche, Ursachen und Lösungen
+- **Simulatoren** für Timer und Interrupts sowie ein Protokoll-Visualizer für UART, SPI und I²C
+- **Code-Werkzeuge** zum Formatieren, Prüfen, Analysieren und Vergleichen
+- **UART-Baudratenrechner** und Schnittstellen-Konfigurator
+- **Erweiterte englische Oberfläche** mit Erklärungen, Ergebnissen und Codebeispielen
+- **Verbesserte Farbschemata** mit getrennten Farben für Hell und Dunkel
+- **Eigene Einstellungen** speichern und importieren
+
 ## Funktionen
 
 | Kategorie | Funktionen |
 |---|---|
-| **Rechner** | Zahlensysteme, Logikoperationen, Bit-Manipulationen |
+| **Rechner** | Zahlensysteme, Logikoperationen, Bit-Manipulationen, Elektronik |
 | **Timer & PWM** | Timer_A-Modi, PWM-Berechnungen und Simulation |
 | **ADC** | ADC10_B, Berechnungen und Konfigurationshilfen |
 | **Pinbelegung** | Pin-Referenz und Funktionsübersicht des LaunchPads |
 | **Pin-Konfiguration** | GPIO und alternative Pin-Funktionen |
-| **Schnittstellen** | UART, SPI und I²C |
-| **Interrupts** | Interrupt-Grundlagen, ISR und Watchdog Timer |
+| **Schnittstellen** | UART, SPI, I²C, Code-Generator, TI-Beispiele, Baudratenrechner und Protokoll-Visualizer |
+| **Interrupts** | Interrupt-Grundlagen, ISR, Watchdog Timer und Simulation |
 | **LCD & JTAG** | LCD-Ansteuerung und Debug-Schnittstellen |
-| **Low-Power** | Energiesparmodi des MSP430 |
-| **Programmierung** | C-Grundlagen, Assembler und Codebeispiele |
-| **Code-Werkzeuge** | Code-Konfiguration, Vergleich und Analyse |
-| **Nachschlagewerk** | Formelsammlung, Fehlerdatenbank und Wissensbereich |
+| **Low-Power** | Energiesparmodi und Konfigurator |
+| **Programmierung** | C-Grundlagen, Assembler und Codebeispiele mit Syntax-Highlighting |
+| **Code-Werkzeuge** | Code-Generierung, Formatierung, Vergleich und Analyse |
+| **Nachschlagewerk** | Register Explorer, Formelsammlung, Fehlerdatenbank und Wissensbereich |
+
+## Schnittstellen-Code-Generator
+
+| Protokoll | Modul | Pins |
+|---|---|---|
+| UART | eUSCI_A0 | TXD P1.0, RXD P1.1 |
+| SPI | eUSCI_A0 | SIMO P1.0, SOMI P1.1, CLK P1.2, STE P1.3 |
+| SPI | eUSCI_B0 | STE P5.0, CLK P5.1, SIMO P5.2, SOMI P5.3 |
+| I²C | eUSCI_B0 | SDA P5.2, SCL P5.3 |
+
+STE wird nur im 4-Draht-Betrieb verwendet. Als Modultakt stehen SMCLK (1 MHz oder 8 MHz) und ACLK (32768 Hz) zur Wahl.
+
+> [!NOTE]
+> Der generierte Code wurde noch nicht in Code Composer Studio oder auf echter Hardware getestet.
 
 ## Einblicke in die Oberfläche
 
@@ -69,11 +102,33 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
 Die Toolbox benötigt keine Installation und keinen Webserver.
 
 1. Repository herunterladen oder klonen.
-2. Projektdateien und den Ordner `back` zusammenhalten.
+2. Projektdateien und die Ordner `back` und `js` zusammenhalten.
 3. `MSP430_Toolbox.html` im Browser öffnen.
 
+```text
+MSP430_Toolbox.html
+back/                    Grafiken
+js/
+  register-data.js       Registerdaten
+  register-explorer.js   Register Explorer
+  prism.js               Syntax-Highlighting (Bibliothek)
+  code-highlight.js      wendet das Highlighting auf die Toolbox an
+```
+
 > [!IMPORTANT]
-> Der Ordner `back` enthält lokal eingebundene Grafiken. Er muss sich im selben Verzeichnis wie die HTML-Datei befinden.
+> Die Ordner `back` (Grafiken) und `js` (Register Explorer und Syntax-Highlighting) müssen sich im selben Verzeichnis wie die HTML-Datei befinden.
+
+## Einstellungen speichern
+
+Sprache, Hell- oder Dunkelmodus, Farbschema sowie Hintergrund-, Flächen- und Schriftfarbe werden automatisch im Browser gespeichert und beim nächsten Öffnen wieder angewendet.
+
+Unter **Benutzerdefinierte Einstellungen** kannst du sie zusätzlich als Datei sichern:
+
+- **Speichern** lädt die aktuellen Einstellungen als `config.txt` herunter.
+- **Importieren** liest eine `config.txt` ein und wendet sie sofort an.
+- **Farben zurücksetzen** stellt alle Standardeinstellungen wieder her (Deutsch, Dunkelmodus, Standardfarben).
+
+Die `config.txt` wird nicht automatisch aktualisiert oder geladen. So lassen sich Einstellungen zum Beispiel auf einen anderen Rechner übertragen.
 
 ## Technische Grundlage
 
@@ -83,6 +138,7 @@ Die Toolbox benötigt keine Installation und keinen Webserver.
 | Entwicklungsboard | MSP-EXP430FR4133 LaunchPad |
 | Entwicklungsumgebung | TI Code Composer Studio |
 | Technologien | HTML, CSS, JavaScript |
+| Bibliotheken | Prism.js 1.30.0 (MIT-Lizenz), lokal eingebunden |
 | Ausführung | Webbrowser |
 | Internetverbindung | Nicht erforderlich |
 
@@ -92,12 +148,15 @@ Die Toolbox benötigt keine Installation und keinen Webserver.
 - Anpassbare Farben
 - Deutsche und englische Benutzeroberfläche
 - Responsive Darstellung für Desktop und Mobilgeräte
+- Syntax-Highlighting für Codebeispiele und Code-Ausgaben
 - Kopierfunktionen für Codebeispiele
-- Lokale Speicherung der Einstellungen
+- Lokale Speicherung, Export und Import der Einstellungen
 
 ## Hinweise
 
 Die Toolbox dient als Entwicklungs- und Lernhilfe. Berechnungen, Simulationen und generierte Codebeispiele sollten vor dem Einsatz auf realer Hardware geprüft werden. Maßgeblich bleiben das Datenblatt und die technischen Referenzunterlagen von Texas Instruments.
+
+Die TI-Beispielprogramme stammen von Texas Instruments.
 
 ## Projektinformationen
 

@@ -198,6 +198,7 @@ header:not(.compact) .brand-header{display:block;}
 .interface-config-row>div{display:flex;flex-direction:column;min-width:0;}
 .interface-config-row label{min-height:2.7em;display:flex;align-items:flex-end;margin:6px 0 5px;overflow-wrap:normal;hyphens:none;}
 .interface-config-row select,.interface-config-row input{width:100%;}
+.interface-config-row>div[hidden]{display:none}
 .field-hint{display:block;min-height:1.4em;margin-top:4px;color:var(--muted);font-size:11px;line-height:1.25;}
 @media(max-width:650px){.interface-config-row label{min-height:0;}}
 
@@ -450,6 +451,14 @@ button.tab.active::after{position:absolute;left:12px;right:12px;bottom:4px}
 .cfg-box{border:1px solid var(--line);border-radius:10px;padding:8px 12px 12px;margin:12px 0 0;min-width:0}
 .cfg-box legend{padding:0 6px;font-size:13px;font-weight:600}
 </style>
+<style>
+/* Syntax-Highlighting (Prism) */
+:root{--c-com:#7fbf7f;--c-key:#ff9e8a;--c-str:#f0d080;--c-num:#d3a8ff;--c-fun:#7cc8ff;--c-pre:#63d5c5}
+:root[data-theme="light"]{--c-com:#3d6b2f;--c-key:#a8201a;--c-str:#7a5200;--c-num:#6a2ca0;--c-fun:#005a96;--c-pre:#00695c}
+.token.comment{color:var(--c-com);font-style:italic}.token.keyword{color:var(--c-key);font-weight:600}
+.token.string,.token.char{color:var(--c-str)}.token.number,.token.constant,.token.boolean{color:var(--c-num)}
+.token.function,.token.variable{color:var(--c-fun)}.token.macro,.token.property,.token.directive{color:var(--c-pre)}
+</style>
 </head>
 <body>
 <header id="appHeader">
@@ -697,9 +706,2669 @@ __interrupt void ADC_ISR(void)
 <div class="row"><div><label for="uclk">BRCLK (Hz)</label><input id="uclk" type="number" value="1000000" min="1"></div><div><label for="ubaud">Gewünschte Baudrate (Bd)</label><input id="ubaud" type="number" value="9600" min="1"></div><div><label for="ubits">Bits pro Zeichen (z. B. 8N1 = 10)</label><input id="ubits" type="number" value="10" min="1" max="20"></div></div><div id="uout" class="result" aria-live="polite"></div>
 <p class="small muted">Hinweis: Die UCBRSx-Tabelle ist eine empfohlene TX-Modulation. Für besonders kritische Verbindungen müssen zusätzlich die TX-/RX-Bitfehler und die Genauigkeit beider Taktquellen bewertet werden. BRCLK muss innerhalb der Gerätespezifikation liegen.</p>
 </div>
-<div class="config-panel"><h3>Schnittstellen-Konfigurator</h3><p class="config-note">Pinbelegung passend zu den FR4133-Porttabellen: eUSCI_A0 UART/SPI an P1.x; eUSCI_B0 SPI/I²C an P5.x. Das Board kann diese Pins bereits anderweitig verwenden (z. B. LCD); Pin-Konflikte vor dem Aufbau prüfen.</p>
-<div class="row interface-config-row"><div><label for="ifType">Schnittstelle</label><select id="ifType"><option value="uart">UART – eUSCI_A0</option><option value="spiA">SPI – eUSCI_A0</option><option value="spiB">SPI – eUSCI_B0</option><option value="i2c">I²C – eUSCI_B0</option></select></div><div><label for="ifClock">Modultakt</label><select id="ifClock"><option value="SMCLK">SMCLK</option><option value="ACLK">ACLK</option></select></div><div><label for="ifBaud">Baudrate</label><select id="ifBaud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option></select><span class="field-hint">UART: gewünschte Übertragungsrate</span></div><div><label for="ifSpiMode">SPI-Modus</label><select id="ifSpiMode"><option value="0">Mode 0</option><option value="1">Mode 1</option><option value="2">Mode 2</option><option value="3">Mode 3</option></select></div><div><label for="ifRole">SPI-Rolle</label><select id="ifRole"><option value="master">Master</option><option value="slave">Slave</option></select></div><div><label for="ifI2cAddr">I²C-eigene Adresse (Slave, 7 Bit, Hex)</label><input id="ifI2cAddr" value="0x48"></div></div>
-<div id="ifInfo" class="result"></div><h3>Generierter C-Code</h3><pre id="ifCode"></pre><div class="actions"><button onclick="copyText('ifCode',this)">Schnittstellen-Code kopieren</button></div></div></div></section>
+<div class="config-panel"><h3>Schnittstellen-Code-Generator</h3><p class="config-note">Master und Slave für UART, SPI und I²C, mit Polling oder Interrupt. Das Board kann die Pins bereits anderweitig verwenden.</p>
+<div class="row interface-config-row"><div id="gxl_proto"><label for="gx_proto">Protokoll</label><select id="gx_proto"><option value="UART_A0">UART_A0</option><option value="SPI_A0">SPI_A0</option><option value="SPI_B0">SPI_B0</option><option value="I2C_B0">I2C_B0</option></select></div><div id="gxl_role"><label for="gx_role">Rolle</label><select id="gx_role"><option value="Master">Master</option><option value="Slave">Slave</option></select></div><div id="gxl_mode"><label for="gx_mode">Ablauf</label><select id="gx_mode"><option value="Polling">Polling</option><option value="Interrupt">Interrupt</option></select></div><div id="gxl_clk"><label for="gx_clk">Modultakt</label><select id="gx_clk"><option value="1048576">SMCLK 1 MHz</option><option value="8000000">SMCLK 8 MHz</option><option value="32768">ACLK 32768 Hz</option></select></div><div id="gxl_len"><label for="gx_len">Paketlänge (Byte)</label><input id="gx_len" value="8"></div><div id="gxl_baud"><label for="gx_baud">UART-Baudrate</label><select id="gx_baud"><option value="9600">9600</option><option value="19200">19200</option><option value="38400">38400</option><option value="57600">57600</option><option value="115200">115200</option></select></div><div id="gxl_par"><label for="gx_par">Parität</label><select id="gx_par"><option value="keine">keine</option><option value="gerade">gerade</option><option value="ungerade">ungerade</option></select></div><div id="gxl_bits"><label for="gx_bits">Datenbits</label><select id="gx_bits"><option value="8">8</option><option value="7">7</option></select></div><div id="gxl_stop"><label for="gx_stop">Stoppbits</label><select id="gx_stop"><option value="1">1</option><option value="2">2</option></select></div><div id="gxl_order"><label for="gx_order">Bitreihenfolge</label><select id="gx_order"><option value="Auto">Auto</option><option value="MSB">MSB</option><option value="LSB">LSB</option></select></div><div id="gxl_spim"><label for="gx_spim">SPI-Modus</label><select id="gx_spim"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option></select></div><div id="gxl_wire"><label for="gx_wire">SPI-Leitungen</label><select id="gx_wire"><option value="3">3</option><option value="4 (STE low)">4 (STE low)</option><option value="4 (STE high)">4 (STE high)</option></select></div><div id="gxl_rate"><label for="gx_rate">Bustakt SPI/I²C (Hz)</label><input id="gx_rate" value="100000"></div><div id="gxl_addr"><label for="gx_addr">I²C-Adresse (Hex)</label><input id="gx_addr" value="48"></div></div>
+<div id="gx_pins" class="result"></div><p id="gx_warn" class="small muted"></p>
+<h3>main.c</h3><pre id="gx_main"></pre><div class="actions"><button type="button" onclick="copyText('gx_main',this)">main.c kopieren</button><button type="button" class="secondary" data-gx="main.c">main.c herunterladen</button></div>
+<h3>comm.h</h3><pre id="gx_head"></pre><div class="actions"><button type="button" onclick="copyText('gx_head',this)">comm.h kopieren</button><button type="button" class="secondary" data-gx="comm.h">comm.h herunterladen</button></div>
+</div><div class="config-panel"><h3>TI-Beispielprogramme</h3><p class="muted">Originalcode von Texas Instruments, unverändert übernommen.</p>
+<h3>UART</h3>
+<details class="tech-details"><summary>Echo per RX-Interrupt, 115200 oder 9600 Baud</summary><p class="small muted">msp430fr413x_eusci_uart_standard_transceiver.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti1',this)">Code kopieren</button></div><pre id="ti1">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_A0, UART Echo received character
+//                     (ACLK 9600/SMCLK 9600/SMCLK 115200)
+//
+//   Description: The device will wait in LPM0/LPM3 (based on clock source)
+//   until a UART character is received.
+//   Then the device will echo the received character.
+//   The UART can operate using ACLK at 9600, SMCLK at 115200 or SMCLK at 9600.
+//   To configure the UART mode, change the following line:
+//
+//      #define UART_MODE       SMCLK_115200
+//      to any of:
+//      #define UART_MODE       SMCLK_115200
+//      #define UART_MODE       SMCLK_9600
+//      #define UART_MODE       MODCLK_9600
+//
+//   UART RX ISR is used to handle communication.
+//   ACLK = 32.768kHz, MCLK = SMCLK = DCO 16MHz.
+//
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//            /|\ |             P1.1|&lt;-- Receive Data (UCA0RXD)
+//             |  |                 |
+//             ---|RST          P1.0|--&gt; Transmit Data (UCA0TXD)
+//                |                 |
+//                |                 |
+//                |                 |
+//   Error LED  &lt;-|P1.2             |
+//                |                 |
+//                |                 |
+//
+//   Nima Eskandari and Ryan Meredith
+//   Texas Instruments Inc.
+//   November 2017
+//   Built with CCS V7.3
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+
+//******************************************************************************
+// UART Initialization *********************************************************
+//******************************************************************************
+
+#define LED_OUT     P1OUT
+#define LED_DIR     P1DIR
+#define LED_PIN     BIT2
+
+#define SMCLK_115200     0
+#define SMCLK_9600       1
+
+#define UART_MODE       SMCLK_115200//SMCLK_9600//
+
+void initUART()
+{
+    // Configure USCI_A0 for UART mode
+    UCA0CTLW0 |= UCSWRST;                      // Put eUSCI in reset
+#if UART_MODE == SMCLK_115200
+
+    UCA0CTLW0 |= UCSSEL__SMCLK;               // CLK = SMCLK
+    // Baud Rate Setting
+    // Use Table 21-5
+    UCA0BRW = 8;
+    UCA0MCTLW |= UCOS16 | UCBRF_10 | 0xF700;   //0xF700 is UCBRSx = 0xF7
+
+#elif UART_MODE == SMCLK_9600
+
+    UCA0CTLW0 |= UCSSEL__SMCLK;               // CLK = SMCLK
+    // Baud Rate Setting
+    // Use Table 21-5
+    UCA0BRW = 104;
+    UCA0MCTLW |= UCOS16 | UCBRF_2 | 0xD600;   //0xD600 is UCBRSx = 0xD6
+#else
+    # error "Please specify baud rate to 115200 or 9600"
+#endif
+
+    UCA0CTLW0 &amp;= ~UCSWRST;                    // Initialize eUSCI
+    UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+}
+
+//******************************************************************************
+// Device Initialization *******************************************************
+//******************************************************************************
+
+void initGPIO()
+{
+    LED_DIR |= LED_PIN;
+    LED_OUT &amp;= ~LED_PIN;
+
+    // USCI_A0 UART operation
+    P1SEL0 |= BIT0 | BIT1;
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+}
+
+void initClockTo16MHz()
+{
+    // Configure one FRAM waitstate as required by the device datasheet for MCLK
+    // operation beyond 8MHz _before_ configuring the clock system.
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    __bis_SR_register(SCG0);    // disable FLL
+    CSCTL3 |= SELREF__REFOCLK;  // Set REFO as FLL reference source
+    CSCTL0 = 0;                 // clear DCO and MOD registers
+    CSCTL1 &amp;= ~(DCORSEL_7);     // Clear DCO frequency select bits first
+    CSCTL1 |= DCORSEL_5;        // Set DCO = 16MHz
+    CSCTL2 = FLLD_0 + 487;      // set to fDCOCLKDIV = (FLLN + 1)*(fFLLREFCLK/n)
+                                //                   = (487 + 1)*(32.768 kHz/1)
+                                //                   = 16 MHz
+    __delay_cycles(3);
+    __bic_SR_register(SCG0);                        // enable FLL
+    while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1));      // FLL locked
+
+    CSCTL4 = SELMS__DCOCLKDIV | SELA__REFOCLK;
+}
+
+//******************************************************************************
+// Main ************************************************************************
+// Enters LPM0 if SMCLK is used and waits for UART interrupts. If ACLK is used *
+// then the device will enter LPM3 mode instead. The UART RX interrupt handles *
+// the received character and echoes it.                                       *
+//******************************************************************************
+
+int main(void)
+{
+  WDTCTL = WDTPW | WDTHOLD;                 // Stop Watchdog
+
+  initGPIO();
+  initClockTo16MHz();
+  initUART();
+
+#if UART_MODE == SMCLK_9600
+    __bis_SR_register(LPM0_bits + GIE);       // Since ACLK is source, enter LPM0, interrupts enabled
+#else
+    __bis_SR_register(LPM0_bits + GIE);       // Since SMCLK is source, enter LPM0, interrupts enabled
+#endif
+  __no_operation();                         // For debugger
+}
+
+//******************************************************************************
+// UART Interrupt ***********************************************************
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCA0IV, USCI_UART_UCTXCPTIFG))
+  {
+    case USCI_NONE: break;
+    case USCI_UART_UCRXIFG:
+      while(!(UCA0IFG&amp;UCTXIFG));
+      UCA0TXBUF = UCA0RXBUF;
+      __no_operation();
+      break;
+    case USCI_UART_UCTXIFG: break;
+    case USCI_UART_UCSTTIFG: break;
+    case USCI_UART_UCTXCPTIFG: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>Echo bei 9600 Baud, 8 MHz, LPM3</summary><p class="small muted">msp430fr413x_euscia0_uart_01.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti2',this)">Code kopieren</button></div><pre id="ti2">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_A0 UART echo at 9600 baud using BRCLK = 8MHz
+//
+//  Description: This demo echoes back characters received via a PC serial port.
+//  SMCLK/ DCO is used as a clock source and the device is put in LPM3
+//  The auto-clock enable feature is used by the eUSCI and SMCLK is turned off
+//  when the UART is idle and turned on when a receive edge is detected.
+//  Note that level shifter hardware is needed to shift between RS232 and MSP
+//  voltage levels.
+//
+//  The example code shows proper initialization of registers
+//  and interrupts to receive and transmit data.
+//  To test code in LPM3, disconnect the debugger.
+//
+//  ACLK = REFO = 32768Hz, MCLK = DCODIV = SMCLK = 8MHz.
+//
+//                MSP430FR4133
+//             -----------------
+//         /|\|                 |
+//          | |                 |
+//          --|RST              |
+//            |                 |
+//            |                 |
+//            |     P1.0/UCA0TXD|----&gt; PC (echo)
+//            |     P1.1/UCA0RXD|&lt;---- PC
+//            |                 |
+//
+//   Darren Lu
+//   Texas Instruments Inc.
+//   June 2014
+//   Built with IAR Embedded Workbench v6.10 &amp; Code Composer Studio v6.0
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+
+void Init_GPIO();
+
+int main(void)
+{
+  WDTCTL = WDTPW | WDTHOLD;                // Stop watchdog timer
+
+  // Configure GPIO
+  Init_GPIO();
+  PM5CTL0 &amp;= ~LOCKLPM5;                    // Disable the GPIO power-on default high-impedance mode
+                                           // to activate 1previously configured port settings
+
+  __bis_SR_register(SCG0);                 // disable FLL
+  CSCTL3 |= SELREF__REFOCLK;               // Set REFO as FLL reference source
+  CSCTL0 = 0;                              // clear DCO and MOD registers
+  CSCTL1 &amp;= ~(DCORSEL_7);                  // Clear DCO frequency select bits first
+  CSCTL1 |= DCORSEL_3;                     // Set DCO = 8MHz
+  CSCTL2 = FLLD_0 + 243;                   // DCODIV = 8MHz
+  __delay_cycles(3);
+  __bic_SR_register(SCG0);                 // enable FLL
+  while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1)); // Poll until FLL is locked
+
+  CSCTL4 = SELMS__DCOCLKDIV | SELA__REFOCLK; // set default REFO(~32768Hz) as ACLK source, ACLK = 32768Hz
+                                           // default DCODIV as MCLK and SMCLK source
+
+  // Configure UART pins
+  P1SEL0 |= BIT0 | BIT1;                    // set 2-UART pin as second function
+
+  // Configure UART
+  UCA0CTLW0 |= UCSWRST;
+  UCA0CTLW0 |= UCSSEL__SMCLK;
+  
+  // Baud Rate calculation
+  // 8000000/(16*9600) = 52.083
+  // Fractional portion = 0.083
+  // User's Guide Table 14-4: UCBRSx = 0x49
+  // UCBRFx = int ( (52.083-52)*16) = 1
+  UCA0BR0 = 52;                             // 8000000/16/9600
+  UCA0BR1 = 0x00;
+  UCA0MCTLW = 0x4900 | UCOS16 | UCBRF_1;
+
+  UCA0CTLW0 &amp;= ~UCSWRST;                    // Initialize eUSCI
+  UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+
+  __bis_SR_register(LPM3_bits|GIE);         // Enter LPM3, interrupts enabled
+  __no_operation();                         // For debugger
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCA0IV,USCI_UART_UCTXCPTIFG))
+  {
+    case USCI_NONE: break;
+    case USCI_UART_UCRXIFG:
+      while(!(UCA0IFG&amp;UCTXIFG));
+      UCA0TXBUF = UCA0RXBUF;
+      __no_operation();
+      break;
+    case USCI_UART_UCTXIFG: break;
+    case USCI_UART_UCSTTIFG: break;
+    case USCI_UART_UCTXCPTIFG: break;
+    default: break;
+  }
+}
+
+void Init_GPIO()
+{
+    P1DIR = 0xFF; P2DIR = 0xFF; P3DIR = 0xFF; P4DIR = 0xFF;
+    P5DIR = 0xFF; P6DIR = 0xFF; P7DIR = 0xFF; P8DIR = 0xFF;
+    P1REN = 0xFF; P2REN = 0xFF; P3REN = 0xFF; P4REN = 0xFF;
+    P5REN = 0xFF; P6REN = 0xFF; P7REN = 0xFF; P8REN = 0xFF;
+    P1OUT = 0x00; P2OUT = 0x00; P3OUT = 0x00; P4OUT = 0x00;
+    P5OUT = 0x00; P6OUT = 0x00; P7OUT = 0x00; P8OUT = 0x00;
+}
+</pre></details>
+<details class="tech-details"><summary>Loopback-Test bei 115200 Baud</summary><p class="small muted">msp430fr413x_euscia0_uart_03.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti3',this)">Code kopieren</button></div><pre id="ti3">//******************************************************************************
+//   MSP430FR413x Demo - USCI_A0 External Loopback test @ 115200 baud
+//
+//  Description: This demo connects TX to RX of the MSP430 UART
+//  The example code shows proper initialization of registers
+//  and interrupts to receive and transmit data. If data is incorrect P4.0 LED is
+//  turned ON.
+//  ACLK = n/a, MCLK = SMCLK = BRCLK = DCODIV ~1MHz.
+//
+//                MSP430FR4133
+//             -----------------
+//         /|\|                 |
+//          | |                 |
+//          --|RST              |
+//            |                 |
+//            |                 |
+//            |     P1.0/UCA0TXD|----
+//            |                 |   |
+//            |     P1.1/UCA0RXD|----
+//            |                 |
+//            |            P4.0 |--&gt; LED
+//            |                 |
+
+//   Darren Lu
+//   Texas Instruments Inc.
+//   June 2014
+//   Built with IAR Embedded Workbench v6.10 &amp; Code Composer Studio v6.0
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+unsigned char RXData = 0;
+unsigned char TXData = 1;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;                 // Stop watchdog timer
+
+    PM5CTL0 &amp;= ~LOCKLPM5;                     // Disable the GPIO power-on default high-impedance mode
+                                              // to activate previously configured port settings
+    P4DIR |= BIT0;
+    P4OUT &amp;= ~BIT0;                           // P4.0 out low
+
+    // Configure UART pins
+    P1SEL0 |= BIT0 | BIT1;                    // set 2-UART pin as second function
+
+    // Configure UART
+    UCA0CTLW0 |= UCSWRST;                     // Put eUSCI in reset
+    UCA0CTLW0 |= UCSSEL__SMCLK;               
+    // Baud Rate calculation
+    UCA0BR0 = 8;                              // 1000000/115200 = 8.68
+    UCA0MCTLW = 0xD600;                       // 1000000/115200 - INT(1000000/115200)=0.68
+                                              // UCBRSx value = 0xD6 (See UG)
+    UCA0BR1 = 0;
+    UCA0CTLW0 &amp;= ~UCSWRST;                    // Initialize eUSCI
+    UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+
+    while (1)
+    {
+        while(!(UCA0IFG &amp; UCTXIFG));
+        UCA0TXBUF = TXData;                   // Load data onto buffer
+
+        __bis_SR_register(LPM0_bits|GIE);     // Enter LPM0
+        __no_operation();                     // For debugger
+    }
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    switch(__even_in_range(UCA0IV,USCI_UART_UCTXCPTIFG))
+    {
+        case USCI_NONE: break;
+        case USCI_UART_UCRXIFG:
+              UCA0IFG &amp;=~ UCRXIFG;            // Clear interrupt
+              RXData = UCA0RXBUF;             // Clear buffer
+              if(RXData != TXData)            // Check value
+              {
+                  P4OUT |= BIT0;              // If incorrect turn on P4.0
+                  while(1);                   // trap CPU
+              }
+              TXData++;                             // increment data byte
+              __bic_SR_register_on_exit(LPM0_bits); // Exit LPM0 on reti
+              break;
+        case USCI_UART_UCTXIFG: break;
+        case USCI_UART_UCSTTIFG: break;
+        case USCI_UART_UCTXCPTIFG: break;
+    }
+}
+</pre></details>
+<h3>SPI</h3>
+<details class="tech-details"><summary>B0: Master mit Kommandos und mehreren Bytes</summary><p class="small muted">msp430fr413x_eusci_spi_standard_master.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti4',this)">Code kopieren</button></div><pre id="ti4">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_B0, SPI 4-Wire Master multiple byte RX/TX
+//
+//   Description: SPI master communicates to SPI slave sending and receiving
+//   3 different messages of different length. SPI master will enter LPM0 mode
+//   while waiting for the messages to be sent/receiving using SPI interrupt.
+//   SPI Master will initially wait for a port interrupt in LPM0 mode before
+//   starting the SPI communication.
+//   ACLK = NA, MCLK = SMCLK = DCO 16MHz.
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//            /|\ |             P1.1|-&gt; Comms LED
+//             |  |                 |
+//             ---|RST          P5.4|-&gt; Slave Reset (GPIO)
+//                |                 |
+//                |             P5.2|-&gt; Data Out (UCB0SIMO)
+//                |                 |
+//       Button -&gt;|P1.3         P5.3|&lt;- Data In (UCB0SOMI)
+//   Button LED &lt;-|P1.0             |
+//                |             P5.1|-&gt; Serial Clock Out (UCB0CLK)
+//                |                 |
+//                |             P5.0|-&gt; Slave Chip Select (GPIO)
+//
+//   Nima Eskandari and Ryan Meredith
+//   Texas Instruments Inc.
+//   November 2017
+//   Built with CCS V7.3
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+#include &lt;stdint.h&gt;
+
+//******************************************************************************
+// Pin Config ******************************************************************
+//******************************************************************************
+
+#define SLAVE_RST_OUT   P5OUT
+#define SLAVE_RST_DIR   P5DIR
+#define SLAVE_RST_PIN   BIT4
+
+#define BUTTON_DIR      P1DIR
+#define BUTTON_OUT      P1OUT
+#define BUTTON_REN      P1REN
+#define BUTTON_PIN      BIT3
+#define BUTTON_IES      P1IES
+#define BUTTON_IE       P1IE
+#define BUTTON_IFG      P1IFG
+#define BUTTON_VECTOR   PORT1_VECTOR
+
+#define BUTTON_LED_OUT  P1OUT
+#define BUTTON_LED_DIR  P1DIR
+#define BUTTON_LED_PIN  BIT0
+
+#define COMMS_LED_OUT   P1OUT
+#define COMMS_LED_DIR   P1DIR
+#define COMMS_LED_PIN   BIT1
+
+#define SLAVE_CS_OUT    P5OUT
+#define SLAVE_CS_DIR    P5DIR
+#define SLAVE_CS_PIN    BIT0
+
+//******************************************************************************
+// Example Commands ************************************************************
+//******************************************************************************
+
+#define DUMMY   0xFF
+
+/* CMD_TYPE_X_SLAVE are example commands the master sends to the slave.
+ * The slave will send example SlaveTypeX buffers in response.
+ *
+ * CMD_TYPE_X_MASTER are example commands the master sends to the slave.
+ * The slave will initialize itself to receive MasterTypeX example buffers.
+ * */
+
+#define CMD_TYPE_0_SLAVE              0
+#define CMD_TYPE_1_SLAVE              1
+#define CMD_TYPE_2_SLAVE              2
+
+#define CMD_TYPE_0_MASTER              3
+#define CMD_TYPE_1_MASTER              4
+#define CMD_TYPE_2_MASTER              5
+
+#define TYPE_0_LENGTH              1
+#define TYPE_1_LENGTH              2
+#define TYPE_2_LENGTH              6
+
+#define MAX_BUFFER_SIZE     20
+
+/* MasterTypeX are example buffers initialized in the master, they will be
+ * sent by the master to the slave.
+ * SlaveTypeX are example buffers initialized in the slave, they will be
+ * sent by the slave to the master.
+ * */
+
+uint8_t MasterType0 [TYPE_0_LENGTH] = {0x11};
+uint8_t MasterType1 [TYPE_1_LENGTH] = {8, 9};
+uint8_t MasterType2 [TYPE_2_LENGTH] = {'F', '4' , '1' , '9', '2', 'B'};
+
+uint8_t SlaveType2 [TYPE_2_LENGTH] = {0};
+uint8_t SlaveType1 [TYPE_1_LENGTH] = {0};
+uint8_t SlaveType0 [TYPE_0_LENGTH] = {0};
+
+
+//******************************************************************************
+// General SPI State Machine ***************************************************
+//******************************************************************************
+
+typedef enum SPI_ModeEnum{
+    IDLE_MODE,
+    TX_REG_ADDRESS_MODE,
+    RX_REG_ADDRESS_MODE,
+    TX_DATA_MODE,
+    RX_DATA_MODE,
+    TIMEOUT_MODE
+} SPI_Mode;
+
+
+/* Used to track the state of the software state machine*/
+SPI_Mode MasterMode = IDLE_MODE;
+
+/* The Register Address/Command to use*/
+uint8_t TransmitRegAddr = 0;
+
+/* ReceiveBuffer: Buffer used to receive data in the ISR
+ * RXByteCtr: Number of bytes left to receive
+ * ReceiveIndex: The index of the next byte to be received in ReceiveBuffer
+ * TransmitBuffer: Buffer used to transmit data in the ISR
+ * TXByteCtr: Number of bytes left to transfer
+ * TransmitIndex: The index of the next byte to be transmitted in TransmitBuffer
+ * */
+uint8_t ReceiveBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t RXByteCtr = 0;
+uint8_t ReceiveIndex = 0;
+uint8_t TransmitBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t TXByteCtr = 0;
+uint8_t TransmitIndex = 0;
+
+/* SPI Write and Read Functions */
+
+/* For slave device, writes the data specified in *reg_data
+ *
+ * reg_addr: The register or command to send to the slave.
+ *           Example: CMD_TYPE_0_MASTER
+ * *reg_data: The buffer to write
+ *           Example: MasterType0
+ * count: The length of *reg_data
+ *           Example: TYPE_0_LENGTH
+ *  */
+SPI_Mode SPI_Master_WriteReg(uint8_t reg_addr, uint8_t *reg_data, uint8_t count);
+
+/* For slave device, read the data specified in slaves reg_addr.
+ * The received data is available in ReceiveBuffer
+ *
+ * reg_addr: The register or command to send to the slave.
+ *           Example: CMD_TYPE_0_SLAVE
+ * count: The length of data to read
+ *           Example: TYPE_0_LENGTH
+ *  */
+SPI_Mode SPI_Master_ReadReg(uint8_t reg_addr, uint8_t count);
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count);
+void SendUCB0Data(uint8_t val);
+
+void SendUCB0Data(uint8_t val)
+{
+    while (!(UCB0IFG &amp; UCTXIFG));              // USCI_B0 TX buffer ready?
+    UCB0TXBUF = val;
+}
+
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count)
+{
+    uint8_t copyIndex = 0;
+    for (copyIndex = 0; copyIndex &lt; count; copyIndex++)
+    {
+        dest[copyIndex] = source[copyIndex];
+    }
+}
+
+
+SPI_Mode SPI_Master_WriteReg(uint8_t reg_addr, uint8_t *reg_data, uint8_t count)
+{
+    MasterMode = TX_REG_ADDRESS_MODE;
+    TransmitRegAddr = reg_addr;
+
+    //Copy register data to TransmitBuffer
+    CopyArray(reg_data, TransmitBuffer, count);
+
+    TXByteCtr = count;
+    RXByteCtr = 0;
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+
+    SLAVE_CS_OUT &amp;= ~(SLAVE_CS_PIN);
+    SendUCB0Data(TransmitRegAddr);
+
+    __bis_SR_register(CPUOFF + GIE);              // Enter LPM0 w/ interrupts
+
+    SLAVE_CS_OUT |= SLAVE_CS_PIN;
+    return MasterMode;
+}
+
+SPI_Mode SPI_Master_ReadReg(uint8_t reg_addr, uint8_t count)
+{
+    MasterMode = TX_REG_ADDRESS_MODE;
+    TransmitRegAddr = reg_addr;
+    RXByteCtr = count;
+    TXByteCtr = 0;
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+
+    SLAVE_CS_OUT &amp;= ~(SLAVE_CS_PIN);
+    SendUCB0Data(TransmitRegAddr);
+
+    __bis_SR_register(CPUOFF + GIE);              // Enter LPM0 w/ interrupts
+
+    SLAVE_CS_OUT |= SLAVE_CS_PIN;
+    return MasterMode;
+}
+
+//******************************************************************************
+// Device Initialization *******************************************************
+//******************************************************************************
+
+void initSPI()
+{
+    //Clock Polarity: The inactive state is high
+    //MSB First, 8-bit, Master, 3-pin mode, Synchronous
+    UCB0CTLW0 = UCSWRST;                       // **Put state machine in reset**
+    UCB0CTLW0 |= UCCKPL | UCMSB | UCSYNC
+                | UCMST | UCSSEL__SMCLK;      // 3-pin, 8-bit SPI Slave
+    UCB0BRW = 0x20;
+    //UCB0MCTLW = 0;
+    UCB0CTLW0 &amp;= ~UCSWRST;                     // **Initialize USCI state machine**
+    UCB0IE |= UCRXIE;                          // Enable USCI0 RX interrupt
+}
+
+
+void initGPIO()
+{
+    //LEDs
+    COMMS_LED_DIR |= COMMS_LED_PIN;
+    COMMS_LED_OUT &amp;= ~COMMS_LED_PIN;
+
+    BUTTON_LED_DIR |= BUTTON_LED_PIN;
+    BUTTON_LED_OUT &amp;= ~BUTTON_LED_PIN;
+
+    // Configure SPI
+    P5SEL0 |= BIT1 | BIT2 | BIT3;
+
+    SLAVE_RST_DIR |= SLAVE_RST_PIN;
+    SLAVE_RST_OUT |= SLAVE_RST_PIN;
+
+    SLAVE_CS_DIR |= SLAVE_CS_PIN;
+    SLAVE_CS_OUT |= SLAVE_CS_PIN;
+
+    //Button to initiate transfer
+    BUTTON_DIR &amp;= ~(BUTTON_PIN);            // button input
+    BUTTON_OUT |= BUTTON_PIN;               // button pull up
+    BUTTON_REN |= BUTTON_PIN;               // button pull up/down resistor enable
+    BUTTON_IES |= BUTTON_PIN;               // button Hi/lo edge
+    BUTTON_IFG &amp;= ~BUTTON_PIN;              // button IFG cleared
+    BUTTON_IE  |= BUTTON_PIN;               // button interrupt enabled
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+}
+
+void initClockTo16MHz()
+{
+    // Configure one FRAM waitstate as required by the device datasheet for MCLK
+    // operation beyond 8MHz _before_ configuring the clock system.
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    __bis_SR_register(SCG0);    // disable FLL
+    CSCTL3 |= SELREF__REFOCLK;  // Set REFO as FLL reference source
+    CSCTL0 = 0;                 // clear DCO and MOD registers
+    CSCTL1 &amp;= ~(DCORSEL_7);     // Clear DCO frequency select bits first
+    CSCTL1 |= DCORSEL_5;        // Set DCO = 16MHz
+    CSCTL2 = FLLD_0 + 487;      // set to fDCOCLKDIV = (FLLN + 1)*(fFLLREFCLK/n)
+                                //                   = (487 + 1)*(32.768 kHz/1)
+                                //                   = 16 MHz
+
+    __delay_cycles(3);
+    __bic_SR_register(SCG0);                        // enable FLL
+    while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1));      // FLL locked
+}
+
+
+//******************************************************************************
+// Main ************************************************************************
+// Send and receive three messages containing the example commands *************
+//******************************************************************************
+
+
+int main(void) {
+    WDTCTL = WDTPW | WDTHOLD;   // Stop watchdog timer
+
+    initClockTo16MHz();
+    initGPIO();
+    initSPI();
+
+    SLAVE_RST_OUT &amp;= ~SLAVE_RST_PIN;        // Now with SPI signals initialized,
+    __delay_cycles(100000);
+    SLAVE_RST_OUT |= SLAVE_RST_PIN;         // reset slave
+    __delay_cycles(100000);                 // Wait for slave to initialize
+
+    COMMS_LED_OUT |= COMMS_LED_PIN;
+    __bis_SR_register(LPM0_bits + GIE);       // CPU off, enable interrupts
+    SPI_Master_ReadReg(CMD_TYPE_2_SLAVE, TYPE_2_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType2, TYPE_2_LENGTH);
+
+    SPI_Master_ReadReg(CMD_TYPE_1_SLAVE, TYPE_1_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType1, TYPE_1_LENGTH);
+
+    SPI_Master_ReadReg(CMD_TYPE_0_SLAVE, TYPE_0_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType0, TYPE_0_LENGTH);
+
+    SPI_Master_WriteReg(CMD_TYPE_2_MASTER, MasterType2, TYPE_2_LENGTH);
+    SPI_Master_WriteReg(CMD_TYPE_1_MASTER, MasterType1, TYPE_1_LENGTH);
+    SPI_Master_WriteReg(CMD_TYPE_0_MASTER, MasterType0, TYPE_0_LENGTH);
+    __bis_SR_register(LPM0_bits + GIE);
+    __no_operation();
+
+    return 0;
+}
+
+
+//******************************************************************************
+// SPI Interrupt ***************************************************************
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_B0_VECTOR
+__interrupt void USCI_B0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCI_B0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    uint8_t ucb0_rx_val = 0;
+    switch(__even_in_range(UCB0IV, USCI_SPI_UCTXIFG))
+    {
+        case USCI_NONE: break;
+        case USCI_SPI_UCRXIFG:
+            ucb0_rx_val = UCB0RXBUF;
+            UCB0IFG &amp;= ~UCRXIFG;
+            switch (MasterMode)
+            {
+                case TX_REG_ADDRESS_MODE:
+                    if (RXByteCtr)
+                    {
+                        MasterMode = RX_DATA_MODE;   // Need to start receiving now
+                        //Send Dummy To Start
+                        __delay_cycles(2000000);
+                        SendUCB0Data(DUMMY);
+                    }
+                    else
+                    {
+                        MasterMode = TX_DATA_MODE;        // Continue to transmision with the data in Transmit Buffer
+                        //Send First
+                        SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+                        TXByteCtr--;
+                    }
+                    break;
+
+                case TX_DATA_MODE:
+                    if (TXByteCtr)
+                    {
+                      SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+                      TXByteCtr--;
+                    }
+                    else
+                    {
+                      //Done with transmission
+                      MasterMode = IDLE_MODE;
+                      __bic_SR_register_on_exit(CPUOFF);      // Exit LPM0
+                    }
+                    break;
+
+                case RX_DATA_MODE:
+                    if (RXByteCtr)
+                    {
+                        ReceiveBuffer[ReceiveIndex++] = ucb0_rx_val;
+                        //Transmit a dummy
+                        RXByteCtr--;
+                    }
+                    if (RXByteCtr == 0)
+                    {
+                        MasterMode = IDLE_MODE;
+                        __bic_SR_register_on_exit(CPUOFF);      // Exit LPM0
+                    }
+                    else
+                    {
+                        SendUCB0Data(DUMMY);
+                    }
+                    break;
+
+                default:
+                    __no_operation();
+                    break;
+            }
+            __delay_cycles(1000);
+            break;
+        case USCI_SPI_UCTXIFG:
+            break;
+        default: break;
+    }
+}
+
+
+//******************************************************************************
+// PORT1 Interrupt *************************************************************
+// Interrupt occurs on button press and initiates the SPI data transfer ********
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=BUTTON_VECTOR
+__interrupt void Button_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(BUTTON_VECTOR))) Button_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    BUTTON_LED_OUT |= BUTTON_LED_PIN;
+    BUTTON_IFG &amp;= ~BUTTON_PIN;                  // button IFG cleared
+    BUTTON_IE &amp;= ~BUTTON_PIN;
+    //Initiate
+    __bic_SR_register_on_exit(LPM0_bits);       // Exit LPM0
+}
+</pre></details>
+<details class="tech-details"><summary>B0: Slave zum Kommando-Protokoll (4-Draht)</summary><p class="small muted">msp430fr413x_eusci_spi_standard_slave.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti5',this)">Code kopieren</button></div><pre id="ti5">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_B0, SPI 4-Wire Slave multiple byte RX/TX
+//
+//   Description: SPI master communicates to SPI slave sending and receiving
+//   3 different messages of different length. SPI slave will enter LPM0
+//   while waiting for the messages to be sent/receiving using SPI interrupt.
+//   ACLK = NA, MCLK = SMCLK = DCO 16MHz.
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//            /|\ |             RST |&lt;- Master's GPIO (To reset slave)
+//             |  |                 |
+//             ---|RST          P5.2|&lt;- Data In (UCB0SIMO)
+//                |                 |
+//                |             P5.3|-&gt; Data Out (UCB0SOMI)
+//                |                 |
+//                |             P5.1|&lt;- Serial Clock In (UCB0CLK)
+//                |                 |
+//                |             P5.0|&lt;- Master's GPIO (UCB0STE)
+//
+//   Nima Eskandari and Ryan Meredith
+//   Texas Instruments Inc.
+//   January 2018
+//   Built with CCS V7.3
+//******************************************************************************
+
+#include &lt;msp430.h&gt; 
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+//******************************************************************************
+// Pin Config ******************************************************************
+//******************************************************************************
+
+#define LED_OUT     P1OUT
+#define LED_DIR     P1DIR
+#define LED0_PIN    BIT0
+#define LED1_PIN    BIT1
+#define LED2_PIN    BIT2
+
+//******************************************************************************
+// Example Commands ************************************************************
+//******************************************************************************
+
+#define DUMMY   0xFF
+
+/* CMD_TYPE_X_SLAVE are example commands the master sends to the slave.
+ * The slave will send example SlaveTypeX buffers in response.
+ *
+ * CMD_TYPE_X_MASTER are example commands the master sends to the slave.
+ * The slave will initialize itself to receive MasterTypeX example buffers.
+ * */
+
+#define CMD_TYPE_0_SLAVE              0
+#define CMD_TYPE_1_SLAVE              1
+#define CMD_TYPE_2_SLAVE              2
+
+#define CMD_TYPE_0_MASTER              3
+#define CMD_TYPE_1_MASTER              4
+#define CMD_TYPE_2_MASTER              5
+
+#define TYPE_0_LENGTH              1
+#define TYPE_1_LENGTH              2
+#define TYPE_2_LENGTH              6
+
+#define MAX_BUFFER_SIZE     20
+
+/* MasterTypeX are example buffers initialized in the master, they will be
+ * sent by the master to the slave.
+ * SlaveTypeX are example buffers initialized in the slave, they will be
+ * sent by the slave to the master.
+ * */
+
+uint8_t MasterType2 [TYPE_2_LENGTH] = {0};
+uint8_t MasterType1 [TYPE_1_LENGTH] = { 0, 0};
+uint8_t MasterType0 [TYPE_0_LENGTH] = { 0};
+
+uint8_t SlaveType2 [TYPE_2_LENGTH] = {'A', 'B', 'C', 'D', '1', '2'};
+uint8_t SlaveType1 [TYPE_1_LENGTH] = {0x15, 0x16};
+uint8_t SlaveType0 [TYPE_0_LENGTH] = {12};
+
+//******************************************************************************
+// General SPI State Machine ***************************************************
+//******************************************************************************
+
+typedef enum SPI_ModeEnum{
+    IDLE_MODE,
+    TX_REG_ADDRESS_MODE,
+    RX_REG_ADDRESS_MODE,
+    TX_DATA_MODE,
+    RX_DATA_MODE,
+    TIMEOUT_MODE
+} SPI_Mode;
+
+/* Used to track the state of the software state machine*/
+SPI_Mode SlaveMode = RX_REG_ADDRESS_MODE;
+
+/* The Register Address/Command to use*/
+uint8_t ReceiveRegAddr = 0;
+
+/* ReceiveBuffer: Buffer used to receive data in the ISR
+ * RXByteCtr: Number of bytes left to receive
+ * ReceiveIndex: The index of the next byte to be received in ReceiveBuffer
+ * TransmitBuffer: Buffer used to transmit data in the ISR
+ * TXByteCtr: Number of bytes left to transfer
+ * TransmitIndex: The index of the next byte to be transmitted in TransmitBuffer
+ * */
+uint8_t ReceiveBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t RXByteCtr = 0;
+uint8_t ReceiveIndex = 0;
+uint8_t TransmitBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t TXByteCtr = 0;
+uint8_t TransmitIndex = 0;
+
+/* Initialized the software state machine according to the received cmd
+ *
+ * cmd: The command/register address received
+ * */
+void SPI_Slave_ProcessCMD(uint8_t cmd);
+
+/* The transaction between the slave and master is completed. Uses cmd
+ * to do post transaction operations. (Place data from ReceiveBuffer
+ * to the corresponding buffer based in the last received cmd)
+ *
+ * cmd: The command/register address corresponding to the completed
+ * transaction
+ */
+void SPI_Slave_TransactionDone(uint8_t cmd);
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count);
+void SendUCB0Data(uint8_t val);
+
+void SendUCB0Data(uint8_t val)
+{
+    while (!(UCB0IFG &amp; UCTXIFG));              // USCI_B0 TX buffer ready?
+    UCB0TXBUF = val;
+}
+
+void SPI_Slave_ProcessCMD(uint8_t cmd)
+{
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+    RXByteCtr = 0;
+    TXByteCtr = 0;
+
+    switch (cmd)
+    {
+        case (CMD_TYPE_0_SLAVE):                        //Send slave device id (This device's id)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_0_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType0, TransmitBuffer, TYPE_0_LENGTH);
+            //Send First Byte
+            SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+            TXByteCtr--;
+            break;
+        case (CMD_TYPE_1_SLAVE):                      //Send slave device time (This device's time)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_1_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType1, TransmitBuffer, TYPE_1_LENGTH);
+            //Send First Byte
+            SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+            TXByteCtr--;
+            break;
+        case (CMD_TYPE_2_SLAVE):                  //Send slave device location (This device's location)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_2_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType2, TransmitBuffer, TYPE_2_LENGTH);
+            //Send First Byte
+            SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+            TXByteCtr--;
+            break;
+        case (CMD_TYPE_0_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_0_LENGTH;
+            break;
+        case (CMD_TYPE_1_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_1_LENGTH;
+            break;
+        case (CMD_TYPE_2_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_2_LENGTH;
+            break;
+        default:
+            __no_operation();
+            break;
+    }
+}
+
+
+void SPI_Slave_TransactionDone(uint8_t cmd)
+{
+    switch (cmd)
+    {
+        case (CMD_TYPE_0_SLAVE):                        //Slave device id was sent(This device's id)
+            break;
+        case (CMD_TYPE_1_SLAVE):                      //Slave device time was sent(This device's time)
+            break;
+        case (CMD_TYPE_2_SLAVE):                  //Send slave device location (This device's location)
+            break;
+        case (CMD_TYPE_0_MASTER):
+            CopyArray(ReceiveBuffer, MasterType0, TYPE_0_LENGTH);
+            break;
+        case (CMD_TYPE_1_MASTER):
+            CopyArray(ReceiveBuffer, MasterType1, TYPE_1_LENGTH);
+            break;
+        case (CMD_TYPE_2_MASTER):
+            CopyArray(ReceiveBuffer, MasterType2, TYPE_2_LENGTH);
+            break;
+        default:
+            __no_operation();
+            break;
+    }
+}
+
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count)
+{
+    uint8_t copyIndex = 0;
+    for (copyIndex = 0; copyIndex &lt; count; copyIndex++)
+    {
+        dest[copyIndex] = source[copyIndex];
+    }
+}
+
+//******************************************************************************
+// Device Initialization *******************************************************
+//******************************************************************************
+
+void initSPI()
+{
+    //Clock Polarity: The inactive state is high
+    //MSB First, 8-bit, Master, 4-pin mode, Synchronous
+    UCB0CTLW0 = UCSWRST;                       // **Put state machine in reset**
+    UCB0CTLW0 |= UCCKPL | UCMSB | UCSYNC | UCMODE_2;    // 4-pin, 8-bit SPI Slave
+    UCB0CTLW0 &amp;= ~UCSWRST;                     // **Initialize USCI state machine**
+    UCB0IE |= UCRXIE;                          // Enable USCI0 RX interrupt
+}
+
+void initGPIO()
+{
+    //LEDs
+    LED_OUT &amp;= ~(LED0_PIN | LED1_PIN | LED2_PIN); // P1 setup for LED &amp; reset output
+    LED_DIR |= (LED0_PIN | LED1_PIN | LED2_PIN);
+
+    // Configure SPI pins
+    P5SEL0 |= BIT0 | BIT1 | BIT2 | BIT3;
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+}
+
+void initClockTo16MHz()
+{
+    // Configure one FRAM waitstate as required by the device datasheet for MCLK
+    // operation beyond 8MHz _before_ configuring the clock system.
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    __bis_SR_register(SCG0);    // disable FLL
+    CSCTL3 |= SELREF__REFOCLK;  // Set REFO as FLL reference source
+    CSCTL0 = 0;                 // clear DCO and MOD registers
+    CSCTL1 &amp;= ~(DCORSEL_7);     // Clear DCO frequency select bits first
+    CSCTL1 |= DCORSEL_5;        // Set DCO = 16MHz
+    CSCTL2 = FLLD_0 + 487;      // set to fDCOCLKDIV = (FLLN + 1)*(fFLLREFCLK/n)
+                                //                   = (487 + 1)*(32.768 kHz/1)
+                                //                   = 16 MHz
+
+    __delay_cycles(3);
+    __bic_SR_register(SCG0);                        // enable FLL
+    while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1));      // FLL locked
+}
+
+
+//******************************************************************************
+// Main ************************************************************************
+// Enters LPM0 and waits for SPI interrupts. The data sent from the master is  *
+// then interpreted and the device will respond accordingly                    *
+//******************************************************************************
+
+int main(void) {
+    WDTCTL = WDTPW | WDTHOLD;   // Stop watchdog timer
+
+    initClockTo16MHz();
+    initGPIO();
+    initSPI();
+
+
+    __bis_SR_register(LPM0_bits + GIE);                 // Enter LPM0, enable interrupts
+    __no_operation();
+    return 0;
+}
+
+//******************************************************************************
+// SPI Interrupt ***************************************************************
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_B0_VECTOR
+__interrupt void USCI_B0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCI_B0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    uint8_t ucb0_rx_val = 0;
+    switch(__even_in_range(UCB0IV, USCI_SPI_UCTXIFG))
+    {
+        case USCI_NONE: break;
+        case USCI_SPI_UCRXIFG:
+            ucb0_rx_val = UCB0RXBUF;
+            UCB0IFG &amp;= ~UCRXIFG;
+            switch (SlaveMode)
+            {
+                case (RX_REG_ADDRESS_MODE):
+                    ReceiveRegAddr = ucb0_rx_val;
+                    SPI_Slave_ProcessCMD(ReceiveRegAddr);
+                    break;
+                case (RX_DATA_MODE):
+                    ReceiveBuffer[ReceiveIndex++] = ucb0_rx_val;
+                    RXByteCtr--;
+                    if (RXByteCtr == 0)
+                    {
+                        //Done Receiving MSG
+                        SlaveMode = RX_REG_ADDRESS_MODE;
+                        SPI_Slave_TransactionDone(ReceiveRegAddr);
+                    }
+                    break;
+                case (TX_DATA_MODE):
+                    if (TXByteCtr &gt; 0)
+                    {
+                        SendUCB0Data(TransmitBuffer[TransmitIndex++]);
+                        TXByteCtr--;
+                    }
+                    if (TXByteCtr == 0)
+                    {
+                        //Done Transmitting MSG
+                        SlaveMode = RX_REG_ADDRESS_MODE;
+                        SPI_Slave_TransactionDone(ReceiveRegAddr);
+                    }
+                    break;
+                default:
+                    __no_operation();
+                    break;
+                }
+            break;
+        case USCI_SPI_UCTXIFG:
+            break;
+        default: break;
+    }
+}
+</pre></details>
+<details class="tech-details"><summary>A0: 3-Draht-Master, hochzählende Daten</summary><p class="small muted">msp430fr413x_euscia0_spi_09.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti6',this)">Code kopieren</button></div><pre id="ti6">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_A0, SPI 3-Wire Master Incremented Data
+//
+//   Description: SPI master talks to SPI slave using 3-wire mode. Incrementing
+//   data is sent by the master starting at 0x01. Received data is expected to
+//   be same as the previous transmission TXData = RXData-1.
+//   USCI RX ISR is used to handle communication with the CPU, normally in LPM0.
+//   ACLK = ~32.768kHz, MCLK = SMCLK = DCO ~ 1MHz.  BRCLK = ACLK/2.
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//             /|\|                 |
+//              | |                 |
+//              --|RST              |
+//                |                 |
+//                |             P1.0|-&gt; Data In (UCA0SIMO)
+//                |                 |
+//                |             P1.1|&lt;- Data OUT (UCA0SOMI)
+//                |                 |
+//                |             P1.2|-&gt; Serial Clock Out (UCA0CLK)
+//
+//
+//   Kathryn Adamsky
+//   Texas Instruments Inc.
+//   June 2016 (Updated)    |   June 2013 (Created)
+//   Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+unsigned char RXData = 0;
+unsigned char TXData;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;                 // Stop watchdog timer
+
+    P1SEL0 |= BIT0 | BIT1 | BIT2;             // set 3-SPI pin as second function
+
+    UCA0CTLW0 |= UCSWRST;                     // **Put state machine in reset**
+    UCA0CTLW0 |= UCMST|UCSYNC|UCCKPL|UCMSB;   // 3-pin, 8-bit SPI master
+                                              // Clock polarity high, MSB
+    UCA0CTLW0 |= UCSSEL__SMCLK;               // Select SMCLK
+    UCA0BR0 = 0x01;                           // /1, fBitClock = fBRCLK/UCBRx
+    UCA0BR1 = 0;
+    UCA0MCTLW = 0;                            // No modulation
+    UCA0CTLW0 &amp;= ~UCSWRST;                    // **Initialize USCI state machine**
+    UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+    TXData = 0x01;                            // Holds TX data
+
+    PM5CTL0 &amp;= ~LOCKLPM5;                     // Disable the GPIO power-on default high-impedance mode
+                                              // to activate previously configured port settings
+    while(1)
+    {
+        UCA0IE |= UCTXIE;                     // Enable TX interrupt
+        __bis_SR_register(LPM0_bits | GIE);   // enable global interrupts, enter LPM0
+        __no_operation();                     // For debug,Remain in LPM0
+        __delay_cycles(2000);                 // Delay before next transmission
+        TXData++;                             // Increment transmit data
+    }
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    switch(__even_in_range(UCA0IV,USCI_SPI_UCTXIFG))
+    {
+        case USCI_NONE: break;                // Vector 0 - no interrupt
+        case USCI_SPI_UCRXIFG:
+              RXData = UCA0RXBUF;
+              UCA0IFG &amp;= ~UCRXIFG;
+              __bic_SR_register_on_exit(LPM0_bits);// Wake up to setup next TX
+              break;
+        case USCI_SPI_UCTXIFG:
+              UCA0TXBUF = TXData;             // Transmit characters
+              UCA0IE &amp;= ~UCTXIE;
+              break;
+        default: break;
+    }
+}
+</pre></details>
+<details class="tech-details"><summary>A0: 3-Draht-Slave, Echo</summary><p class="small muted">msp430fr413x_euscia0_spi_10.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti7',this)">Code kopieren</button></div><pre id="ti7">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_A0, SPI 3-Wire Slave Data Echo
+//
+//   Description: SPI slave talks to SPI master using 3-wire mode. Data received
+//   from master is echoed back.
+//   ACLK = 32.768kHz, MCLK = SMCLK = DCO ~ 1MHz
+//   Note: Ensure slave is powered up before master to prevent delays due to
+//   slave init.
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//            /|\ |                 |
+//             |  |                 |
+//            -|-&gt;|                 |
+//                |                 |
+//                |             P1.0|&lt;- Data In (UCA0SIMO)
+//                |                 |
+//                |             P1.1|-&gt; Data Out (UCA0SOMI)
+//                |                 |
+//                |             P1.2|-&gt; Serial Clock Out (UCA0CLK)
+//
+//
+//   Kathryn Adamsky
+//   Texas Instruments Inc.
+//   June 2016 (Updated)       |      June 2013 (Created)
+//   Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+int main(void)
+{
+    WDTCTL = WDTPW|WDTHOLD;                   // Stop watchdog timer
+
+    P1SEL0 |= BIT0 | BIT1 | BIT2;             // set 3-SPI pin as second function
+
+    UCA0CTLW0 |= UCSWRST;                     // **Put state machine in reset**
+    UCA0CTLW0 |= UCSYNC|UCCKPL|UCMSB;         // 3-pin, 8-bit SPI slave
+                                              // Clock polarity high, MSB
+    UCA0CTLW0 |= UCSSEL__SMCLK;               // Select SMCLK
+    UCA0BR0 = 0x01;                           // /1, fBitClock = fBRCLK/UCBRx
+    UCA0BR1 = 0;
+    UCA0MCTLW = 0;                            // No modulation
+    UCA0CTLW0 &amp;= ~UCSWRST;                    // **Initialize USCI state machine**
+    UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+
+    PM5CTL0 &amp;= ~LOCKLPM5;                     // Disable the GPIO power-on default high-impedance mode
+                                              // to activate previously configured port settings
+
+    __bis_SR_register(LPM0_bits | GIE);       // Enter LPM0, enable interrupts
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    while (!(UCA0IFG&amp;UCTXIFG));               // USCI_A0 TX buffer ready?
+    UCA0TXBUF = UCA0RXBUF;                    // Echo received data
+}
+</pre></details>
+<details class="tech-details"><summary>A0: 4-Draht-Master</summary><p class="small muted">msp430fr413x_euscia0_spi_11.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti8',this)">Code kopieren</button></div><pre id="ti8">//******************************************************************************
+//  MSP430FR413x Demo - eUSCI_A0, SPI 4-Wire Master Incremented Data
+//
+//  Description: SPI master talks to SPI slave using 4-wire mode. Incrementing
+//  data is sent by the master starting at 0x01. Received data is expected to
+//  be same as the previous transmission TXData = RXData-1.
+//  The slave select signal is set to active high.
+//  USCI RX ISR is used to handle communication with the CPU, normally in LPM0.
+//  ACLK = ~32.768kHz, MCLK = SMCLK = DCO ~1MHz.  BRCLK = ACLK/2.
+//
+//
+//                  MSP430FR4133
+//                -----------------
+//            /|\|                 |
+//             | |                 |
+//             --|RST              |
+//               |                 |
+//               |             P1.0|-&gt; Data Out (UCA0SIMO)
+//               |             P1.1|&lt;- Data In (UCA0SOMI)
+//               |             P1.2|-&gt; Serial Clock Out (UCA0CLK)
+//               |             P1.3|-&gt; Slave Select (UCA0STE)
+//
+//
+//  Kathryn Adamsky
+//  Texas Instruments Inc.
+//  June 2016 (Updated)       |      June 2013 (Created)
+//  Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+unsigned char RXData =0;
+unsigned char TXData;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;                 // Stop watchdog timer
+
+    P1SEL0 |= BIT0 | BIT1 | BIT2 | BIT3;      // set 4-SPI pin as second function
+
+    UCA0CTLW0 |= UCSWRST;                     // **Put state machine in reset**
+                                              // 4-pin, 8-bit SPI master
+    UCA0CTLW0 |= UCMST|UCSYNC|UCCKPL|UCMSB|UCMODE_1|UCSTEM;
+                                              // Clock polarity high, MSB
+    UCA0CTLW0 |= UCSSEL__SMCLK;               // Select SMCLK
+    UCA0BR0 = 0x01;                           // /1, fBitClock = fBRCLK/UCBRx
+    UCA0BR1 = 0;                              
+    UCA0MCTLW = 0;                            // No modulation
+    UCA0CTLW0 &amp;= ~UCSWRST;                    // **Initialize USCI state machine**
+    UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+    TXData = 0x01;                            // Holds TX data
+
+    PM5CTL0 &amp;= ~LOCKLPM5;                     // Disable the GPIO power-on default high-impedance mode
+                                              // to activate previously configured port settings
+    while(1)
+    {
+       UCA0IE |= UCTXIE;                      // Enable TX interrupt
+    __bis_SR_register(LPM0_bits | GIE);       // Enter LPM0,enable interrupts
+    __no_operation();                         // For debug,Remain in LPM0
+    __delay_cycles(2000);                     // Delay before next transmission
+    TXData++;                                 // Increment transmit data
+  }
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCA0IV,USCI_SPI_UCTXIFG))
+  {
+    case USCI_NONE: break;                    // Vector 0 - no interrupt
+    case USCI_SPI_UCRXIFG:
+           RXData = UCA0RXBUF;
+           UCA0IFG &amp;= ~UCRXIFG;
+           __bic_SR_register_on_exit(LPM0_bits);// Wake up to setup next TX
+           break;
+    case USCI_SPI_UCTXIFG:
+          UCA0TXBUF = TXData;                // Transmit characters
+          UCA0IE &amp;= ~UCTXIE;
+          break;
+    default: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>A0: 4-Draht-Slave, Echo</summary><p class="small muted">msp430fr413x_euscia0_spi_12.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti9',this)">Code kopieren</button></div><pre id="ti9">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_A0, SPI 4-Wire Slave Data Echo
+//
+//   Description: SPI slave talks to SPI master using 4-wire mode. Data received
+//   from master is echoed back.
+//   ACLK = default REFO ~32768Hz, MCLK = SMCLK = default DCODIV ~1MHz.
+//   Note: Ensure slave is powered up before master to prevent delays due to
+//   slave init.
+//
+//
+//                   MSP430FR4133
+//                 -----------------
+//             /|\|                 |
+//              | |                 |
+//              --|RST              |
+//                |                 |
+//                |             P1.0|&lt;- Data In (UCA0SIMO)
+//                |             P1.1|-&gt; Data Out (UCA0SOMI)
+//                |             P1.2|-&gt; Serial Clock Out (UCA0CLK)
+//                |             P1.3|-&gt; Slave Select (UCA0STE)
+//
+//
+//   Kathryn Adamsky
+//   Texas Instruments Inc.
+//   June 2016 (Updated)      |      June 2013 (Created)
+//   Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+int main(void)
+{
+  WDTCTL = WDTPW | WDTHOLD;                 // Stop watchdog timer
+
+  P1SEL0 |= BIT0 | BIT1 | BIT2 | BIT3;      // set 4-SPI pin as second function
+
+  UCA0CTLW0 |= UCSWRST;                     // **Put state machine in reset**
+                                            // 4-pin, 8-bit SPI slave
+  UCA0CTLW0 |= UCSYNC|UCCKPL|UCMSB|UCMODE_1|UCSTEM;
+                                            // Clock polarity high, MSB
+  UCA0CTLW0 |= UCSSEL__SMCLK;               // Select SMCLK
+  UCA0BR0 = 0x01;                           // /1, fBitClock = fBRCLK/UCBRx
+  UCA0BR1 = 0;                              //
+  UCA0MCTLW = 0;                            // No modulation
+  UCA0CTLW0 &amp;= ~UCSWRST;                    // **Initialize USCI state machine**
+  UCA0IE |= UCRXIE;                         // Enable USCI_A0 RX interrupt
+
+  PM5CTL0 &amp;= ~LOCKLPM5;                     // Disable the GPIO power-on default high-impedance mode
+                                            // to activate previously configured port settings
+
+  __bis_SR_register(LPM0_bits | GIE);       // Enter LPM0, enable interrupts
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector=USCI_A0_VECTOR
+__interrupt void USCI_A0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_A0_VECTOR))) USCI_A0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+    while (!(UCA0IFG&amp;UCTXIFG));             // USCI_A0 TX buffer ready?
+    UCA0TXBUF = UCA0RXBUF;                  // Echo received data
+}
+</pre></details>
+<h3>I²C</h3>
+<details class="tech-details"><summary>Master mit Registerzugriffen</summary><p class="small muted">msp430fr413x_eusci_i2c_standard_master.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti10',this)">Code kopieren</button></div><pre id="ti10">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_B0, I2C Master multiple byte TX/RX
+//
+//   Description: I2C master communicates to I2C slave sending and receiving
+//   3 different messages of different length. I2C master will enter LPM0 mode
+//   while waiting for the messages to be sent/receiving using I2C interrupt.
+//   ACLK = NA, MCLK = SMCLK = DCO 16MHz.
+//
+//                                     /|\ /|\
+//                   MSP430FR4133      4.7k |
+//                 -----------------    |  4.7k
+//            /|\ |             P5.3|---+---|-- I2C Clock (UCB0SCL)
+//             |  |                 |       |
+//             ---|RST          P5.2|-------+-- I2C Data (UCB0SDA)
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//
+//   Nima Eskandari and Ryan Meredith
+//   Texas Instruments Inc.
+//   January 2018
+//   Built with CCS V7.3
+//******************************************************************************
+
+#include &lt;msp430.h&gt; 
+#include &lt;stdint.h&gt;
+#include &lt;stdbool.h&gt;
+
+//******************************************************************************
+// Pin Config ******************************************************************
+//******************************************************************************
+
+#define LED_OUT     P1OUT
+#define LED_DIR     P1DIR
+#define LED0_PIN    BIT0
+#define LED1_PIN    BIT1
+
+
+//******************************************************************************
+// Example Commands ************************************************************
+//******************************************************************************
+
+#define SLAVE_ADDR  0x48
+
+/* CMD_TYPE_X_SLAVE are example commands the master sends to the slave.
+ * The slave will send example SlaveTypeX buffers in response.
+ *
+ * CMD_TYPE_X_MASTER are example commands the master sends to the slave.
+ * The slave will initialize itself to receive MasterTypeX example buffers.
+ * */
+
+#define CMD_TYPE_0_SLAVE      0
+#define CMD_TYPE_1_SLAVE      1
+#define CMD_TYPE_2_SLAVE      2
+
+#define CMD_TYPE_0_MASTER      3
+#define CMD_TYPE_1_MASTER      4
+#define CMD_TYPE_2_MASTER      5
+
+#define TYPE_0_LENGTH   1
+#define TYPE_1_LENGTH   2
+#define TYPE_2_LENGTH   6
+
+#define MAX_BUFFER_SIZE     20
+
+/* MasterTypeX are example buffers initialized in the master, they will be
+ * sent by the master to the slave.
+ * SlaveTypeX are example buffers initialized in the slave, they will be
+ * sent by the slave to the master.
+ * */
+
+uint8_t MasterType2 [TYPE_2_LENGTH] = {'F', '4', '1', '9', '2', 'B'};
+uint8_t MasterType1 [TYPE_1_LENGTH] = { 8, 9};
+uint8_t MasterType0 [TYPE_0_LENGTH] = { 11};
+
+
+uint8_t SlaveType2 [TYPE_2_LENGTH] = {0};
+uint8_t SlaveType1 [TYPE_1_LENGTH] = {0};
+uint8_t SlaveType0 [TYPE_0_LENGTH] = {0};
+
+//******************************************************************************
+// General I2C State Machine ***************************************************
+//******************************************************************************
+
+typedef enum I2C_ModeEnum{
+    IDLE_MODE,
+    NACK_MODE,
+    TX_REG_ADDRESS_MODE,
+    RX_REG_ADDRESS_MODE,
+    TX_DATA_MODE,
+    RX_DATA_MODE,
+    SWITCH_TO_RX_MODE,
+    SWITHC_TO_TX_MODE,
+    TIMEOUT_MODE
+} I2C_Mode;
+
+
+/* Used to track the state of the software state machine*/
+I2C_Mode MasterMode = IDLE_MODE;
+
+/* The Register Address/Command to use*/
+uint8_t TransmitRegAddr = 0;
+
+/* ReceiveBuffer: Buffer used to receive data in the ISR
+ * RXByteCtr: Number of bytes left to receive
+ * ReceiveIndex: The index of the next byte to be received in ReceiveBuffer
+ * TransmitBuffer: Buffer used to transmit data in the ISR
+ * TXByteCtr: Number of bytes left to transfer
+ * TransmitIndex: The index of the next byte to be transmitted in TransmitBuffer
+ * */
+uint8_t ReceiveBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t RXByteCtr = 0;
+uint8_t ReceiveIndex = 0;
+uint8_t TransmitBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t TXByteCtr = 0;
+uint8_t TransmitIndex = 0;
+
+
+
+/* I2C Write and Read Functions */
+
+/* For slave device with dev_addr, writes the data specified in *reg_data
+ *
+ * dev_addr: The slave device address.
+ *           Example: SLAVE_ADDR
+ * reg_addr: The register or command to send to the slave.
+ *           Example: CMD_TYPE_0_MASTER
+ * *reg_data: The buffer to write
+ *           Example: MasterType0
+ * count: The length of *reg_data
+ *           Example: TYPE_0_LENGTH
+ *  */
+I2C_Mode I2C_Master_WriteReg(uint8_t dev_addr, uint8_t reg_addr, uint8_t *reg_data, uint8_t count);
+
+/* For slave device with dev_addr, read the data specified in slaves reg_addr.
+ * The received data is available in ReceiveBuffer
+ *
+ * dev_addr: The slave device address.
+ *           Example: SLAVE_ADDR
+ * reg_addr: The register or command to send to the slave.
+ *           Example: CMD_TYPE_0_SLAVE
+ * count: The length of data to read
+ *           Example: TYPE_0_LENGTH
+ *  */
+I2C_Mode I2C_Master_ReadReg(uint8_t dev_addr, uint8_t reg_addr, uint8_t count);
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count);
+
+
+I2C_Mode I2C_Master_ReadReg(uint8_t dev_addr, uint8_t reg_addr, uint8_t count)
+{
+    /* Initialize state machine */
+    MasterMode = TX_REG_ADDRESS_MODE;
+    TransmitRegAddr = reg_addr;
+    RXByteCtr = count;
+    TXByteCtr = 0;
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+
+    /* Initialize slave address and interrupts */
+    UCB0I2CSA = dev_addr;
+    UCB0IFG &amp;= ~(UCTXIFG + UCRXIFG);       // Clear any pending interrupts
+    UCB0IE &amp;= ~UCRXIE;                       // Disable RX interrupt
+    UCB0IE |= UCTXIE;                        // Enable TX interrupt
+
+    UCB0CTLW0 |= UCTR + UCTXSTT;             // I2C TX, start condition
+    __bis_SR_register(LPM0_bits + GIE);              // Enter LPM0 w/ interrupts
+
+    return MasterMode;
+
+}
+
+
+I2C_Mode I2C_Master_WriteReg(uint8_t dev_addr, uint8_t reg_addr, uint8_t *reg_data, uint8_t count)
+{
+    /* Initialize state machine */
+    MasterMode = TX_REG_ADDRESS_MODE;
+    TransmitRegAddr = reg_addr;
+
+    //Copy register data to TransmitBuffer
+    CopyArray(reg_data, TransmitBuffer, count);
+
+    TXByteCtr = count;
+    RXByteCtr = 0;
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+
+    /* Initialize slave address and interrupts */
+    UCB0I2CSA = dev_addr;
+    UCB0IFG &amp;= ~(UCTXIFG + UCRXIFG);       // Clear any pending interrupts
+    UCB0IE &amp;= ~UCRXIE;                       // Disable RX interrupt
+    UCB0IE |= UCTXIE;                        // Enable TX interrupt
+
+    UCB0CTLW0 |= UCTR + UCTXSTT;             // I2C TX, start condition
+    __bis_SR_register(LPM0_bits + GIE);              // Enter LPM0 w/ interrupts
+
+    return MasterMode;
+}
+
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count)
+{
+    uint8_t copyIndex = 0;
+    for (copyIndex = 0; copyIndex &lt; count; copyIndex++)
+    {
+        dest[copyIndex] = source[copyIndex];
+    }
+}
+
+
+//******************************************************************************
+// Device Initialization *******************************************************
+//******************************************************************************
+
+
+void initGPIO()
+{
+    // Configure GPIO
+    LED_OUT &amp;= ~(LED0_PIN | LED1_PIN); // P1 setup for LED &amp; reset output
+    LED_DIR |= (LED0_PIN | LED1_PIN);
+
+    // I2C pins
+    P5SEL0 |= BIT2 | BIT3;
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+}
+
+void initClockTo16MHz()
+{
+    // Configure one FRAM waitstate as required by the device datasheet for MCLK
+    // operation beyond 8MHz _before_ configuring the clock system.
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    // Clock System Setup
+    __bis_SR_register(SCG0);                           // disable FLL
+    CSCTL3 |= SELREF__REFOCLK;                         // Set REFO as FLL reference source
+    CSCTL0 = 0;                                        // clear DCO and MOD registers
+    CSCTL1 &amp;= ~(DCORSEL_7);                            // Clear DCO frequency select bits first
+    CSCTL1 |= DCORSEL_5;                               // Set DCO = 16MHz
+    CSCTL2 = FLLD_0 + 487;                             // DCOCLKDIV = 16MHz
+    __delay_cycles(3);
+    __bic_SR_register(SCG0);                           // enable FLL
+    while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1));         // FLL locked
+}
+
+void initI2C()
+{
+    UCB0CTLW0 = UCSWRST;                      // Enable SW reset
+    UCB0CTLW0 |= UCMODE_3 | UCMST | UCSSEL__SMCLK | UCSYNC; // I2C master mode, SMCLK
+    UCB0BRW = 160;                            // fSCL = SMCLK/160 = ~100kHz
+    UCB0I2CSA = SLAVE_ADDR;                   // Slave Address
+    UCB0CTLW0 &amp;= ~UCSWRST;                    // Clear SW reset, resume operation
+    UCB0IE |= UCNACKIE;
+}
+
+
+//******************************************************************************
+// Main ************************************************************************
+// Send and receive three messages containing the example commands *************
+//******************************************************************************
+
+int main(void) {
+    WDTCTL = WDTPW | WDTHOLD;	// Stop watchdog timer
+    initClockTo16MHz();
+    initGPIO();
+    initI2C();
+
+    I2C_Master_WriteReg(SLAVE_ADDR, CMD_TYPE_0_MASTER, MasterType0, TYPE_0_LENGTH);
+    I2C_Master_WriteReg(SLAVE_ADDR, CMD_TYPE_1_MASTER, MasterType1, TYPE_1_LENGTH);
+    I2C_Master_WriteReg(SLAVE_ADDR, CMD_TYPE_2_MASTER, MasterType2, TYPE_2_LENGTH);
+
+    I2C_Master_ReadReg(SLAVE_ADDR, CMD_TYPE_0_SLAVE, TYPE_0_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType0, TYPE_0_LENGTH);
+
+    I2C_Master_ReadReg(SLAVE_ADDR, CMD_TYPE_1_SLAVE, TYPE_1_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType1, TYPE_1_LENGTH);
+
+    I2C_Master_ReadReg(SLAVE_ADDR, CMD_TYPE_2_SLAVE, TYPE_2_LENGTH);
+    CopyArray(ReceiveBuffer, SlaveType2, TYPE_2_LENGTH);
+
+    __bis_SR_register(LPM0_bits + GIE);
+	return 0;
+}
+
+
+//******************************************************************************
+// I2C Interrupt ***************************************************************
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCI_B0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCI_B0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  //Must read from UCB0RXBUF
+  uint8_t rx_val = 0;
+  switch(__even_in_range(UCB0IV, USCI_I2C_UCBIT9IFG))
+  {
+    case USCI_NONE:          break;         // Vector 0: No interrupts
+    case USCI_I2C_UCALIFG:   break;         // Vector 2: ALIFG
+    case USCI_I2C_UCNACKIFG:                // Vector 4: NACKIFG
+      break;
+    case USCI_I2C_UCSTTIFG:  break;         // Vector 6: STTIFG
+    case USCI_I2C_UCSTPIFG:  break;         // Vector 8: STPIFG
+    case USCI_I2C_UCRXIFG3:  break;         // Vector 10: RXIFG3
+    case USCI_I2C_UCTXIFG3:  break;         // Vector 12: TXIFG3
+    case USCI_I2C_UCRXIFG2:  break;         // Vector 14: RXIFG2
+    case USCI_I2C_UCTXIFG2:  break;         // Vector 16: TXIFG2
+    case USCI_I2C_UCRXIFG1:  break;         // Vector 18: RXIFG1
+    case USCI_I2C_UCTXIFG1:  break;         // Vector 20: TXIFG1
+    case USCI_I2C_UCRXIFG0:                 // Vector 22: RXIFG0
+        rx_val = UCB0RXBUF;
+        if (RXByteCtr)
+        {
+          ReceiveBuffer[ReceiveIndex++] = rx_val;
+          RXByteCtr--;
+        }
+
+        if (RXByteCtr == 1)
+        {
+          UCB0CTLW0 |= UCTXSTP;
+        }
+        else if (RXByteCtr == 0)
+        {
+          UCB0IE &amp;= ~UCRXIE;
+          MasterMode = IDLE_MODE;
+          __bic_SR_register_on_exit(CPUOFF);      // Exit LPM0
+        }
+        break;
+    case USCI_I2C_UCTXIFG0:                 // Vector 24: TXIFG0
+        switch (MasterMode)
+        {
+          case TX_REG_ADDRESS_MODE:
+              UCB0TXBUF = TransmitRegAddr;
+              if (RXByteCtr)
+                  MasterMode = SWITCH_TO_RX_MODE;   // Need to start receiving now
+              else
+                  MasterMode = TX_DATA_MODE;        // Continue to transmision with the data in Transmit Buffer
+              break;
+
+          case SWITCH_TO_RX_MODE:
+              UCB0IE |= UCRXIE;              // Enable RX interrupt
+              UCB0IE &amp;= ~UCTXIE;             // Disable TX interrupt
+              UCB0CTLW0 &amp;= ~UCTR;            // Switch to receiver
+              MasterMode = RX_DATA_MODE;    // State state is to receive data
+              UCB0CTLW0 |= UCTXSTT;          // Send repeated start
+              if (RXByteCtr == 1)
+              {
+                  //Must send stop since this is the N-1 byte
+                  while((UCB0CTLW0 &amp; UCTXSTT));
+                  UCB0CTLW0 |= UCTXSTP;      // Send stop condition
+              }
+              break;
+
+          case TX_DATA_MODE:
+              if (TXByteCtr)
+              {
+                  UCB0TXBUF = TransmitBuffer[TransmitIndex++];
+                  TXByteCtr--;
+              }
+              else
+              {
+                  //Done with transmission
+                  UCB0CTLW0 |= UCTXSTP;     // Send stop condition
+                  MasterMode = IDLE_MODE;
+                  UCB0IE &amp;= ~UCTXIE;                       // disable TX interrupt
+                  __bic_SR_register_on_exit(CPUOFF);      // Exit LPM0
+              }
+              break;
+
+          default:
+              __no_operation();
+              break;
+        }
+        break;
+    default: break;
+  }
+}
+
+</pre></details>
+<details class="tech-details"><summary>Slave mit Registerzugriffen</summary><p class="small muted">msp430fr413x_eusci_i2c_standard_slave.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti11',this)">Code kopieren</button></div><pre id="ti11">//******************************************************************************
+//   MSP430FR413x Demo - eUSCI_B0, I2C Slave multiple byte TX/RX
+//
+//   Description: I2C master communicates to I2C slave sending and receiving
+//   3 different messages of different length. (This is the slave code). The
+//   slave will be in LPM0 mode, waiting for the master to initiate the
+//   communication. The slave will send/receive bytes based on the master's
+//   request. The slave will handle I2C bytes sent/received using the
+//   I2C interrupt.
+//   ACLK = NA, MCLK = SMCLK = DCO 16MHz.
+//
+//                                     /|\ /|\
+//                   MSP430FR4133      4.7k |
+//                 -----------------    |  4.7k
+//            /|\ |             P5.3|---+---|-- I2C Clock (UCB0SCL)
+//             |  |                 |       |
+//             ---|RST          P5.2|-------+-- I2C Data (UCB0SDA)
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//                |                 |
+//
+//   Nima Eskandari and Ryan Meredith
+//   Texas Instruments Inc.
+//   January 2018
+//   Built with CCS V7.3
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+#include &lt;stdint.h&gt;
+
+
+#define LED_OUT     P1OUT
+#define LED_DIR     P1DIR
+#define LED0_PIN    BIT0
+#define LED1_PIN    BIT1
+
+//******************************************************************************
+// Example Commands ************************************************************
+//******************************************************************************
+
+
+#define SLAVE_ADDR  0x48
+
+/* CMD_TYPE_X_SLAVE are example commands the master sends to the slave.
+ * The slave will send example SlaveTypeX buffers in response.
+ *
+ * CMD_TYPE_X_MASTER are example commands the master sends to the slave.
+ * The slave will initialize itself to receive MasterTypeX example buffers.
+ * */
+
+#define CMD_TYPE_0_SLAVE      0
+#define CMD_TYPE_1_SLAVE      1
+#define CMD_TYPE_2_SLAVE      2
+
+#define CMD_TYPE_0_MASTER      3
+#define CMD_TYPE_1_MASTER      4
+#define CMD_TYPE_2_MASTER      5
+
+#define TYPE_0_LENGTH   1
+#define TYPE_1_LENGTH   2
+#define TYPE_2_LENGTH   6
+
+#define MAX_BUFFER_SIZE     20
+
+/* MasterTypeX are example buffers initialized in the master, they will be
+ * sent by the master to the slave.
+ * SlaveTypeX are example buffers initialized in the slave, they will be
+ * sent by the slave to the master.
+ * */
+
+uint8_t MasterType2 [TYPE_2_LENGTH] = {0};
+uint8_t MasterType1 [TYPE_1_LENGTH] = { 0, 0};
+uint8_t MasterType0 [TYPE_0_LENGTH] = { 0};
+
+uint8_t SlaveType2 [TYPE_2_LENGTH] = {'A', 'B', 'C', 'D', '1', '2'};
+uint8_t SlaveType1 [TYPE_1_LENGTH] = {15, 16};
+uint8_t SlaveType0 [TYPE_0_LENGTH] = {12};
+
+//******************************************************************************
+// General I2C State Machine ***************************************************
+//******************************************************************************
+
+typedef enum I2C_ModeEnum{
+    IDLE_MODE,
+    NACK_MODE,
+    TX_REG_ADDRESS_MODE,
+    RX_REG_ADDRESS_MODE,
+    TX_DATA_MODE,
+    RX_DATA_MODE,
+    SWITCH_TO_RX_MODE,
+    SWITHC_TO_TX_MODE,
+    TIMEOUT_MODE
+} I2C_Mode;
+
+/* Used to track the state of the software state machine*/
+I2C_Mode SlaveMode = RX_REG_ADDRESS_MODE;
+
+/* The Register Address/Command to use*/
+uint8_t ReceiveRegAddr = 0;
+
+/* ReceiveBuffer: Buffer used to receive data in the ISR
+ * RXByteCtr: Number of bytes left to receive
+ * ReceiveIndex: The index of the next byte to be received in ReceiveBuffer
+ * TransmitBuffer: Buffer used to transmit data in the ISR
+ * TXByteCtr: Number of bytes left to transfer
+ * TransmitIndex: The index of the next byte to be transmitted in TransmitBuffer
+ * */
+uint8_t ReceiveBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t RXByteCtr = 0;
+uint8_t ReceiveIndex = 0;
+uint8_t TransmitBuffer[MAX_BUFFER_SIZE] = {0};
+uint8_t TXByteCtr = 0;
+uint8_t TransmitIndex = 0;
+
+
+/* Initialized the software state machine according to the received cmd
+ *
+ * cmd: The command/register address received
+ * */
+void I2C_Slave_ProcessCMD(uint8_t cmd);
+
+/* The transaction between the slave and master is completed. Uses cmd
+ * to do post transaction operations. (Place data from ReceiveBuffer
+ * to the corresponding buffer based in the last received cmd)
+ *
+ * cmd: The command/register address corresponding to the completed
+ * transaction
+ */
+void I2C_Slave_TransactionDone(uint8_t cmd);
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count);
+
+void I2C_Slave_ProcessCMD(uint8_t cmd)
+{
+    ReceiveIndex = 0;
+    TransmitIndex = 0;
+    RXByteCtr = 0;
+    TXByteCtr = 0;
+
+    switch (cmd)
+    {
+        case (CMD_TYPE_0_SLAVE):                        //Send slave device id (This device's id)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_0_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType0, TransmitBuffer, TYPE_0_LENGTH);
+            UCB0IE &amp;= ~UCRXIE;                       // Disable RX interrupt
+            UCB0IE |= UCTXIE;                        // Enable TX interrupt
+            break;
+        case (CMD_TYPE_1_SLAVE):                      //Send slave device time (This device's time)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_1_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType1, TransmitBuffer, TYPE_1_LENGTH);
+            UCB0IE &amp;= ~UCRXIE;                       // Disable RX interrupt
+            UCB0IE |= UCTXIE;                        // Enable TX interrupt
+            break;
+        case (CMD_TYPE_2_SLAVE):                  //Send slave device location (This device's location)
+            SlaveMode = TX_DATA_MODE;
+            TXByteCtr = TYPE_2_LENGTH;
+            //Fill out the TransmitBuffer
+            CopyArray(SlaveType2, TransmitBuffer, TYPE_2_LENGTH);
+            UCB0IE &amp;= ~UCRXIE;                       // Disable RX interrupt
+            UCB0IE |= UCTXIE;                        // Enable TX interrupt
+            break;
+        case (CMD_TYPE_0_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_0_LENGTH;
+            UCB0IE &amp;= ~UCTXIE;                       // Disable RX interrupt
+            UCB0IE |= UCRXIE;                        // Enable TX interrupt
+            break;
+        case (CMD_TYPE_1_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_1_LENGTH;
+            UCB0IE &amp;= ~UCTXIE;                       // Disable RX interrupt
+            UCB0IE |= UCRXIE;                        // Enable TX interrupt
+            break;
+        case (CMD_TYPE_2_MASTER):
+            SlaveMode = RX_DATA_MODE;
+            RXByteCtr = TYPE_2_LENGTH;
+            UCB0IE &amp;= ~UCTXIE;                       // Disable RX interrupt
+            UCB0IE |= UCRXIE;                        // Enable TX interrupt
+            break;
+        default:
+            __no_operation();
+            break;
+    }
+}
+
+
+void I2C_Slave_TransactionDone(uint8_t cmd)
+{
+    switch (cmd)
+    {
+        case (CMD_TYPE_0_SLAVE):                        //Slave device id was sent(This device's id)
+            break;
+        case (CMD_TYPE_1_SLAVE):                      //Slave device time was sent(This device's time)
+            break;
+        case (CMD_TYPE_2_SLAVE):                  //Send slave device location (This device's location)
+            break;
+        case (CMD_TYPE_0_MASTER):
+            CopyArray(ReceiveBuffer, MasterType0, TYPE_0_LENGTH);
+            break;
+        case (CMD_TYPE_1_MASTER):
+            CopyArray(ReceiveBuffer, MasterType1, TYPE_1_LENGTH);
+            break;
+        case (CMD_TYPE_2_MASTER):
+            CopyArray(ReceiveBuffer, MasterType2, TYPE_2_LENGTH);
+            break;
+        default:
+            __no_operation();
+            break;
+    }
+}
+
+void CopyArray(uint8_t *source, uint8_t *dest, uint8_t count)
+{
+    uint8_t copyIndex = 0;
+    for (copyIndex = 0; copyIndex &lt; count; copyIndex++)
+    {
+        dest[copyIndex] = source[copyIndex];
+    }
+}
+
+
+//******************************************************************************
+// Device Initialization *******************************************************
+//******************************************************************************
+
+void initGPIO()
+{
+    // Configure GPIO
+    LED_OUT &amp;= ~(LED0_PIN | LED1_PIN); // P1 setup for LED &amp; reset output
+    LED_DIR |= (LED0_PIN | LED1_PIN);
+
+    // I2C pins
+    P5SEL0 |= BIT2 | BIT3;
+
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+}
+
+void initI2C()
+{
+    UCB0CTLW0 = UCSWRST;                      // Software reset enabled
+    UCB0CTLW0 |= UCMODE_3 | UCSYNC;           // I2C mode, sync mode
+    UCB0I2COA0 = SLAVE_ADDR | UCOAEN;         // Own Address and enable
+    UCB0CTLW0 &amp;= ~UCSWRST;                    // clear reset register
+    UCB0IE |= UCRXIE + UCSTPIE;
+}
+
+void initClockTo16MHz()
+{
+    // Configure one FRAM waitstate as required by the device datasheet for MCLK
+    // operation beyond 8MHz _before_ configuring the clock system.
+    FRCTL0 = FRCTLPW | NWAITS_1;
+
+    __bis_SR_register(SCG0);    // disable FLL
+    CSCTL3 |= SELREF__REFOCLK;  // Set REFO as FLL reference source
+    CSCTL0 = 0;                 // clear DCO and MOD registers
+    CSCTL1 &amp;= ~(DCORSEL_7);     // Clear DCO frequency select bits first
+    CSCTL1 |= DCORSEL_5;        // Set DCO = 16MHz
+    CSCTL2 = FLLD_0 + 487;      // set to fDCOCLKDIV = (FLLN + 1)*(fFLLREFCLK/n)
+                                //                   = (487 + 1)*(32.768 kHz/1)
+                                //                   = 16 MHz
+
+    __delay_cycles(3);
+    __bic_SR_register(SCG0);                        // enable FLL
+    while(CSCTL7 &amp; (FLLUNLOCK0 | FLLUNLOCK1));      // FLL locked
+
+    CSCTL4 = SELMS__DCOCLKDIV | SELA__REFOCLK;
+}
+
+
+//******************************************************************************
+// Main ************************************************************************
+// Enters LPM0 and waits for I2C interrupts. The data sent from the master is  *
+// then interpreted and the device will respond accordingly                    *
+//******************************************************************************
+
+
+int main(void) {
+    WDTCTL = WDTPW | WDTHOLD;	// Stop watchdog timer
+
+    initClockTo16MHz();
+    initGPIO();
+    initI2C();
+
+    __bis_SR_register(LPM0_bits + GIE);
+	return 0;
+}
+
+//******************************************************************************
+// I2C Interrupt ***************************************************************
+//******************************************************************************
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCI_B0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCI_B0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  //Must read from UCB0RXBUF
+  uint8_t rx_val = 0;
+  switch(__even_in_range(UCB0IV, USCI_I2C_UCBIT9IFG))
+  {
+    case USCI_NONE:          break;         // Vector 0: No interrupts
+    case USCI_I2C_UCALIFG:   break;         // Vector 2: ALIFG
+    case USCI_I2C_UCNACKIFG:                // Vector 4: NACKIFG
+      break;
+    case USCI_I2C_UCSTTIFG:  break;         // Vector 6: STTIFG
+    case USCI_I2C_UCSTPIFG:
+        UCB0IFG &amp;= ~(UCTXIFG0);
+        break;         // Vector 8: STPIFG
+    case USCI_I2C_UCRXIFG3:  break;         // Vector 10: RXIFG3
+    case USCI_I2C_UCTXIFG3:  break;         // Vector 12: TXIFG3
+    case USCI_I2C_UCRXIFG2:  break;         // Vector 14: RXIFG2
+    case USCI_I2C_UCTXIFG2:  break;         // Vector 16: TXIFG2
+    case USCI_I2C_UCRXIFG1:  break;         // Vector 18: RXIFG1
+    case USCI_I2C_UCTXIFG1:  break;         // Vector 20: TXIFG1
+    case USCI_I2C_UCRXIFG0:                 // Vector 22: RXIFG0
+        rx_val = UCB0RXBUF;
+        switch (SlaveMode)
+        {
+          case (RX_REG_ADDRESS_MODE):
+              ReceiveRegAddr = rx_val;
+              I2C_Slave_ProcessCMD(ReceiveRegAddr);
+              break;
+          case (RX_DATA_MODE):
+              ReceiveBuffer[ReceiveIndex++] = rx_val;
+              RXByteCtr--;
+              if (RXByteCtr == 0)
+              {
+                  //Done Receiving MSG
+                  SlaveMode = RX_REG_ADDRESS_MODE;
+                  UCB0IE &amp;= ~(UCTXIE);
+                  UCB0IE |= UCRXIE;                          // Enable RX interrupt
+                  I2C_Slave_TransactionDone(ReceiveRegAddr);
+              }
+              break;
+          default:
+              __no_operation();
+              break;
+        }
+        break;
+    case USCI_I2C_UCTXIFG0:                 // Vector 24: TXIFG0
+        switch (SlaveMode)
+        {
+          case (TX_DATA_MODE):
+              UCB0TXBUF = TransmitBuffer[TransmitIndex++];
+              TXByteCtr--;
+              if (TXByteCtr == 0)
+              {
+                  //Done Transmitting MSG
+                  SlaveMode = RX_REG_ADDRESS_MODE;
+                  UCB0IE &amp;= ~(UCTXIE);
+                  UCB0IE |= UCRXIE;                          // Enable RX interrupt
+                  I2C_Slave_TransactionDone(ReceiveRegAddr);
+              }
+              break;
+          default:
+              __no_operation();
+              break;
+        }
+        break;                      // Interrupt Vector: I2C Mode: UCTXIFG
+    default: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>Master liest mehrere Bytes</summary><p class="small muted">msp430fr413x_euscib0_i2c_10.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti12',this)">Code kopieren</button></div><pre id="ti12">//******************************************************************************
+//  MSP430FR413x Demo  - eUSCI_B0 I2C Master RX multiple bytes from MSP430 Slave
+//
+//  Description: This demo connects two MSP430's via the I2C bus. The master
+//  reads 5 bytes from the slave. This is the MASTER CODE. The data from the slave
+//  transmitter begins at 0 and increments with each transfer.
+//  The USCI_B0 RX interrupt is used to know when new data has been received.
+//  ACLK = default REFO ~32768Hz, MCLK = SMCLK = BRCLK = DCODIV ~1MHz.
+//
+//    *****used with "MSP430G6021x_euscib0_i2c_11.c"****
+//
+//                                /|\  /|\
+//               MSP430FR4133      10k  10k     MSP430FR4133
+//                   slave         |    |        master
+//             -----------------   |    |   -----------------
+//            |     P5.2/UCB0SDA|&lt;-|----|-&gt;|P5.2/UCB0SDA     |
+//            |                 |  |       |                 |
+//            |                 |  |       |                 |
+//            |     P5.3/UCB0SCL|&lt;-|------&gt;|P5.3/UCB0SCL     |
+//            |                 |          |             P1.0|--&gt; LED
+//
+//   Cen Fang
+//   Texas Instruments Inc.
+//   June 2013
+//   Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+volatile unsigned char RXData;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;
+
+    // Configure GPIO
+    P1OUT &amp;= ~BIT0;                         // Clear P1.0 output latch
+    P1DIR |= BIT0;                          // For LED
+    P5SEL0 |= BIT2 | BIT3;                   // I2C pins
+
+    // Disable the GPIO power-on default high-impedance mode to activate
+    // previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    // Configure USCI_B0 for I2C mode
+    UCB0CTLW0 |= UCSWRST;                   // Software reset enabled
+    UCB0CTLW0 |= UCMODE_3 | UCMST | UCSYNC; // I2C mode, Master mode, sync
+    UCB0CTLW1 |= UCASTP_2;                  // Automatic stop generated
+                                            // after UCB0TBCNT is reached
+    UCB0BRW = 0x0008;                       // baudrate = SMCLK / 8
+    UCB0TBCNT = 0x0005;                     // number of bytes to be received
+    UCB0I2CSA = 0x0048;                     // Slave address
+    UCB0CTL1 &amp;= ~UCSWRST;
+    UCB0IE |= UCRXIE | UCNACKIE | UCBCNTIE;
+
+    while (1)
+    {
+        __delay_cycles(2000);
+        while (UCB0CTL1 &amp; UCTXSTP);         // Ensure stop condition got sent
+        UCB0CTL1 |= UCTXSTT;                // I2C start condition
+
+        __bis_SR_register(LPM0_bits|GIE);   // Enter LPM0 w/ interrupt
+    }
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCIB0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCIB0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCB0IV, USCI_I2C_UCBIT9IFG))
+  {
+    case USCI_NONE:          break;         // Vector 0: No interrupts
+    case USCI_I2C_UCALIFG:   break;         // Vector 2: ALIFG
+    case USCI_I2C_UCNACKIFG:                // Vector 4: NACKIFG
+      UCB0CTL1 |= UCTXSTT;                  // I2C start condition
+      break;
+    case USCI_I2C_UCSTTIFG:  break;         // Vector 6: STTIFG
+    case USCI_I2C_UCSTPIFG:  break;         // Vector 8: STPIFG
+    case USCI_I2C_UCRXIFG3:  break;         // Vector 10: RXIFG3
+    case USCI_I2C_UCTXIFG3:  break;         // Vector 14: TXIFG3
+    case USCI_I2C_UCRXIFG2:  break;         // Vector 16: RXIFG2
+    case USCI_I2C_UCTXIFG2:  break;         // Vector 18: TXIFG2
+    case USCI_I2C_UCRXIFG1:  break;         // Vector 20: RXIFG1
+    case USCI_I2C_UCTXIFG1:  break;         // Vector 22: TXIFG1
+    case USCI_I2C_UCRXIFG0:                 // Vector 24: RXIFG0
+      RXData = UCB0RXBUF;                   // Get RX data
+      __bic_SR_register_on_exit(LPM0_bits); // Exit LPM0
+      break;
+    case USCI_I2C_UCTXIFG0:  break;         // Vector 26: TXIFG0
+    case USCI_I2C_UCBCNTIFG:                // Vector 28: BCNTIFG
+      P1OUT ^= BIT0;                        // Toggle LED on P1.0
+      break;
+    case USCI_I2C_UCCLTOIFG: break;         // Vector 30: clock low timeout
+    case USCI_I2C_UCBIT9IFG: break;         // Vector 32: 9th bit
+    default: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>Slave sendet mehrere Bytes</summary><p class="small muted">msp430fr413x_euscib0_i2c_11.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti13',this)">Code kopieren</button></div><pre id="ti13">//******************************************************************************
+//  MSP430FR413x Demo - eUSCI_B0 I2C Slave TX multiple bytes to MSP430 Master
+//
+//  Description: This demo connects two MSP430's via the I2C bus. The master
+//  reads from the slave. This is the SLAVE code. The TX data begins at 0
+//  and is incremented each time it is sent. A stop condition
+//  is used as a trigger to initialize the outgoing data.
+//  The USCI_B0 TX interrupt is used to know
+//  when to TX.
+//  ACLK = default REFO ~32768Hz, MCLK = SMCLK = default DCODIV ~1MHz.
+//
+//    *****used with "MSP430G6021_euscib0_i2c_10.c"****
+//
+//                                /|\  /|\
+//               MSP430FR4133      10k  10k     MSP430FR4133
+//                   slave         |    |        master
+//             -----------------   |    |   -----------------
+//            |      5.2/UCB0SDA|&lt;-|----|-&gt;|P5.2/UCB0SDA     |
+//            |                 |  |       |                 |
+//            |                 |  |       |                 |
+//            |     P5.3/UCB0SCL|&lt;-|------&gt;|P5.3/UCB0SCL     |
+//            |                 |          |                 |
+//
+//   Cen Fang
+//   Texas Instruments Inc.
+//   June 2013
+//   Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+#include &lt;msp430.h&gt;
+
+volatile unsigned char TXData;
+
+int main(void)
+{
+  WDTCTL = WDTPW | WDTHOLD;
+
+  // Configure GPIO
+  P5SEL0 |= BIT2 | BIT3;                    // I2C pins
+
+  // Disable the GPIO power-on default high-impedance mode to activate
+  // previously configured port settings
+  PM5CTL0 &amp;= ~LOCKLPM5;
+
+  // Configure USCI_B0 for I2C mode
+  UCB0CTLW0 = UCSWRST;                      // Software reset enabled
+  UCB0CTLW0 |= UCMODE_3 | UCSYNC;           // I2C mode, sync mode
+  UCB0I2COA0 = 0x48 | UCOAEN;               // own address is 0x48 + enable
+  UCB0CTLW0 &amp;= ~UCSWRST;                    // clear reset register
+  UCB0IE |= UCTXIE0 | UCSTPIE;              // transmit,stop interrupt enable
+
+    __bis_SR_register(LPM0_bits | GIE);     // Enter LPM0 w/ interrupts
+    __no_operation();
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCIB0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCIB0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCB0IV, USCI_I2C_UCBIT9IFG))
+  {
+    case USCI_NONE:          break;         // Vector 0: No interrupts
+    case USCI_I2C_UCALIFG:   break;         // Vector 2: ALIFG
+    case USCI_I2C_UCNACKIFG: break;         // Vector 4: NACKIFG
+    case USCI_I2C_UCSTTIFG:  break;         // Vector 6: STTIFG
+    case USCI_I2C_UCSTPIFG:                 // Vector 8: STPIFG
+      TXData = 0;
+      UCB0IFG &amp;= ~UCSTPIFG;                 // Clear stop condition int flag
+      break;
+    case USCI_I2C_UCRXIFG3:  break;         // Vector 10: RXIFG3
+    case USCI_I2C_UCTXIFG3:  break;         // Vector 14: TXIFG3
+    case USCI_I2C_UCRXIFG2:  break;         // Vector 16: RXIFG2
+    case USCI_I2C_UCTXIFG2:  break;         // Vector 18: TXIFG2
+    case USCI_I2C_UCRXIFG1:  break;         // Vector 20: RXIFG1
+    case USCI_I2C_UCTXIFG1:  break;         // Vector 22: TXIFG1
+    case USCI_I2C_UCRXIFG0:  break;         // Vector 24: RXIFG0
+    case USCI_I2C_UCTXIFG0:
+       UCB0TXBUF = TXData++;
+       break;                               // Vector 26: TXIFG0
+    case USCI_I2C_UCBCNTIFG: break;         // Vector 28: BCNTIFG
+    case USCI_I2C_UCCLTOIFG: break;         // Vector 30: clock low timeout
+    case USCI_I2C_UCBIT9IFG: break;         // Vector 32: 9th bit
+    default: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>Master schreibt an vier Adressen</summary><p class="small muted">msp430fr413x_euscib0_i2c_15.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti14',this)">Code kopieren</button></div><pre id="ti14">//******************************************************************************
+//  MSP430FR413x Demo - eUSCI_B0 I2C Master TX bytes to Multiple Slaves
+//
+//  Description: This demo connects two MSP430's via the I2C bus.
+//  The master transmits to 4 different I2C slave addresses 0x0A,0x0B,0x0C&amp;0x0D.
+//  Each slave address has a specific related data in the array TXData[].
+//  At the end of four I2C transactions the slave address rolls over and begins
+//  again at 0x0A.
+//  ACLK = REFO = 32768Hz, MCLK = SMCLK = default DCO = ~1MHz
+//  Use with MSP430G6021_uscib0_i2c_16.c
+//
+//                                /|\  /|\
+//               MSP430FR4133      10k  10k     MSP430FR4133
+//                   slave         |    |        master
+//             -----------------   |    |   -----------------
+//            |     P5.2/UCB0SDA|&lt;-|----|-&gt;|P5.2/UCB0SDA     |
+//            |                 |  |       |                 |
+//            |                 |  |       |                 |
+//            |     P5.3/UCB0SCL|&lt;-|------&gt;|P5.3/UCB0SCL     |
+//            |                 |          |                 |
+//
+//  Wei Zhao
+//  Texas Instruments Inc.
+//  Jan 2014
+//  Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+
+unsigned char TXData[]= {0xA1,0xB1,0xC1,0xD1};        // Pointer to TX data
+unsigned char SlaveAddress[]= {0x0A,0x0B,0x0C,0x0D};
+unsigned char TXByteCtr;
+unsigned char SlaveFlag = 0;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;                         // Stop watchdog timer
+
+    // Configure Pins for I2C
+    P5SEL0 |= BIT2 | BIT3;                            // I2C pins
+
+    // Disable the GPIO power-on default high-impedance mode
+    // to activate previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    // Configure USCI_B0 for I2C mode
+    UCB0CTLW0 |= UCSWRST;                             // put eUSCI_B in reset state
+    UCB0CTLW0 |= UCMODE_3 | UCMST;                    // I2C master mode, SMCLK
+    UCB0BRW = 0x8;                                    // baudrate = SMCLK / 8
+    UCB0CTLW0 &amp;=~ UCSWRST;                            // clear reset register
+    UCB0IE |= UCTXIE0 | UCNACKIE;                     // transmit and NACK interrupt enable
+
+    SlaveFlag =0;
+
+    while(1)
+    {
+    __delay_cycles(1000);                             // Delay between transmissions
+    UCB0I2CSA = SlaveAddress[SlaveFlag];              // configure slave address
+    TXByteCtr = 1;                                    // Load TX byte counter
+    while (UCB0CTLW0 &amp; UCTXSTP);                      // Ensure stop condition got sent
+    UCB0CTLW0 |= UCTR | UCTXSTT;                      // I2C TX, start condition
+
+    __bis_SR_register(LPM0_bits | GIE);               // Enter LPM0 w/ interrupts
+                                                      // Remain in LPM0 until all data
+                                                      // is TX'd
+    // Change Slave address
+    SlaveFlag++;
+    if (SlaveFlag&gt;3)                                  // Roll over slave address
+      {
+        SlaveFlag =0;
+      }
+    }
+
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCIB0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCIB0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+  switch(__even_in_range(UCB0IV,0x1E))
+  {
+        case USCI_NONE:          break;               // Vector 0: No interrupts break;
+        case USCI_I2C_UCALIFG:   break;
+        case USCI_I2C_UCNACKIFG:
+            UCB0CTL1 |= UCTXSTT;                      //resend start if NACK
+          break;                                      // Vector 4: NACKIFG break;
+        case USCI_I2C_UCSTTIFG:  break;               // Vector 6: STTIFG break;
+        case USCI_I2C_UCSTPIFG:  break;               // Vector 8: STPIFG break;
+        case USCI_I2C_UCRXIFG3:  break;               // Vector 10: RXIFG3 break;
+        case USCI_I2C_UCTXIFG3:  break;               // Vector 14: TXIFG3 break;
+        case USCI_I2C_UCRXIFG2:  break;               // Vector 16: RXIFG2 break;
+        case USCI_I2C_UCTXIFG2:  break;               // Vector 18: TXIFG2 break;
+        case USCI_I2C_UCRXIFG1:  break;               // Vector 20: RXIFG1 break;
+        case USCI_I2C_UCTXIFG1:  break;               // Vector 22: TXIFG1 break;
+        case USCI_I2C_UCRXIFG0:  break;               // Vector 24: RXIFG0 break;
+        case USCI_I2C_UCTXIFG0:
+        if (TXByteCtr)                                // Check TX byte counter
+           {
+            UCB0TXBUF = TXData[SlaveFlag];            // Load TX buffer
+            TXByteCtr--;                              // Decrement TX byte counter
+           }
+        else
+           {
+            UCB0CTLW0 |= UCTXSTP;                     // I2C stop condition
+            UCB0IFG &amp;= ~UCTXIFG;                      // Clear USCI_B0 TX int flag
+            __bic_SR_register_on_exit(LPM0_bits);     // Exit LPM0
+           }
+          break;                                      // Vector 26: TXIFG0 break;
+        case USCI_I2C_UCBCNTIFG: break;               // Vector 28: BCNTIFG
+        case USCI_I2C_UCCLTOIFG: break;               // Vector 30: clock low timeout
+        case USCI_I2C_UCBIT9IFG: break;               // Vector 32: 9th bit
+        default: break;
+  }
+}
+</pre></details>
+<details class="tech-details"><summary>Slave mit vier eigenen Adressen</summary><p class="small muted">msp430fr413x_euscib0_i2c_16.c</p><div class="actions"><button type="button" class="secondary" onclick="copyText('ti15',this)">Code kopieren</button></div><pre id="ti15">//******************************************************************************
+//  MSP430FR413x Demo - eUSCI_B0 I2C 4 Hardware I2C slaves
+//
+//  Description: This demo connects two MSP430's via the I2C bus.
+//  This code configures the MSP430 USCI to be addressed as 4 independent I2C
+//  slaves. Each slave has its own interrupt flag and data variable to store
+//  incoming data.
+//  Use with MSP430G6021x_uscib0_i2c_15.c
+//  ACLK = REFO = 32768Hz, MCLK = SMCLK = default  = DCO = ~1MHz
+//
+//                                /|\  /|\
+//               MSP430FR4133      10k  10k     MSP430FR4133
+//                   slave         |    |        master
+//             -----------------   |    |   -----------------
+//            |     P5.2/UCB0SDA|&lt;-|----|-&gt;|P5.2/UCB0SDA     |
+//            |                 |  |       |                 |
+//            |                 |  |       |                 |
+//            |     P5.3/UCB0SCL|&lt;-|------&gt;|P5.3/UCB0SCL     |
+//            |                 |          |                 |
+//
+//  Wei Zhao
+//  Texas Instruments Inc.
+//  Jan 2014
+//  Built with IAR Embedded Workbench v5.60 &amp; Code Composer Studio v5.5
+//******************************************************************************
+
+#include &lt;msp430.h&gt;
+
+unsigned char RXData0=0;
+unsigned char RXData1=0;
+unsigned char RXData2=0;
+unsigned char RXData3=0;
+
+int main(void)
+{
+    WDTCTL = WDTPW | WDTHOLD;                             // Stop watchdog timer
+
+    P1DIR = BIT0|BIT1;
+    P1OUT = BIT0|BIT1;
+
+    // Configure Pins for I2C
+    P5SEL0 |= BIT2 | BIT3;                                // I2C pins
+
+    // Disable the GPIO power-on default high-impedance mode
+    // to activate previously configured port settings
+    PM5CTL0 &amp;= ~LOCKLPM5;
+
+    // Configure USCI_B0 for I2C mode
+    UCB0CTLW0 |= UCSWRST;                                 //Software reset enabled
+    UCB0CTLW0 |= UCMODE_3;                                //I2C slave mode, SMCLK
+    UCB0I2COA0 = 0x0A | UCOAEN;                           //SLAVE0 own address is 0x0A| enable
+    UCB0I2COA1 = 0x0B | UCOAEN;                           //SLAVE1 own address is 0x0B| enable
+    UCB0I2COA2 = 0x0C | UCOAEN;                           //SLAVE2 own address is 0x0C| enable
+    UCB0I2COA3 = 0x0D | UCOAEN;                           //SLAVE3 own address is 0x0D| enable
+    UCB0CTLW0 &amp;=~UCSWRST;                                 //clear reset register
+
+    UCB0IE |=  UCRXIE0 | UCRXIE1| UCRXIE2 | UCRXIE3;      //receive interrupt enable
+
+    __bis_SR_register(LPM0_bits | GIE);                   // Enter LPM0 w/ interrupts
+    __no_operation();
+}
+
+#if defined(__TI_COMPILER_VERSION__) || defined(__IAR_SYSTEMS_ICC__)
+#pragma vector = USCI_B0_VECTOR
+__interrupt void USCIB0_ISR(void)
+#elif defined(__GNUC__)
+void __attribute__ ((interrupt(USCI_B0_VECTOR))) USCIB0_ISR (void)
+#else
+#error Compiler not supported!
+#endif
+{
+   switch(__even_in_range(UCB0IV,0x1E))
+    {
+      case USCI_NONE:          break;                     // Vector 0: No interrupts break;
+      case USCI_I2C_UCALIFG:   break;                     // Vector 2: ALIFG break;
+      case USCI_I2C_UCNACKIFG: break;                     // Vector 4: NACKIFG break;
+      case USCI_I2C_UCSTTIFG:  break;                     // Vector 6: STTIFG break;
+      case USCI_I2C_UCSTPIFG:  break;                     // Vector 8: STPIFG break;
+      case USCI_I2C_UCRXIFG3:                             // SLAVE3
+        RXData3 = UCB0RXBUF;
+        break;                                            // Vector 10: RXIFG3 break;
+      case USCI_I2C_UCTXIFG3:  break;                     // Vector 14: TXIFG3 break;
+      case USCI_I2C_UCRXIFG2:                             // SLAVE2
+        RXData2 = UCB0RXBUF;
+        break;                                            // Vector 16: RXIFG2 break;
+      case USCI_I2C_UCTXIFG2:  break;                     // Vector 18: TXIFG2 break;
+      case USCI_I2C_UCRXIFG1:                             // SLAVE1
+        RXData1 = UCB0RXBUF;
+        break;                                            // Vector 20: RXIFG1 break;
+      case USCI_I2C_UCTXIFG1:  break;                     // Vector 22: TXIFG1 break;
+      case USCI_I2C_UCRXIFG0:                             // SLAVE0
+        RXData0 = UCB0RXBUF;                              // Get RX data
+        break;                                            // Vector 24: RXIFG0 break;
+      case USCI_I2C_UCTXIFG0:  break;                     // Vector 26: TXIFG0 break;
+      case USCI_I2C_UCBCNTIFG: break;                     // Vector 28: BCNTIFG break;
+      case USCI_I2C_UCCLTOIFG: break;                     // Vector 30: clock low timeout break;
+      case USCI_I2C_UCBIT9IFG: break;                     // Vector 32: 9th bit break;
+      default: break;
+    }
+
+}
+
+</pre></details>
+</div>
+</div></section>
 
 <section id="lowpower" class="page"><div class="card"><h2>Low-Power-Modi des MSP430FR4133</h2>
 <p>Der FR4133 unterstützt Active Mode sowie LPM0, LPM3, LPM4, LPM3.5 und LPM4.5. Welche Peripherie weiterläuft, hängt vom Modus und den angeforderten Taktquellen ab.</p>
@@ -1833,32 +4502,6 @@ function configLcd(){
  document.getElementById('lcInfo').textContent=`LCD_C: ${mux==='LCD4MUX'?'4-MUX':'8-MUX'}, Takt ${clk.replace('LCDSSEL__','')}, Vorteiler ${div.replace('LCDDIV__','/')}. Aktivierte LCD-Pinbits: ${masks.reduce((a,x)=>a+x.toString(2).replace(/0/g,'').length,0)}.`;
  document.getElementById('lcCode').textContent=code;
 }
-function configInterface(){
- const type=document.getElementById('ifType').value,clock=document.getElementById('ifClock').value,baud=Number(document.getElementById('ifBaud').value),spiMode=Number(document.getElementById('ifSpiMode').value),role=document.getElementById('ifRole').value,addr=document.getElementById('ifI2cAddr').value.trim();
- let code='#include <msp430.h>\n\nvoid interface_init(void)\n{\n    // GPIO-Pins nach dem Reset für die Verwendung freigeben\n    PM5CTL0 &= ~LOCKLPM5;\n';let info='';
- if(type==='uart'){
-  const vals=clock==='SMCLK'?{9600:{brw:6,brf:8,brs:0x20,os:1},19200:{brw:3,brf:4,brs:0x02,os:1},38400:{brw:1,brf:10,brs:0x00,os:1}}:{9600:{brw:3,brf:0,brs:0x92,os:0}};
-  const v=vals[baud];
-  if(!v){document.getElementById('ifInfo').textContent=`Für ${baud} Baud mit ${clock} (hier angenommene Taktfrequenz ${clock==='ACLK'?'32768 Hz':'1 MHz'}) ist in dieser Konfiguration kein gültiger Registersatz hinterlegt. Bitte tatsächliche BRCLK-Frequenz im UART-Rechner prüfen.`;document.getElementById('ifCode').textContent='// Keine Registerwerte generiert: Takt-/Baudratenkombination prüfen.';return;}
-  code+=`    // UART-Pin-Funktion für TXD (P1.0) und RXD (P1.1) auswählen\n    P1SEL0 |= BIT0 | BIT1;\n\n    // eUSCI_A0 im Reset halten und die Taktquelle auswählen\n    UCA0CTLW0 = UCSWRST | UCSSEL__${clock};\n\n    // Baudratenteiler UCBRx für ${baud} Baud einstellen\n    UCA0BRW = ${v.brw};\n\n    // Modulation UCBRSx, UCBRFx und Oversampling UCOS16 einstellen\n    UCA0MCTLW = (0x${v.brs.toString(16).toUpperCase().padStart(2,'0')} << 8) | (${v.brf} << 4) | ${v.os?'UCOS16':'0'};\n\n    // eUSCI_A0 durch Löschen von UCSWRST starten\n    UCA0CTLW0 &= ~UCSWRST;\n`;
-  info=`UART eUSCI_A0 auf P1.0 (TXD) und P1.1 (RXD), ${baud} Baud. Annahme: ${clock==='ACLK'?'ACLK = 32768 Hz':'SMCLK = 1 MHz'}. Tatsächliche Taktfrequenz vor Verwendung prüfen.`;
- }else if(type==='spiA'||type==='spiB'){
-  const a=type==='spiA',mod=a?'UCA0':'UCB0',port=a?'P1':'P5',pins=a?'BIT0 | BIT1 | BIT2':'BIT1 | BIT2 | BIT3',ctl=mod+'CTLW0';
-  const pinComment=a?'SIMO P1.0, SOMI P1.1 und CLK P1.2':'CLK P5.1, SIMO P5.2 und SOMI P5.3';
-  let control='UCSWRST | UCSYNC | UCMSB | UCCKPH | UCCKPL';
-  if(role==='master')control+=' | UCMST';
-  if(spiMode===0)control=control.replace(' | UCCKPH | UCCKPL','');
-  if(spiMode===1)control=control.replace(' | UCCKPL','');
-  if(spiMode===2)control=control.replace(' | UCCKPH','');
-  code+=`    // SPI-Pin-Funktion auswählen: ${pinComment}\n    ${port}SEL0 |= ${pins};\n\n    // SPI-Modul im Reset halten und Betriebsart, Bitreihenfolge sowie Taktquelle einstellen\n    ${ctl} = ${control} | UCSSEL__${clock};\n\n    // SPI-Modul durch Löschen von UCSWRST starten\n    ${ctl} &= ~UCSWRST;\n`;
-  info=`SPI ${a?'eUSCI_A0':'eUSCI_B0'}: ${a?'P1.0/P1.1/P1.2':'P5.2/P5.3/P5.1'}, ${role}, Mode ${spiMode}.`;
- }else{
-  if(!/^0x[0-7][0-9a-f]$/i.test(addr)){document.getElementById('ifInfo').textContent='I²C-Adresse muss als 7-Bit-Hexwert 0x00…0x7F angegeben werden.';document.getElementById('ifCode').textContent='// Ungültige 7-Bit-Adresse.';return;}
-  code+=`    // I²C-Pin-Funktion für SDA (P5.2) und SCL (P5.3) auswählen\n    P5SEL0 |= BIT2 | BIT3;\n\n    // eUSCI_B0 im Reset halten und I²C-Modus sowie Taktquelle auswählen\n    UCB0CTLW0 = UCSWRST | UCMODE_3 | UCSYNC | UCSSEL__${clock};\n\n    // Eigene 7-Bit-Slave-Adresse einstellen und Adressvergleich aktivieren\n    UCB0I2COA0 = ${addr} | UCOAEN;\n\n    // I²C-Modul durch Löschen von UCSWRST starten\n    UCB0CTLW0 &= ~UCSWRST;\n`;
-  info=`I²C eUSCI_B0: SDA P5.2, SCL P5.3; 7-Bit-Adresse ${addr}. Die Adresse ist die lokale eigene Adresse im Slave-Beispiel, keine Zieladresse für Masterbetrieb.`;
- }
- code+='}\n';document.getElementById('ifInfo').textContent=info;document.getElementById('ifCode').textContent=code;
-}
 function configLowPower(){
  const mode=document.getElementById('lpMode').value,gie=document.getElementById('lpGie').value,wake=document.getElementById('lpWake').value;
  const deep=mode==='LPM3_5'||mode==='LPM4_5';
@@ -1879,7 +4522,6 @@ function configLowPower(){
 ['tcClock','tcDivider','tcMode','tcCcr','tcOutput','tcDuty','tcIrq'].forEach(id=>document.getElementById(id).addEventListener('change',configTimer));
 ['acChannel','acSample','acMode','acRepeat'].forEach(id=>document.getElementById(id).addEventListener('change',configAdc));
 ['lcMux','lcClock','lcDivider','lcMask0','lcMask1','lcMask2'].forEach(id=>document.getElementById(id).addEventListener('change',configLcd));
-['ifType','ifClock','ifBaud','ifSpiMode','ifRole','ifI2cAddr'].forEach(id=>document.getElementById(id).addEventListener('change',configInterface));
 ['lpMode','lpGie','lpWake'].forEach(id=>document.getElementById(id).addEventListener('change',configLowPower));
 
 
@@ -1956,7 +4598,7 @@ document.getElementById('formatCodeBtn').addEventListener('click',runCodeCorrect
 document.getElementById('clearCodeBtn').addEventListener('click',()=>{document.getElementById('correctionInput').value='';document.getElementById('correctionResults').hidden=true;document.getElementById('correctionStatus').textContent='Eingabefeld geleert.';});
 document.getElementById('copyCorrectedBtn').addEventListener('click',()=>copyValue(document.getElementById('correctionOutput').dataset.code||'',document.getElementById('copyCorrectedBtn')));
 
-configTimer();configAdc();configLcd();configInterface();configLowPower();
+configTimer();configAdc();configLcd();configLowPower();
 
 // ------------------------------------------------------------
 // Sprache umschalten: Deutsch / Englisch (offline)
@@ -2573,6 +5215,7 @@ function translateWords(t){
  }).join('\n');
 }
 function translateTextNode(node,lang){
+ if(node.parentElement&&node.parentElement.closest('pre,code'))return; // Code übernimmt js/code-highlight.js
  if(!originalTextNodes.has(node))originalTextNodes.set(node,node.nodeValue);
  const original=originalTextNodes.get(node);
  const key=original.trim().replace(/\s+/g,' ');
@@ -2610,6 +5253,140 @@ const languageObserver=new MutationObserver(records=>{
  });
 });
 languageObserver.observe(document.body,{childList:true,subtree:true});
+
+// ---- Schnittstellen-Code-Generator ----
+// Kommentiert jede Codezeile in der gewählten Sprache
+const GXF={UCSSEL__SMCLK:['Takt SMCLK','clock SMCLK'],UCSSEL__ACLK:['Takt ACLK','clock ACLK'],UCPEN:['Parität ein','parity on'],UCPAR:['gerade Parität','even parity'],UCMSB:['MSB zuerst','MSB first'],UC7BIT:['7 Datenbits','7 data bits'],UCSPB:['2 Stoppbits','2 stop bits'],UCSYNC:['synchron','synchronous'],UCMST:['Master','master'],UCCKPH:['UCCKPH: Daten auf 1. Flanke übernehmen','UCCKPH: capture on first edge'],UCCKPL:['Takt-Ruhepegel HIGH','clock idles high'],UCMODE_1:['4 Leitungen, STE aktiv HIGH','4-wire, STE active high'],UCMODE_2:['4 Leitungen, STE aktiv LOW','4-wire, STE active low'],UCSTEM:['STE als Slave-Auswahl ausgeben','drive STE as slave select'],UCMODE_3:['I²C-Betrieb','I²C mode']};
+const GXR=[
+[/^\/\/ MSP430FR4133 \| (.*)/,'MSP430FR4133 | $1'],[/^\/\/ Pins: (.*)/,'Pins: $1'],
+[/^\/\/ Tauscht/,'Tauscht ein Paket aus. Rückgabe: 0 = ok, 1 = Fehler','Exchanges one packet. Returns 0 = ok, 1 = error'],
+[/^\/\/ Muss auf/,'Muss auf Master und Slave identisch sein','Must be identical on master and slave'],
+[/^\/\/ Warten mit/,'Warten mit Timeout (nur Master-Polling)','Wait with timeout (master polling only)'],
+[/#include <msp430/,'Registerdefinitionen des Controllers','device register definitions'],[/#include "comm/,'gemeinsame Protokolldefinitionen','shared protocol definitions'],[/#include <stdint/,'Datentypen mit fester Breite','fixed-width integer types'],
+[/^#ifndef/,'Schutz vor doppeltem Einbinden','include guard'],[/^#define COMM_H/,'Header als eingebunden markieren','mark header as included'],[/^#endif/,'Ende des Include-Schutzes','end of include guard'],
+[/PACKET_LEN \d/,'Bytes pro Paket','bytes per packet'],[/define SLAVE_ADDR/,'7-Bit-Adresse des Slaves','7-bit slave address'],[/define WAIT/,'wartet auf Bedingung','waits for a condition'],[/while \(!\(cond/,'bei Zeitüberschreitung Fehler melden','return error on timeout'],
+[/uint8_t tx\[/,'Sende- und Empfangspuffer','transmit and receive buffers'],[/static volatile/,'Index und Status, von ISR geändert','indexes and status, changed by the ISR'],
+[/#pragma vector/,'Interruptvektor des Moduls','interrupt vector of the module'],[/__interrupt void/,'Interrupt-Routine','interrupt service routine'],
+[/switch \(__even/,'anstehende Interruptquelle auswerten','decode the pending interrupt source'],[/case \w*NACKIFG/,'Slave hat nicht bestätigt','slave did not acknowledge'],[/case \w*RXIFG/,'ein Byte wurde empfangen','a byte was received'],[/case \w*TXIFG/,'Sendepuffer ist frei','transmit buffer is empty'],[/case \w*STPIFG/,'STOP erkannt','STOP detected'],[/default:/,'andere Quellen ignorieren','ignore other sources'],[/break;$/,'Abschnitt verlassen','leave this block'],
+[/comm_init\(void\)/,'Modul und Pins einrichten','set up module and pins'],[/comm_exchange\(void\)/,'ein Paket übertragen','transfer one packet'],[/int main/,'Hauptprogramm','main program'],
+[/CTLW0 = UCSWRST/,'Modul zum Einstellen im Reset halten','hold module in reset while configuring'],[/CTLW0 &= ~UCSWRST/,'Modul starten','start the module'],
+[/CTLW0 \|= UCTR \| UCTXSTT/,'Senderichtung und START','transmit direction and START'],[/CTLW0 \|= UCTXSTT/,'(wiederholten) START senden','send (repeated) START'],[/CTLW0 \|= UCTXSTP/,'STOP senden','send STOP'],[/CTLW0 &= ~UCTR/,'auf Empfangen umschalten','switch to receive'],[/CTLW0 \|= UCTR/,'auf Senden umschalten','switch to transmit'],
+[/BRW =/,'Taktteiler für Baudrate bzw. Bustakt','clock divider for baud rate or bus clock'],[/MCTLW = 0;/,'keine Modulation bei SPI','no modulation for SPI'],[/MCTLW =/,'Modulation und Oversampling','modulation and oversampling'],[/UCASTP_2/,'STOP automatisch nach TBCNT Bytes','automatic STOP after TBCNT bytes'],[/TBCNT =/,'Anzahl Bytes je Transfer','bytes per transfer'],[/I2CSA =/,'Zieladresse','target address'],[/I2COA0 =/,'eigene Adresse aktivieren','enable own address'],
+[/P\dSEL0 \|=/,'Pins an das Modul übergeben','hand pins to the module'],
+[/WDTCTL/,'Watchdog anhalten','stop watchdog'],[/LOCKLPM5/,'GPIO-Sperre nach Reset aufheben','unlock GPIOs after reset'],[/SELA__REFOCLK/,'ACLK = interner 32768-Hz-Takt (REFO)','ACLK = internal 32768 Hz clock (REFO)'],
+[/bis_SR_register\(SCG0/,'FLL zum Umstellen anhalten','stop FLL for reconfiguration'],[/SELREF/,'REFO als FLL-Referenz','REFO as FLL reference'],[/CSCTL0 = 0/,'DCO-Abgleich zurücksetzen','reset DCO tap'],[/CSCTL1 &=/,'Frequenzbereich löschen','clear frequency range'],[/CSCTL1 \|=/,'Bereich 8 MHz wählen','select 8 MHz range'],[/CSCTL2/,'Faktor für 8 MHz','multiplier for 8 MHz'],[/delay_cycles\(3\)/,'kurz warten','short wait'],[/bic_SR_register\(SCG0/,'FLL wieder starten','restart FLL'],[/CSCTL7/,'warten, bis die FLL eingerastet ist','wait for FLL lock'],
+[/delay_cycles/,'Pause zwischen zwei Paketen','pause between packets'],
+[/WAIT\(!\(.*UCBBUSY|while \(.*UCBBUSY/,'warten, bis der Bus frei ist','wait until the bus is free'],[/(WAIT|while).*UCSTPIFG/,'auf STOP warten','wait for STOP'],[/(WAIT|while).*UCTXIFG/,'warten, bis gesendet werden kann','wait until ready to transmit'],[/(WAIT|while).*UCRXIFG/,'auf ein Byte warten','wait for a byte'],
+[/IFG & UCNACKIFG\) goto/,'bei NACK abbrechen','abort on NACK'],[/IFG & UCRXIFG0/,'Byte vom Master liegt an','byte from master available'],[/IFG & UCTXIFG0/,'Master will ein Byte lesen','master wants to read a byte'],[/IFG & UCSTPIFG/,'Übertragung beendet','transfer finished'],[/IFG &= ~UCSTPIFG/,'STOP-Flag löschen','clear STOP flag'],[/IFG &= ~UCNACKIFG/,'NACK-Flag löschen','clear NACK flag'],
+[/TXBUF = tx\[0\]/,'erstes Byte laden','load first byte'],[/TXBUF =/,'Byte senden','send byte'],[/rx\[.*RXBUF/,'Byte abholen und speichern','read and store byte'],
+[/IE &= ~UCTXIE/,'Sende-Interrupt abschalten','disable transmit interrupt'],[/IE = 0;/,'Interrupts des Moduls abschalten','disable module interrupts'],[/IE = /,'benötigte Interrupts freigeben','enable required interrupts'],
+[/if \(\+\+[rt]i? >= PACKET_LEN\) \{? ?[rt]i? = 0/,'Index weiterzählen, am Paketende zurück','advance index, wrap at packet end'],[/if \(\+\+ri >= PACKET_LEN\) \{/,'Paket vollständig empfangen','packet fully received'],[/if \(\+\+ti >= PACKET_LEN\)/,'alle Bytes übergeben','all bytes queued'],[/if \(\+\+ri < PACKET_LEN\)/,'nächstes Byte nachladen','load next byte'],
+[/done = 1;/,'fertig melden und CPU wecken','signal completion and wake CPU'],[/err = 1;/,'Fehler merken','remember error'],[/ri = 0; ti = 0/,'Zähler und Status zurücksetzen','reset counters and status'],[/done = 0;$/,'neue Übertragung beginnt','new transfer starts'],[/err = 0;/,'Fehlerstatus löschen','clear error state'],
+[/__disable_interrupt/,'Flag ohne Störung prüfen','check flag without races'],[/while \(!done\)/,'bis zum Ende schlafen','sleep until finished'],[/LPM0_bits \| GIE/,'schlafen, Interrupts ein','sleep with interrupts on'],[/__enable_interrupt/,'Interrupts wieder erlauben','re-enable interrupts'],
+[/uint8_t r = 0/,'Empfangs- und Sendeindex','receive and transmit index'],[/uint16_t i;|uint8_t k;/,'Schleifenzähler','loop counter'],[/for \(;;\)/,'bis STOP bedienen','serve until STOP'],[/for \(k/,'Testdaten erzeugen','create test data'],[/for \(i/,'alle Bytes des Pakets','all bytes of the packet'],
+[/comm_init\(\);/,'Schnittstelle (neu) starten','(re)start the interface'],[/while \(1\)/,'Endlosschleife','endless loop'],[/comm_exchange\(\)/,'Paket austauschen, Fehler prüfen','exchange packet, check for error'],
+[/return 1;/,'Fehler zurückgeben','return error'],[/return /,'Ergebnis zurückgeben','return result'],[/^nack:/,'Fehlerbehandlung bei NACK','NACK error handling'],[/\belse\b/,'sonst','otherwise'],[/r = 0;|t = 0;/,'Index zurücksetzen','reset index']];
+function gxComment(code,en){
+ return code.split('\n').map(line=>{
+  const full=line.trim().startsWith('//');
+  const bare=full?line.trim():line.replace(/\s*\/\/.*$/,'').replace(/\s+$/,'');
+  const s=bare.trim();
+  if(!s||/^[{}();]+$/.test(s))return bare;
+  const f=s.match(/CTLW0 \|= (.*);/);let c;
+  if(f&&f[1].split(' | ').every(x=>GXF[x]))c=f[1].split(' | ').map(x=>GXF[x][en?1:0]).join(', ');
+  else{const r=GXR.find(r=>r[0].test(s));if(!r)return bare;c=r.length==2?s.replace(r[0],r[1]):r[en?2:1]}
+  if(full)return '// '+c;
+  if(bare.endsWith('\\'))return bare.slice(0,-1)+'/* '+c+' */ \\';
+  return bare.padEnd(40)+' // '+c;
+ }).join('\n');
+}
+(()=>{
+Object.assign(languageMap,{'TI-Beispielprogramme': 'TI example programs', 'Originalcode von Texas Instruments, unverändert übernommen.': 'Original code by Texas Instruments, unchanged.', 'Code kopieren': 'Copy code', 'Echo per RX-Interrupt, 115200 oder 9600 Baud': 'Echo via RX interrupt, 115200 or 9600 baud', 'Echo bei 9600 Baud, 8 MHz, LPM3': 'Echo at 9600 baud, 8 MHz, LPM3', 'Loopback-Test bei 115200 Baud': 'Loopback test at 115200 baud', 'B0: Master mit Kommandos und mehreren Bytes': 'B0: master with commands and multiple bytes', 'B0: Slave zum Kommando-Protokoll (4-Draht)': 'B0: slave for the command protocol (4-wire)', 'A0: 3-Draht-Master, hochzählende Daten': 'A0: 3-wire master, incrementing data', 'A0: 3-Draht-Slave, Echo': 'A0: 3-wire slave, echo', 'A0: 4-Draht-Master': 'A0: 4-wire master', 'A0: 4-Draht-Slave, Echo': 'A0: 4-wire slave, echo', 'Master mit Registerzugriffen': 'Master with register access', 'Slave mit Registerzugriffen': 'Slave with register access', 'Master liest mehrere Bytes': 'Master reads multiple bytes', 'Slave sendet mehrere Bytes': 'Slave transmits multiple bytes', 'Master schreibt an vier Adressen': 'Master writes to four addresses', 'Slave mit vier eigenen Adressen': 'Slave with four own addresses', 'Protokoll': 'Protocol', 'Rolle': 'Role', 'Ablauf': 'Method', 'Modultakt': 'Module clock', 'Paketlänge (Byte)': 'Packet length (bytes)', 'UART-Baudrate': 'UART baud rate', 'Parität': 'Parity', 'Datenbits': 'Data bits', 'Stoppbits': 'Stop bits', 'Bitreihenfolge': 'Bit order', 'SPI-Modus': 'SPI mode', 'SPI-Leitungen': 'SPI wires', 'Bustakt SPI/I²C (Hz)': 'Bus clock SPI/I²C (Hz)', 'I²C-Adresse (Hex)': 'I²C address (hex)', 'Schnittstellen-Code-Generator': 'Interface code generator', 'Master und Slave für UART, SPI und I²C, mit Polling oder Interrupt. Das Board kann die Pins bereits anderweitig verwenden.': 'Master and slave for UART, SPI and I²C, using polling or interrupts. The board may already use these pins.', 'main.c kopieren': 'Copy main.c', 'comm.h kopieren': 'Copy comm.h', 'main.c herunterladen': 'Download main.c', 'comm.h herunterladen': 'Download comm.h', 'keine': 'none', 'gerade': 'even', 'ungerade': 'odd'});
+const F=['proto', 'role', 'mode', 'clk', 'len', 'baud', 'par', 'bits', 'stop', 'order', 'spim', 'wire', 'rate', 'addr'],out={},$=i=>document.getElementById('gx_'+i);
+const T=[[0,0],[.0529,1],[.0715,2],[.0835,4],[.1001,8],[.1252,16],[.143,32],[.167,17],[.2147,33],[.2224,34],[.2503,68],[.3,37],[.3335,73],[.3575,74],[.3753,82],[.4003,146],[.4286,83],[.4378,85],[.5002,170],[.5715,107],[.6003,173],[.6254,181],[.6432,182],[.6667,214],[.7001,183],[.7147,187],[.7503,221],[.7861,237],[.8004,238],[.8333,191],[.8464,223],[.8572,239],[.8751,247],[.9004,251],[.917,253],[.9288,254]];
+const hx=(n,w=2)=>'0x'+n.toString(16).toUpperCase().padStart(w,'0');
+
+function gen(){
+ const en=document.documentElement.lang==='en',v={};F.forEach(f=>v[f]=$(f).value);
+ const p=v.proto.slice(0,-3),U=p=='UART',S=p=='SPI',I=p=='I2C',x=v.proto.slice(-2),M=v.role=='Master',irq=v.mode=='Interrupt';
+ const clk=+v.clk,src=clk==32768?'ACLK':'SMCLK',len=Math.min(255,Math.max(1,parseInt(v.len)||1)),rate=+v.rate||100000,a=parseInt(v.addr,16),R='UC'+x,four=S&&v.wire[0]=='4';
+ const show={baud:U,par:U,bits:U||S,stop:U,order:U||S,spim:S,wire:S,rate:I||(S&&M),addr:I};
+ for(const k in show)document.getElementById('gxl_'+k).hidden=!show[k];
+ // Pins
+ const port=x=='A0'?1:5;
+ let pins=U?[['TXD',0],['RXD',1]]:I?[['SDA',2],['SCL',3]]:x=='A0'?[['SIMO',0],['SOMI',1],['CLK',2],['STE',3]]:[['STE',0],['CLK',1],['SIMO',2],['SOMI',3]];
+ if(S&&!four)pins=pins.filter(q=>q[0]!='STE');
+ const mask=pins.map(q=>'BIT'+q[1]).join(' | ');
+ $('pins').innerHTML=pins.map(([n,b])=>`<b>${R}${n}</b> = P${port}.${b}`).join('<br>');
+ const w=[],t=(d,e)=>w.push(en?e:d);
+ if(x=='A0')t('LaunchPad: P1.0 ist auch LED1'+(S?', P1.2 auch Taster S1.':'. Für Board-zu-Board die TXD/RXD-Jumper ziehen.'),'LaunchPad: P1.0 is shared with LED1'+(S?', P1.2 with button S1.':'. Remove the TXD/RXD jumpers for board-to-board.'));
+ if(I){t('Externe Pull-ups an SDA und SCL nötig (z. B. 4,7 kΩ nach 3,3 V).','External pull-ups required on SDA and SCL (e.g. 4.7 kΩ to 3.3 V).');
+  if(!(a>=8&&a<=119))t('Adresse außerhalb 0x08–0x77.','Address outside 0x08–0x77.');
+  if(M&&(rate>400000||clk/rate<4))t('I²C-Takt zu hoch für diesen Modultakt.','I²C clock too high for this module clock.')}
+ if(S&&M&&rate>clk)t('SPI-Takt ist höher als der Modultakt.','SPI clock exceeds the module clock.');
+ if(U&&clk/+v.baud<10)t(clk/+v.baud<3?'Baudrate mit diesem Takt nicht möglich.':'Wenige Takte pro Bit: höheren Takt wählen.',clk/+v.baud<3?'Baud rate not possible with this clock.':'Few clocks per bit: choose a faster clock.');
+ t('Beide Boards: gemeinsame Masse.','Both boards: common ground.');
+ $('warn').innerHTML=w.join('<br>');
+
+ // Initialisierung
+ const msb=v.order=='MSB'||(v.order=='Auto'&&!U);
+ let c=[`${R}CTLW0 = UCSWRST;`];
+ if(U){let f=['UCSSEL__'+src];
+  if(v.par!='keine')f.push('UCPEN');if(v.par=='gerade')f.push('UCPAR');
+  if(msb)f.push('UCMSB');if(v.bits=='7')f.push('UC7BIT');if(v.stop=='2')f.push('UCSPB');
+  const N=clk/+v.baud,os=N>=16,fr=N%1+.0002;let brs=0;T.forEach(([l,s])=>{if(fr>=l)brs=s});
+  const br=Math.floor(os?N/16:N),brf=os?Math.floor((N/16-br)*16):0;
+  c.push(`${R}CTLW0 |= ${f.join(' | ')};`,`${R}BRW = ${br};`,`${R}MCTLW = ${hx((brs<<8)|(brf<<4)|(os?1:0),4)};   // ${v.baud} Baud`);
+ }else if(S){const m=+v.spim;let f=['UCSYNC'];
+  if(M)f.push('UCMST','UCSSEL__'+src);
+  if(!(m&1))f.push('UCCKPH');if(m&2)f.push('UCCKPL');if(msb)f.push('UCMSB');if(v.bits=='7')f.push('UC7BIT');
+  if(four){f.push(v.wire.includes('low')?'UCMODE_2':'UCMODE_1');if(M)f.push('UCSTEM')}
+  c.push(`${R}CTLW0 |= ${f.join(' | ')};   // SPI-Modus ${m}`);
+  if(M)c.push(`${R}BRW = ${Math.max(1,Math.ceil(clk/rate))};`);
+  if(x=='A0')c.push('UCA0MCTLW = 0;');
+ }else{
+  c.push(`${R}CTLW0 |= UCMODE_3 | UCSYNC${M?' | UCMST | UCSSEL__'+src:''};`);
+  if(M)c.push(`${R}BRW = ${Math.max(4,Math.ceil(clk/rate))};`,`${R}CTLW1 |= UCASTP_2;          // STOP automatisch`,`${R}TBCNT = PACKET_LEN;`,`${R}I2CSA = SLAVE_ADDR;`);
+  else c.push(`${R}I2COA0 = SLAVE_ADDR | UCOAEN;`);
+ }
+ c.push(`P${port}SEL0 |= ${mask};`,`${R}CTLW0 &= ~UCSWRST;`);
+
+ // Datenübertragung
+ const wait=(f,n)=>`    ${M?'WAIT':'while (!'}(${f})${M?';':');'}`;
+ let body='',isr='';
+ if(!irq){
+  if(U){const tx=`    for (i = 0; i < PACKET_LEN; i++) {\n    ${wait(R+'IFG & UCTXIFG')}\n        ${R}TXBUF = tx[i];\n    }`,rx=`    for (i = 0; i < PACKET_LEN; i++) {\n    ${wait(R+'IFG & UCRXIFG')}\n        rx[i] = ${R}RXBUF;\n    }`;body=M?tx+'\n'+rx:rx+'\n'+tx}
+  else if(S)body=`    for (i = 0; i < PACKET_LEN; i++) {\n    ${wait(R+'IFG & UCTXIFG')}\n        ${R}TXBUF = tx[i];\n    ${wait(R+'IFG & UCRXIFG')}\n        rx[i] = ${R}RXBUF;\n    }`;
+  else if(M)body=`    WAIT(!(${R}STATW & UCBBUSY));\n    ${R}CTLW0 |= UCTR | UCTXSTT;       // schreiben\n    for (i = 0; i < PACKET_LEN; i++) {\n        WAIT(${R}IFG & (UCTXIFG0 | UCNACKIFG));\n        if (${R}IFG & UCNACKIFG) goto nack;\n        ${R}TXBUF = tx[i];\n    }\n    WAIT(${R}IFG & UCSTPIFG);\n    ${R}IFG &= ~UCSTPIFG;\n    ${R}CTLW0 &= ~UCTR;                // lesen\n    ${R}CTLW0 |= UCTXSTT;\n    for (i = 0; i < PACKET_LEN; i++) {\n        WAIT(${R}IFG & (UCRXIFG0 | UCNACKIFG));\n        if (${R}IFG & UCNACKIFG) goto nack;\n        rx[i] = ${R}RXBUF;\n    }\n    WAIT(${R}IFG & UCSTPIFG);\n    ${R}IFG &= ~UCSTPIFG;\n    return 0;\nnack:\n    ${R}CTLW0 |= UCTXSTP;\n    ${R}IFG &= ~UCNACKIFG;\n    return 1;`;
+  else body=`    uint8_t r = 0, t = 0;\n    for (;;) {\n        if (${R}IFG & UCRXIFG0) {\n            rx[r] = ${R}RXBUF;\n            if (++r >= PACKET_LEN) r = 0;\n        } else if (${R}IFG & UCTXIFG0) {\n            ${R}TXBUF = tx[t];\n            if (++t >= PACKET_LEN) t = 0;\n        } else if (${R}IFG & UCSTPIFG) {\n            ${R}IFG &= ~UCSTPIFG;\n            break;\n        }\n    }`;
+  if(!(I&&!M))body=(I?'':'')+'    uint16_t i;\n'+body+(I&&M?'':'\n    return 0;');else body+='\n    return 0;';
+ }else{
+  const sleep=`    __disable_interrupt();\n    while (!done) {\n        __bis_SR_register(LPM0_bits | GIE);\n        __disable_interrupt();\n    }\n    __enable_interrupt();\n    ${R}IE = 0;`;
+  const start=`    ri = 0; ti = 0; done = 0; err = 0;\n`;
+  const end='done = 1; __bic_SR_register_on_exit(LPM0_bits);';
+  let cases;
+  if(U){body=start+(M?`    ${R}IE = UCRXIE | UCTXIE;\n`+sleep:`    ${R}IE = UCRXIE;\n${sleep}\n    done = 0;\n    ${R}IE = UCTXIE;\n`+sleep);
+   cases=`    case USCI_UART_UCRXIFG:\n        rx[ri] = ${R}RXBUF;\n        if (++ri >= PACKET_LEN) { ri = 0; ${end} }\n        break;\n    case USCI_UART_UCTXIFG:\n        ${R}TXBUF = tx[ti];\n        if (++ti >= PACKET_LEN) {\n            ${R}IE &= ~UCTXIE;\n            ${M?'':end}\n        }\n        break;`}
+  else if(S){body=start+`    ${R}IE = UCRXIE;\n    ${R}TXBUF = tx[0];${M?'':'          // vorladen'}\n`+sleep;
+   cases=`    case USCI_SPI_UCRXIFG:\n        rx[ri] = ${R}RXBUF;\n        if (++ri < PACKET_LEN) ${R}TXBUF = tx[ri];\n        else { ${end} }\n        break;`}
+  else{const go=tr=>`    done = 0; ri = 0; ti = 0;\n    ${R}CTLW0 ${tr?'|= UCTR':'&= ~UCTR'};\n    ${R}IE = UCTXIE0 | UCRXIE0 | UCNACKIE | UCSTPIE;\n    ${R}CTLW0 |= UCTXSTT;\n${sleep}`;
+   body=M?`    err = 0;\n    while (${R}STATW & UCBBUSY);\n${go(1)}\n    if (err) return 1;\n${go(0)}`:start+`    ${R}IE = UCTXIE0 | UCRXIE0 | UCSTPIE;\n`+sleep;
+   cases=(M?`    case USCI_I2C_UCNACKIFG:\n        ${R}CTLW0 |= UCTXSTP;\n        err = 1;\n        break;\n`:'')+`    case USCI_I2C_UCRXIFG0:\n        rx[ri] = ${R}RXBUF;\n        if (++ri >= PACKET_LEN) ri = 0;\n        break;\n    case USCI_I2C_UCTXIFG0:\n        ${R}TXBUF = tx[ti];\n        if (++ti >= PACKET_LEN) ti = 0;\n        break;\n    case USCI_I2C_UCSTPIFG:\n        ${end}\n        break;`}
+  body+='\n    return err;';
+  const last=U?'USCI_UART_UCTXCPTIFG':S?'USCI_SPI_UCTXIFG':'USCI_I2C_UCBIT9IFG';
+  isr=`static volatile uint8_t ri, ti, done, err;\n\n#pragma vector = USCI_${x}_VECTOR\n__interrupt void comm_isr(void)\n{\n    switch (__even_in_range(${R}IV, ${last})) {\n${cases}\n    default: break;\n    }\n}\n\n`;
+ }
+ const fll=clk==32768?'    CSCTL4 |= SELA__REFOCLK;            // ACLK = REFO\n':clk==8e6?`    __bis_SR_register(SCG0);            // FLL: 8 MHz\n    CSCTL3 |= SELREF__REFOCLK;\n    CSCTL0 = 0;\n    CSCTL1 &= ~(DCORSEL_7);\n    CSCTL1 |= DCORSEL_3;\n    CSCTL2 = FLLD_0 + 243;\n    __delay_cycles(3);\n    __bic_SR_register(SCG0);\n    while (CSCTL7 & (FLLUNLOCK0 | FLLUNLOCK1));\n`:'';
+ out['main.c']=`// MSP430FR4133 | ${p} ${v.role} (eUSCI_${x}) | ${v.mode}\n// Pins: ${pins.map(q=>q[0]+'=P'+port+'.'+q[1]).join(', ')}\n#include <msp430.h>\n#include "comm.h"\n\nstatic uint8_t tx[PACKET_LEN], rx[PACKET_LEN];\n\n${isr}static void comm_init(void)\n{\n    ${c.join('\n    ')}\n}\n\n// Tauscht ein Paket aus. Rückgabe: 0 = ok, 1 = Fehler\nstatic uint8_t comm_exchange(void)\n{\n${body}\n}\n\nint main(void)\n{\n    uint8_t k;\n    WDTCTL = WDTPW | WDTHOLD;\n${fll}    PM5CTL0 &= ~LOCKLPM5;\n    comm_init();\n    for (k = 0; k < PACKET_LEN; k++) tx[k] = k;   // Testdaten\n\n    while (1) {\n        if (comm_exchange()) {\n            comm_init();                // Modul neu starten\n        }\n${M?`        __delay_cycles(${clk==8e6?800000:104858});       // ca. 100 ms\n`:''}    }\n}\n`;
+ out['comm.h']=`// Muss auf Master und Slave identisch sein\n#ifndef COMM_H\n#define COMM_H\n#include <stdint.h>\n\n#define PACKET_LEN ${len}\n${I?`#define SLAVE_ADDR ${hx(a||72)}\n`:''}\n// Warten mit Timeout (nur Master-Polling)\n#define WAIT(cond) do { uint32_t n = 100000; \\\n    while (!(cond)) if (--n == 0) return 1; } while (0)\n\n#endif\n`;
+ out['main.c']=gxComment(out['main.c'],en);out['comm.h']=gxComment(out['comm.h'],en);
+ $('main').textContent=out['main.c'];$('head').textContent=out['comm.h'];
+}
+F.forEach(f=>['input','change'].forEach(e=>$(f).addEventListener(e,gen)));
+document.querySelectorAll('[data-gx]').forEach(b=>b.onclick=()=>{const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([out[b.dataset.gx]]));l.download=b.dataset.gx;l.click()});
+languageSelect.addEventListener('change',gen);
+applyLanguage(languageSelect.value);gen();
+})();
 
 function renderList(target,data,filter){let q=(filter||'').toLowerCase();document.getElementById(target).innerHTML=data.filter(x=>x.join(' ').toLowerCase().includes(q)).map(x=>`<div class="item"><h3>${x[0]}</h3><div>${x[1]}</div>${x[2]?`<p class="muted">${x[2]}</p>`:''}${x[3]?`<pre>${escapeHtml(x[2])}</pre>`:''}</div>`).join('')||'<p class="muted">Keine Treffer.</p>'}
 function escapeHtml(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
@@ -2719,5 +5496,7 @@ renderFormulas();renderCodes();renderErrors();renderKnow();
 </script>
 <script src="js/register-data.js"></script>
 <script src="js/register-explorer.js"></script>
+<script src="js/prism.js"></script>
+<script src="js/code-highlight.js"></script>
 </body>
 </html>
