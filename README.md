@@ -27,7 +27,7 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
   <em>Hauptoberfläche der MSP430FR4133 MCT Toolbox</em>
 </p>
 
-## Neu in Version 2.1.0
+## Neu in Version 2.2.0
 
 - **Schnittstellen-Code-Generator** für UART, SPI und I²C als Master oder Slave, mit Polling oder Interrupt (ersetzt den bisherigen Schnittstellen-Konfigurator)
 - **Passende Einstellungen:** Es werden nur die Felder angezeigt, die zur gewählten Schnittstelle und Rolle gehören
@@ -35,7 +35,7 @@ Sie kombiniert Berechnungswerkzeuge, Hardware-Referenzen, Konfigurationshilfen, 
 - **TI-Beispielprogramme:** 15 Originalbeispiele, nach UART, SPI und I²C sortiert
 - **Syntax-Highlighting** mit [Prism.js](https://prismjs.com) für C-Code und MSP430-Assembler, offline nutzbar
 
-## Neu in Version 2.2.0
+## Neu in Version 2.1.0
 
 - **Register Explorer** mit durchsuchbarer Registerstruktur und Detailansicht
 - **Überarbeitete Fehlerdatenbank** mit Kategoriefiltern, Suche, Ursachen und Lösungen
